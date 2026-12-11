@@ -30,18 +30,16 @@ import androidx.compose.ui.graphics.lerp
  * more, however fast the display refreshes.
  *
  * What is on screen is the app itself all the way through, so it goes on scrolling and answering
- * while its colors move. The change used to be one fade of a picture of the last frame over the new
- * theme, which cost a single recomposition, and left that picture standing still over whatever
- * moved under it.
+ * while its colors move.
  */
 @Stable
 internal class ThemeTransitionState(initialScheme: ColorScheme) {
 
-    /** The scheme to give Material: the target, or a step on the way to it. */
+    /** The scheme to give Material, either the target or a step on the way to it. */
     var colorScheme: ColorScheme by mutableStateOf(initialScheme)
         private set
 
-    /** Read when an animation starts, never in composition: it recomposes nothing. */
+    // Read when an animation starts and never in composition, so it recomposes nothing.
     private var isRunning = false
 
     /**
@@ -57,8 +55,8 @@ internal class ThemeTransitionState(initialScheme: ColorScheme) {
     private var motionSchemes: ThemeTransitionMotionScheme? = null
 
     /**
-     * Moves to [target] from whatever is showing, which is a step of the last change when that one
-     * was still under way: back-to-back changes continue from the screen.
+     * Moves to [target] from whatever is showing, so back-to-back changes continue from the screen,
+     * from a step of the last one when it is still under way.
      */
     internal suspend fun transitionTo(target: ColorScheme) {
         val start = colorScheme
@@ -79,8 +77,8 @@ internal class ThemeTransitionState(initialScheme: ColorScheme) {
                 }
             }
             colorScheme = target
-            // The last scheme is composed after this frame's callbacks: until it has been, the
-            // change is not over for what recomposes with it.
+            // The last scheme is composed after this frame's callbacks, so until then the change is
+            // not over for what recomposes with it.
             withFrameNanos {}
         } finally {
             isRunning = false
@@ -92,9 +90,9 @@ internal class ThemeTransitionState(initialScheme: ColorScheme) {
         const val DurationMillis = 100
 
         /**
-         * How many schemes a change goes through at most, the last being the target: one every 10
-         * ms, which the eye takes for a continuous change of color. A display that draws a frame
-         * less often than that shows one scheme per frame, and skips the rest.
+         * How many schemes a change goes through at most, the last being the target. That is one
+         * every 10 ms, which the eye takes for a continuous change of color, and a display that
+         * draws a frame less often shows one scheme per frame and skips the rest.
          */
         const val Steps = 10
     }
@@ -109,9 +107,9 @@ internal fun rememberThemeTransition(target: ColorScheme): ThemeTransitionState 
 }
 
 /**
- * The scheme [fraction] of the way from [start] to [stop], color by color. In Oklab, as
- * [androidx.compose.ui.graphics.lerp] works, so that a light theme goes dark through greys of its
- * own hue rather than through mud.
+ * The scheme [fraction] of the way from [start] to [stop], color by color, in Oklab as
+ * [androidx.compose.ui.graphics.lerp] does, so that a light theme goes dark through greys of its
+ * own hue.
  */
 internal fun lerp(start: ColorScheme, stop: ColorScheme, fraction: Float): ColorScheme =
     ColorScheme(
@@ -174,16 +172,14 @@ internal fun lerp(start: ColorScheme, stop: ColorScheme, fraction: Float): Color
 
 /**
  * [base], whose effects specs are all but immediate whenever [isChanging], so that what Material's
- * components animate of their own keeps up with the theme instead of trailing behind it.
+ * components animate of their own keeps up with the theme.
  *
- * A spring rather than a snap, and it matters: a component that animates its colors as a transition
- * has its target moved by every step of a change, and Compose keeps the spec it was given for an
- * animation that is interrupted only when that spec is a spring. Anything else is replaced by a
- * default spring, which left list items a few steps behind the screen they were on.
+ * The immediate spec is a spring because every step moves the target of an animation under way, and
+ * Compose keeps the spec of an interrupted animation only when it is a spring.
  *
- * While nothing changes the specs are [base]'s own, the same objects every time. Material remembers
- * what it animates by the spec it is given: a new one on every call made a button forget the shape
- * it was morphing from each time it recomposed, so pressing it jumped to the pressed shape.
+ * While nothing changes, the specs are [base]'s own and the same objects on every call, because
+ * Material remembers a shape morph by its spec and a new one makes a pressed button jump to its
+ * pressed shape. See docs/motion.md.
  */
 @Suppress("UNCHECKED_CAST")
 private class ThemeTransitionMotionScheme(val base: MotionScheme, val isChanging: () -> Boolean) :
@@ -199,9 +195,7 @@ private class ThemeTransitionMotionScheme(val base: MotionScheme, val isChanging
         if (isChanging()) Immediate as FiniteAnimationSpec<T> else base.slowEffectsSpec()
 }
 
-/**
- * Close behind its target, by some 15 ms, and not there before the next step: a transition that
- * comes to rest takes a couple of frames to start again, and one that rested between steps would
- * spend the whole change starting.
- */
+// Stays some 15 ms behind its target and does not arrive before the next step, because a
+// transition that comes to rest takes a couple of frames to start again, and one that rested
+// between steps would spend the whole change starting.
 private val Immediate: SpringSpec<Any> = spring(stiffness = 20_000f)

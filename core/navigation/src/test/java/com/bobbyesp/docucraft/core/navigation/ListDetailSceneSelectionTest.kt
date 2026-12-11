@@ -18,26 +18,21 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 /**
- * Pins how the back stack turns into panes, which is the part of navigation that has no visible
- * symptom until someone opens the app on a tablet.
+ * Pins how the back stack turns into panes, which has no visible symptom until the app opens on a
+ * tablet.
  *
- * `ListDetailSceneStrategy` is deliberately exercised directly rather than through a rendered
- * `NavDisplay`: the decision it makes is pure, so it can be asserted on a JVM without a device, and
- * every window size can be covered in milliseconds instead of one emulator per breakpoint.
+ * `ListDetailSceneStrategy` is exercised directly rather than through `NavDisplay`, because its
+ * decision is pure and every window size can then be asserted on a JVM without a device.
  *
- * The rule being pinned, from the strategy's own source, is stricter than it looks: it reads the
- * pane metadata of the **last** entry, and gives up entirely — falling back to a single pane — when
- * that entry has none. Every destination that should keep a neighbour visible therefore has to say
- * so itself.
+ * The strategy reads the pane metadata of the last entry and gives up, falling back to a single
+ * pane, when that entry has none. Every destination that should keep a neighbour visible therefore
+ * says so itself.
  */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 class ListDetailSceneSelectionTest {
 
-    /**
-     * A list on its own still claims a two-pane scene on a wide window: the second pane is filled
-     * by the list's own `detailPlaceholder`. That placeholder is not decoration — it is the reason
-     * Home does not stretch across a tablet with nothing beside it.
-     */
+    // The list's own `detailPlaceholder` fills the second pane, which is why Home does not stretch
+    // across a tablet with nothing beside it.
     @Test
     fun `list alone still claims a scene on a wide window, filled by its placeholder`() {
         val scene = calculateScene(expanded, listOf(listEntry(Home)))
@@ -72,10 +67,7 @@ class ListDetailSceneSelectionTest {
         assertNull("On a phone the strategy must defer to the single-pane one", scene)
     }
 
-    /**
-     * The strategy reads only the last entry's metadata, so a destination without a pane role on
-     * top of an open document gives up on the whole scene, on any window size.
-     */
+    // Only the last entry's metadata counts, on any window size.
     @Test
     fun `a destination without a pane role collapses the scene on a wide window`() {
         val scene =
@@ -87,10 +79,6 @@ class ListDetailSceneSelectionTest {
         assertNull("Without a pane role, the last destination takes the whole window", scene)
     }
 
-    /**
-     * Panes are grouped by `sceneKey`, which is what lets settings be a list-detail scene of its
-     * own without disturbing the documents one.
-     */
     @Test
     fun `panes belonging to different scene keys do not group together`() {
         val scene =
@@ -109,11 +97,8 @@ class ListDetailSceneSelectionTest {
         )
     }
 
-    /**
-     * Settings is a list with detail screens of its own, and a *different* list from the document
-     * catalogue. Its scene key keeps the two scaffolds apart, so opening settings beside an open
-     * document replaces the documents scene rather than absorbing it.
-     */
+    // The scene key keeps the settings and documents scaffolds apart, so opening settings beside
+    // an open document replaces the documents scene rather than absorbing it.
     @Test
     fun `settings forms its own scene rather than joining the documents one`() {
         val scene =
@@ -134,7 +119,6 @@ class ListDetailSceneSelectionTest {
         )
     }
 
-    /** Settings alone on a wide window still gets its second pane, from its own placeholder. */
     @Test
     fun `settings alone holds its detail pane open with a placeholder`() {
         val scene =
@@ -147,12 +131,9 @@ class ListDetailSceneSelectionTest {
         assertEquals(contentKeysOf(Settings), scene?.entries?.contentKeys())
     }
 
-    /**
-     * Records what back does from a settings detail on a wide window, which is not obvious: with
-     * `PopUntilScaffoldValueChange` the strategy pops until the layout visibly changes, and both
-     * panes are already on screen. Whatever it resolves to, it must leave something behind rather
-     * than draining the stack — `NavDisplay` throws on an empty one.
-     */
+    // With `PopUntilScaffoldValueChange` the strategy pops until the layout visibly changes, and
+    // both panes are already on screen. It must leave something behind, because `NavDisplay`
+    // throws on an empty stack.
     @Test
     fun `back from a settings detail leaves a non-empty stack`() {
         val entries =
@@ -170,8 +151,6 @@ class ListDetailSceneSelectionTest {
             previous.contentKeys(),
         )
     }
-
-    // ---------------- helpers ----------------
 
     private fun calculateScene(directive: PaneScaffoldDirective, entries: List<NavEntry<NavKey>>) =
         with(strategy(directive)) { with(SceneStrategyScope<NavKey>()) { calculateScene(entries) } }
@@ -197,22 +176,20 @@ class ListDetailSceneSelectionTest {
 
     private fun plainEntry(key: NavKey) = NavEntry<NavKey>(key = key) {}
 
-    /** `NavEntry.key` is private, so entries are identified by `contentKey`. */
+    // `NavEntry.key` is private, so entries are identified by `contentKey`.
     private fun List<NavEntry<NavKey>>.contentKeys() = map { it.contentKey }
 
-    /**
-     * What a content key is made of is the library's business, and it has changed between releases:
-     * the expected ones are asked of an entry rather than spelled out here.
-     */
+    // Asks an entry for its content key rather than spelling it out, because what a content key is
+    // made of is the library's business.
     private fun contentKeysOf(vararg keys: NavKey) = keys.map { plainEntry(it).contentKey }
 
     private companion object {
         val pdfViewer = PdfViewer(documentUuid = "doc-1")
 
-        /** One partition across: a phone, or a tablet held in portrait. */
+        /** One partition across, as on a phone or a tablet held in portrait. */
         val compact = directive(maxHorizontalPartitions = 1)
 
-        /** Two partitions across: a tablet in landscape, or an unfolded foldable. */
+        /** Two partitions across, as on a tablet in landscape or an unfolded foldable. */
         val expanded = directive(maxHorizontalPartitions = 2)
 
         fun directive(maxHorizontalPartitions: Int) =

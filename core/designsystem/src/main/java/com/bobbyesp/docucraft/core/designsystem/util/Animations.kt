@@ -12,16 +12,13 @@ import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.material3.MotionScheme
 import androidx.compose.ui.Modifier
 
-/*
- * Both take the theme's MotionScheme rather than fixed durations, so what they move settles with the
- * same springs as every expressive component around it. Read the scheme in composition
- * (`MaterialTheme.motionScheme`) and pass it in: transition specs and item modifiers are built
- * outside of it.
- */
+// Both take the theme's MotionScheme rather than fixed durations, so what they move settles with
+// the same springs as every expressive component. Read the scheme in composition and pass it in,
+// because transition specs and item modifiers are built outside it.
 
 /**
- * New content taking the place of the old, such as a loaded screen replacing its loading indicator:
- * it grows into place while what it replaces fades quickly out of the way.
+ * Takes new content into the place of the old, such as a loaded screen replacing its loading
+ * indicator, so it grows into place while what it replaces fades quickly out of the way.
  */
 fun MotionScheme.contentRevealTransform(): ContentTransform =
     (fadeIn(defaultEffectsSpec()) +

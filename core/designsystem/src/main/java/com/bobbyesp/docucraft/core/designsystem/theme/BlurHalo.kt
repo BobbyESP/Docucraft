@@ -27,27 +27,17 @@ import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.blur.material3.Material3
 
 /**
- * Lifts this element off the content beneath it with blur instead of a shadow: the content around
- * it goes out of focus, most at its edge, and is sharp again [spread] away. Where a shadow darkens,
- * this softens, so the element reads as floating without a dark rim.
+ * Lifts this element off the content beneath it with blur instead of a shadow.
  *
- * The halo follows [shape], the element's own, and its blur radius truly decreases with distance
- * rather than a blurred copy fading over a sharp one, so there is no double image in between. It
- * blurs what [state] records, which must not contain this element.
+ * Does nothing below Android 13, so check [DocucraftBlurDefaults.isHaloSupported] and keep the
+ * shadow there. [state] must not record this element, and [strength] is animated instead of the
+ * halo joining the element's own enter and exit animation, which would cut it to the element's
+ * bounds. See docs/blur.md.
  *
- * Drawn behind everything this modifier's element draws, and outside its bounds without changing
- * its layout. In a popup, whose window ends at its content, pass [reserveSpace]: the halo then
- * takes room around the element, and whoever places the popup must make up for it.
- *
- * Android 13 and up, where Haze can vary the radius. Elsewhere this does nothing: check
- * [DocucraftBlurDefaults.isHaloSupported] and keep the element's shadow there.
- *
- * Keep it out of the element's own enter and exit animation, and animate [strength] instead: in a
- * scaled or fading layer the halo would spring with the element and be cut to its bounds.
- *
- * @param strength How far the halo has come into focus, from 0 (none) to 1. It scales the blur
- *   radius and the halo's opacity together, so the content around the element blurs progressively
- *   rather than a full blur fading in over it. At 0 the halo still keeps its place in the layout.
+ * @param strength From 0 (none) to 1, scaling the blur radius and the opacity together so the blur
+ *   builds up instead of fading in whole. At 0 the halo still keeps its place in the layout.
+ * @param reserveSpace For a popup, whose window ends at its content, so the halo takes room around
+ *   the element and whoever places the popup must make up for it.
  */
 @Composable
 fun Modifier.blurHalo(
@@ -62,7 +52,7 @@ fun Modifier.blurHalo(
     val density = LocalDensity.current
     val spreadPx = with(density) { spread.roundToPx() }
     val dropPx = with(density) { DocucraftBlurDefaults.haloDrop(spread).roundToPx() }
-    // The halo's room on every side: its spread, plus the drop it reaches further by below.
+    // The halo's room on every side, its spread plus the drop it reaches further by below.
     val marginPx = spreadPx + dropPx
     val geometry = remember { HaloGeometry() }
     val progressive = remember(geometry) { HazeProgressive.forShader { geometry.shader(it) } }
@@ -74,11 +64,11 @@ fun Modifier.blurHalo(
         )
 
     return this
-        // Outer: the halo's area, the element grown by the margin on every side. Reported to the
-        // parent as the element alone unless the room is reserved.
+        // Outer layout, the halo's area, which is the element grown by the margin on every side. It
+        // is reported to the parent as the element alone unless the room is reserved.
         .layout { measurable, constraints ->
             val grow = 2 * marginPx
-            // Room that is reserved is already in the constraints: the element gets what is left.
+            // Reserved room is already in the constraints, so the element gets what is left.
             val placeable =
                 measurable.measure(
                     if (reserveSpace) constraints else constraints.offset(grow, grow)
@@ -106,7 +96,7 @@ fun Modifier.blurHalo(
         // The halo's own intensity reaches zero at its edge, so it never needs the extra room Haze
         // would otherwise blur beyond it.
         .hazeBlur(input = HazeInput.Sources(state), style = style, expandLayerBounds = false)
-        // Inner: the element, back at its own size, in the middle of the halo's area.
+        // Inner layout, the element back at its own size in the middle of the halo's area.
         .layout { measurable, constraints ->
             val grow = 2 * marginPx
             val placeable = measurable.measure(constraints.offset(-grow, -grow))
@@ -144,7 +134,7 @@ private class HaloGeometry {
                 radii[2] = rect.bottomRightCornerRadius.x
                 radii[3] = rect.bottomLeftCornerRadius.x
             }
-            // A rectangle, or a path the distance cannot follow: its bounds, square.
+            // A rectangle, or a path the distance cannot follow, takes its bounds, square.
             else -> radii.fill(0f)
         }
     }
@@ -177,20 +167,10 @@ private class HaloGeometry {
 private fun haloShader(): RuntimeShader = RuntimeShader(HaloShaderSource)
 
 /**
- * The halo's intensity at each point: the signed distance to the element's rounded rectangle, which
- * sits `margin` in from every edge, eased from 1 at its edge to 0 `spread` away. Inside the element
- * it is 1; the element covers it anyway.
- *
- * The distance is measured from the element moved down by `drop`, as Material's key light casts a
- * shadow further below an element than above it: the halo reaches further under it, and less over
- * whatever it was opened from.
- *
- * The ease is an exponential decay, rescaled to run from 1 to 0. How blurred text looks is far from
- * linear in the radius: it only visibly changes while the radius is a few pixels, being unreadable
- * above that and sharp below. A decay spends the same distance on every halving of the radius, so
- * that narrow range is spread over a good part of the halo instead of a few pixels of it, and the
- * content eases back into focus. A smoothstep kept the radius high until the very end, and read as
- * a cut. At the edge the radius is under a pixel, so the decay needs no flat end.
+ * The halo's intensity at each point, from the signed distance to the element's rounded rectangle,
+ * which sits `margin` in from every edge. It is 1 inside the element and decays exponentially to 0
+ * `spread` away, measured from the element moved down by `drop`. The radius is under a pixel at the
+ * edge, so the decay needs no flat end. See docs/blur.md.
  */
 private const val HaloShaderSource =
     """

@@ -49,9 +49,9 @@ data class SettingsItem(
 )
 
 /**
- * One entry of a settings list, as an expressive segmented list item: its own container, corners
- * that round further while pressed, and colors and type taken from the list tokens rather than set
- * here, so dynamic color and contrast levels reach it untouched.
+ * One entry of a settings list, as an expressive segmented list item with its own container,
+ * corners that round further while pressed, and colors and type taken from the list tokens rather
+ * than set here, so dynamic color and contrast levels reach it untouched.
  *
  * @param shapes where the item sits in its group; see
  *   [DocucraftShapeDefaults.segmentedListItemShapes].
@@ -80,8 +80,8 @@ fun SettingsItem(
 }
 
 /**
- * Items of one group, separated by the segmented gap rather than dividers: the page showing between
- * them is the divider, which is what lets each item morph its own corners when pressed.
+ * Items of one group, separated by the segmented gap rather than dividers, because the page showing
+ * between them is the divider and lets each item morph its own corners when pressed.
  */
 @Composable
 fun SettingsGroup(items: ImmutableList<SettingsItem>, modifier: Modifier = Modifier) {
@@ -109,13 +109,13 @@ object SettingsItemDefaults {
     /** The margin between a setting and the edge of its screen, as every grouped list has. */
     val HorizontalMargin = 16.dp
 
-    /** How wide a settings screen's content grows: across a tablet it is hard to read. */
+    /** How wide a settings screen's content grows, since it is hard to read across a tablet. */
     val ContentMaxWidth = 640.dp
 
     /**
-     * The grouped surface's container, kept while disabled: the list's own disabled container is
-     * the page's color, and a disabled item would vanish from its group instead of looking
-     * unavailable.
+     * The grouped surface's container, kept while disabled, because the list's own disabled
+     * container is the page's color and a disabled item would vanish from its group instead of
+     * looking unavailable.
      */
     @Composable
     fun colors(): ListItemColors =
@@ -126,7 +126,7 @@ object SettingsItemDefaults {
 }
 
 /**
- * A row of a settings screen: as wide as the screen up to [SettingsItemDefaults.ContentMaxWidth],
+ * A row of a settings screen, as wide as the screen up to [SettingsItemDefaults.ContentMaxWidth]
  * and centered in what is left over.
  */
 fun Modifier.settingsContentWidth(): Modifier =

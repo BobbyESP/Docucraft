@@ -5,12 +5,9 @@ package com.bobbyesp.docucraft.core.navigation
 
 import androidx.navigation3.runtime.NavKey
 
-/*
- * Keys named and shaped like the app's, so that these tests read as the app is used, without the
- * navigation depending on the features that own the real ones. What a destination is, an overlay or
- * a pane, is said by its entry's metadata, which the tests build themselves: nothing here depends
- * on the real keys.
- */
+// Keys named and shaped like the app's, so that the tests read as the app is used without the
+// navigation depending on the features that own the real ones. An entry's metadata, which the tests
+// build themselves, says whether a destination is an overlay or a pane.
 
 data object Home : NavKey
 

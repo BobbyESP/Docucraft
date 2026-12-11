@@ -43,11 +43,9 @@ internal object BundledFonts {
             Font(R.font.jetbrains_mono_bold, FontWeight.Bold),
         )
 
-    /**
-     * A family published in one weight only, declared at every weight of the type scale, as its
-     * downloadable version is. Declared only as regular, Compose would synthesize a fake bold for
-     * the headlines and titles that use it.
-     */
+    // A family published in one weight is declared at every weight of the type scale, as its
+    // downloadable version is, because declared as regular only, Compose synthesizes a fake bold
+    // for the headlines and titles that use it.
     private fun singleWeight(resId: Int): List<Font> = TypeScaleWeights.map { weight ->
         Font(resId, weight)
     }
@@ -61,8 +59,8 @@ private val GoogleFontsProvider =
     )
 
 /**
- * A family downloaded from Google Fonts. It loads asynchronously: until it arrives, or if it never
- * does, text is drawn with [fallback], a bundled font of the same kind, and then swaps once.
+ * A family downloaded from Google Fonts. It loads asynchronously, so until it arrives, or if it
+ * never does, text is drawn with [fallback], a bundled font of the same kind, and then swaps once.
  * Compose uses the first font it can load at once after the pending downloadable ones, which is why
  * [fallback] goes last.
  */

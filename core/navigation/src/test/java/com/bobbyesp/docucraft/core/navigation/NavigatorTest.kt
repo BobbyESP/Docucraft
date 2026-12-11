@@ -8,10 +8,7 @@ import androidx.navigation3.runtime.NavKey
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/**
- * The back stack is plain state, so the rules about what may be done to it have to live somewhere.
- * They live in [BackStackNavigator], and this is what stops them from quietly disappearing.
- */
+/** Pins the rules [BackStackNavigator] enforces on a back stack that is otherwise plain state. */
 class NavigatorTest {
 
     private fun backStack(vararg keys: NavKey) = NavBackStack(*keys)
@@ -53,11 +50,8 @@ class NavigatorTest {
         assertEquals(listOf(Home), stack.toList())
     }
 
-    /**
-     * `NavDisplay` requires a non-empty back stack and throws on an empty one. The system never
-     * asks to pop the root — the back handler is disabled there — but a screen calling `goBack`
-     * once too often would otherwise take the app down with it.
-     */
+    // `NavDisplay` throws on an empty back stack. The back handler is disabled at the root, but a
+    // screen calling `goBack` once too often would otherwise take the app down.
     @Test
     fun `going back at the root does nothing rather than emptying the stack`() {
         val stack = backStack(Home)
@@ -67,10 +61,8 @@ class NavigatorTest {
         assertEquals(listOf(Home), stack.toList())
     }
 
-    /**
-     * Deleting a document has to dismiss the confirmation and the menu that opened it, both at
-     * once. Counting `goBack` calls would depend on how the user got there.
-     */
+    // Deleting a document dismisses the confirmation and the menu that opened it at once, and
+    // counting `goBack` calls would depend on how the user got there.
     @Test
     fun `going back while a condition holds pops the whole group`() {
         val stack = backStack(Home, actions, confirmDelete)
@@ -99,11 +91,8 @@ class NavigatorTest {
         assertEquals(listOf(Home), stack.toList())
     }
 
-    /**
-     * A destination whose subject has ceased to exist is not asking to go back. Going back when its
-     * document is deleted would pop whatever is on top — a settings screen the user opened above
-     * the viewer, say — and leave the dead viewer in place underneath.
-     */
+    // Going back when a document is deleted would pop whatever is on top, such as a settings
+    // screen opened above the viewer, and leave the dead viewer in place underneath.
     @Test
     fun `removing a destination takes it off the stack wherever it sits`() {
         val stack = backStack(Home, document, Settings)

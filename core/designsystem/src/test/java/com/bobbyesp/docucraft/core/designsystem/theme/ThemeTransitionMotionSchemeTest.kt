@@ -19,11 +19,8 @@ import org.junit.Test
 
 class ThemeTransitionMotionSchemeTest {
 
-    /**
-     * Material keeps what it is animating by the spec it is handed. A scheme that built a new spec
-     * on every call made each recomposition look like a change of spec, and a button pressed mid
-     * morph started over from the shape it was heading to: it jumped instead of animating.
-     */
+    // Material keeps what it is animating by the spec it is handed, so a new spec on every call
+    // would make a button pressed mid-morph start over from the shape it was heading to.
     @Test
     fun `the theme's motion scheme hands out the same spec every time`() {
         val state = ThemeTransitionState(lightColorScheme())
@@ -36,10 +33,8 @@ class ThemeTransitionMotionSchemeTest {
         assertSame(scheme.defaultSpatialSpec<Float>(), scheme.defaultSpatialSpec<Float>())
     }
 
-    /**
-     * Each scheme given to Material recomposes everything under the theme, so how many a change
-     * goes through is its cost: it must not grow with the display's refresh rate.
-     */
+    // Each scheme given to Material recomposes everything under the theme, so how many a change
+    // goes through is its cost and must not grow with the display's refresh rate.
     @Test
     fun `a change goes through no more schemes than its steps, however many frames it has`() =
         runTest {

@@ -20,12 +20,9 @@ import org.junit.Test
 /**
  * Which container an overlay destination gets, and what it leaves standing underneath.
  *
- * The choice is the strategy's, not the screen's that opened the sheet, so it can be asserted for
- * both window sizes on a JVM rather than on one emulator per breakpoint.
- *
- * The scene types are private to the strategy, so what is asserted is the identity it hands to
- * `NavDisplay`: the same destination rendered two ways must be two scenes, and rendered the same
- * way twice must be one.
+ * The choice is the strategy's, so both window sizes can be asserted on a JVM. The scene types are
+ * private, so the tests assert the identity handed to `NavDisplay`, where the same destination
+ * rendered two ways must be two scenes and rendered the same way twice must be one.
  */
 class OverlaySceneSelectionTest {
 
@@ -43,7 +40,7 @@ class OverlaySceneSelectionTest {
         )
     }
 
-    /** The actions grid is a list of choices; a dialog would only make it smaller. */
+    // The actions grid is a list of choices, and a dialog would only make it smaller.
     @Test
     fun `an overlay that always wants a sheet is rendered the same on any window`() {
         val narrow = sceneFor(actionsOverlay, windowIsWide = false)
@@ -79,19 +76,14 @@ class OverlaySceneSelectionTest {
         assertNull(calculateScene(windowIsWide = false, entries = listOf(plainEntry(Home))))
     }
 
-    /**
-     * An overlay has to sit above something. Claiming a stack whose only entry is the overlay would
-     * leave `overlaidEntries` empty, which is not allowed, so it declines instead.
-     */
+    // Claiming a stack whose only entry is the overlay would leave `overlaidEntries` empty, which
+    // is
+    // not allowed.
     @Test
     fun `an overlay alone on the stack is declined rather than left with nothing beneath it`() {
         assertNull(calculateScene(windowIsWide = false, entries = listOf(deleteOverlay)))
     }
 
-    /**
-     * Whether there is room to stack is the container's to answer, not the screen's, and the
-     * container is as tall as the window lets it be.
-     */
     @Test
     fun `a short window tells its overlays there is no room to stack`() {
         val tall = sceneFor(actionsOverlay, windowIsWide = false, windowIsShort = false)
@@ -105,10 +97,8 @@ class OverlaySceneSelectionTest {
         )
     }
 
-    /**
-     * `NavDisplay` keeps the first overlay scene it sees for a given key and ignores later ones, so
-     * a window that changes shape mid-overlay only reaches the content if the key changed with it.
-     */
+    // `NavDisplay` keeps the first overlay scene it sees for a key, so a window that changes shape
+    // mid-overlay reaches the content only if the key changed with it.
     @Test
     fun `an unchanged window keeps one identity for the same overlay`() {
         assertEquals(
@@ -116,8 +106,6 @@ class OverlaySceneSelectionTest {
             sceneFor(actionsOverlay, windowIsWide = false, windowIsShort = true)?.key,
         )
     }
-
-    // ---------------- helpers ----------------
 
     private fun sceneFor(
         overlay: NavEntry<NavKey>,

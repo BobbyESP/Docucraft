@@ -23,11 +23,11 @@ import com.bobbyesp.docucraft.core.designsystem.theme.DocucraftTheme
 /**
  * A titled group of settings. The title is the section header every list of the app has, above the
  * group rather than inside a card around it, and the items are separated by the segmented gap
- * instead of dividers: the page showing between them is what lets each item morph its own corners
+ * instead of dividers, because the page showing between them lets each item morph its own corners
  * when pressed.
  *
- * It keeps its own margins, the header's being wider than the items': place it edge to edge, and
- * give a setting that stands outside a category [SettingsItemDefaults.HorizontalMargin].
+ * It keeps its own margins, the header's being wider than the items', so it is placed edge to edge,
+ * and a setting outside a category takes [SettingsItemDefaults.HorizontalMargin].
  *
  * Give each item its place in the group with [DocucraftShapeDefaults.segmentedListItemShapes].
  */

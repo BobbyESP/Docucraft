@@ -5,6 +5,7 @@ package com.bobbyesp.docucraft.core.domain.repository
 
 import com.bobbyesp.docucraft.core.domain.analytics.AnalyticsEvent
 
+/** Reports what the user does in the app to the analytics backend. */
 interface AnalyticsHelper {
     fun logEvent(event: AnalyticsEvent)
 }

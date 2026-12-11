@@ -29,12 +29,12 @@ import com.bobbyesp.docucraft.core.designsystem.theme.DocucraftShapeDefaults
 import com.bobbyesp.docucraft.core.designsystem.theme.DocucraftTheme
 
 /**
- * A setting that is on or off, as an expressive segmented list item: the whole row flips it, and
+ * A setting that is on or off, as an expressive segmented list item, so the whole row flips it and
  * its corners round further while pressed. Disabled, the row keeps its container and dims its
  * content, so the setting stays readable while it cannot be changed.
  *
- * Not the list's toggleable overload: that one paints a checked row in the selected color and
- * shape, and announces it as a checkbox. Here only the switch shows the state, and the row is
+ * It is not the list's toggleable overload, which paints a checked row in the selected color and
+ * shape and announces it as a checkbox. Here only the switch shows the state, and the row is
  * announced as the switch it is.
  *
  * @param shapes where the item sits in its group; see

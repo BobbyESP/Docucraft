@@ -24,14 +24,9 @@ import org.junit.Before
 import org.junit.Test
 
 /**
- * The two pipes out of a state holder carry things with opposite requirements, and the difference
- * is the point.
- *
- * An **effect** is for whoever is on screen now. Nobody listening means nobody to act, and the
- * moment has passed. A **message** is for the user, who may not be looking yet.
- *
- * A buffered effect would be carried out late: a navigation raised while its screen was off screen
- * would run when it came back, against whatever the user was doing by then.
+ * An effect is for whoever is on screen now, so it is dropped when nobody listens, because a
+ * buffered navigation would run late, against whatever the user is doing by then. A message is for
+ * the user, who may not be looking yet, so it is kept.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class BaseViewModelTest {
@@ -54,7 +49,6 @@ class BaseViewModelTest {
             assertEquals(ProbeEffect.GoSomewhere, delivered.await())
         }
 
-    /** A command nobody took is a command that no longer applies. */
     @Test
     fun `an effect raised with nobody listening is dropped, not kept`() =
         runTest(dispatcher) {
@@ -81,10 +75,7 @@ class BaseViewModelTest {
             assertNull(withTimeoutOrNull(1_000) { viewModel.effects.first() })
         }
 
-    /**
-     * The deliberate asymmetry. A scan that finished while the catalogue was off screen still has
-     * to report what happened, so this one waits.
-     */
+    // A scan that finished while the catalogue was off screen still has to report what happened.
     @Test
     fun `a message raised with nobody listening waits for a reader`() =
         runTest(dispatcher) {
@@ -98,8 +89,6 @@ class BaseViewModelTest {
                 withTimeoutOrNull(1_000) { viewModel.defaultEvents.first() },
             )
         }
-
-    // ---------------- probe ----------------
 
     private sealed interface ProbeEffect {
         data object GoSomewhere : ProbeEffect

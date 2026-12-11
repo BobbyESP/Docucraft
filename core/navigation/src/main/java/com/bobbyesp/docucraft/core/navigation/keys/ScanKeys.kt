@@ -7,7 +7,7 @@ import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 
 /**
- * Reviewing a scan that has just been saved: naming it and saying where it goes, while the user
- * still knows what it is. The scan is already a document; this only changes it.
+ * Reviewing a scan that has just been saved, to name it and say where it goes while the user still
+ * knows what it is. The scan is already a document, so the review only changes it.
  */
 @Serializable data class ReviewScan(val documentUuid: String) : NavKey

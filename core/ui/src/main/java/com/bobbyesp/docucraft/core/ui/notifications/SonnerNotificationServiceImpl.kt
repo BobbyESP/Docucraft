@@ -42,7 +42,6 @@ class SonnerNotificationServiceImpl(private val coroutineScope: CoroutineScope) 
     override fun show(notification: InAppNotification) {
         notification.onDismiss?.let { dismissCallbacks[notification.id] = it }
 
-        // Handle title if present
         val displayMessage =
             if (!notification.title.isNullOrBlank()) {
                 "${notification.title}\n${notification.message}"

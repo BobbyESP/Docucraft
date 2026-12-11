@@ -9,6 +9,7 @@ import com.bobbyesp.docucraft.core.domain.notifications.InAppNotification
 import com.bobbyesp.docucraft.core.domain.notifications.NotificationType
 import com.bobbyesp.docucraft.core.domain.repository.InAppNotificationsService
 
+/** Shows a message to the user, from a string resource, a throwable or a ready text. */
 class NotifyUserUseCase(
     private val stringProvider: StringProvider,
     private val inAppNotificationsService: InAppNotificationsService,

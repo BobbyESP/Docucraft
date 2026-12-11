@@ -32,7 +32,7 @@ import dev.chrisbanes.haze.HazeState
 
 /**
  * Material's expressive dropdown menu, lifted off what it opens over by a blur halo instead of a
- * shadow: the content around the menu goes out of focus, most at its edge, and is sharp again a
+ * shadow, so the content around the menu goes out of focus, most at its edge, and is sharp again a
  * little further out. The groups inside should drop their own shadow where the halo is supported
  * ([DocucraftBlurDefaults.isHaloSupported]).
  *
@@ -64,10 +64,9 @@ fun HaloDropdownMenuPopup(
         remember(menuPosition, marginPx) { HaloMarginPositionProvider(menuPosition, marginPx) }
     val dismiss by rememberUpdatedState(onDismissRequest)
 
-    // The halo comes into focus on its own, not inside Material's open animation: in there it was
-    // scaled by the menu's spring, overshoot included, and cut to the menu's bounds while the menu
-    // faded. The scheme's effects specs never overshoot; on the way in, the default one, so the
-    // halo settles just after the menu lands rather than jumping with it.
+    // The halo comes into focus on its own, because Material's open animation would scale it with
+    // the menu's spring and cut it to the menu's bounds. Effects specs never overshoot, and the
+    // default one on the way in settles the halo just after the menu lands.
     val haloStrength = remember { Animatable(0f) }
     val enterSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
     val exitSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
@@ -83,8 +82,7 @@ fun HaloDropdownMenuPopup(
     DropdownMenuPopup(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
-        // Material applies this outside its own scale and fade, which only the menu then goes
-        // through.
+        // Material applies this outside its own scale and fade, so only the menu goes through them.
         modifier =
             modifier
                 .pointerInput(marginPx) {
@@ -140,11 +138,8 @@ private class HaloMarginPositionProvider(
     }
 }
 
-/**
- * Material's menu properties, unclipped: the menu itself is kept on screen by the position above,
- * and a window kept on screen as a whole would push the menu off its place to fit a halo that may
- * run past the screen's edge.
- */
+// Unclipped because the position provider above keeps the menu itself on screen, and a window kept
+// on screen as a whole would push the menu off its place to fit a halo that may pass the edge.
 private val HaloMenuProperties =
     PopupProperties(
         focusable = true,

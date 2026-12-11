@@ -27,24 +27,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.bobbyesp.docucraft.core.designsystem.theme.DocucraftTheme
 
-/**
- * A compact tag with rounded corners and optional leading icon.
- *
- * This composable creates a customizable tag component with rounded corners. It supports an
- * optional leading icon, customizable colors, shapes, and padding. The tag is styled using Material
- * 3 design principles.
- *
- * @param text The label displayed inside the tag.
- * @param modifier The [Modifier] applied to the outer [Surface].
- * @param icon An optional leading [ImageVector] icon displayed before the text.
- * @param border An optional [BorderStroke] for the tag's border.
- * @param shape The [Shape] of the tag's corners. Defaults to [MaterialTheme.shapes.medium].
- * @param containerColor The background color of the tag. Defaults to
- *   [MaterialTheme.colorScheme.secondaryContainer].
- * @param contentColor The color applied to the text and icon. Defaults to a color derived from
- *   [containerColor].
- * @param contentPadding The padding inside the tag. Defaults to 8.dp horizontal and 4.dp vertical.
- */
+/** A compact tag with rounded corners and an optional leading icon. */
 @Composable
 fun RoundedTag(
     text: String,

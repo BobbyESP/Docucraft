@@ -17,8 +17,8 @@ import kotlin.reflect.KClass
  * What a destination is allowed to know about the layout it landed in.
  *
  * A destination cannot see whether anything is beside it, only how wide the window is, and the two
- * stop agreeing the moment it fills a wide window alone. The strategy put it there, so the strategy
- * answers — see [sharingTheWindow].
+ * stop agreeing the moment it fills a wide window alone. The strategy that placed it knows, so the
+ * strategy answers (see [sharingTheWindow]).
  */
 @Immutable
 class PaneContext
@@ -28,9 +28,9 @@ internal constructor(
 ) {
 
     /**
-     * Whether the destination has to offer its own way back. Sharing the window means the list it
-     * shares with is still on screen and reachable; filling it means there is nothing else to
-     * touch.
+     * Whether the destination has to offer its own way back. When it shares the window, the list
+     * beside it is still on screen and reachable. When it fills the window, there is nothing else
+     * to touch.
      */
     val providesOwnBackAffordance: Boolean
         get() = isSolePane
@@ -43,20 +43,15 @@ internal constructor(
     override fun toString(): String = "PaneContext(isSolePane=$isSolePane)"
 }
 
-/** Defaults to filling the window: the single-pane fallback, `PdfViewerActivity`, a preview. */
+/** Defaults to filling the window, which is right for the single-pane fallback and previews. */
 val LocalPaneContext = staticCompositionLocalOf { PaneContext(isSolePane = true) }
 
 /**
- * Wraps [this] so the destinations in every scene it produces are told they share the window.
+ * Tells the destinations of every scene this strategy produces that they share the window.
  *
- * Only correct for a strategy that claims the stack **only** when it really does lay them side by
- * side. `ListDetailSceneStrategy` qualifies while `shouldHandleSinglePaneLayout` stays false: it
- * returns null unless `paneCount` came out above one, and what it declines falls through to the
- * single-pane fallback, where [LocalPaneContext]'s default is already right.
- *
- * Asking the scene how many entries it holds would be a guess, and a wrong one: a list alone on a
- * wide window is one entry in a two-pane scaffold, the other pane being a placeholder. The library
- * scene types that could answer honestly are `internal`, so the question goes to whoever decided.
+ * Correct only for a strategy that claims the stack when it really lays entries side by side, such
+ * as `ListDetailSceneStrategy` with `shouldHandleSinglePaneLayout` false. The scene's entry count
+ * would mislead, because a list alone on a wide window is one entry in a two-pane scaffold.
  */
 fun <T : Any> SceneStrategy<T>.sharingTheWindow(): SceneStrategy<T> =
     SharedWindowSceneStrategy(this)
@@ -77,16 +72,16 @@ internal class SharedWindowSceneStrategy<T : Any>(private val delegate: SceneStr
 }
 
 /**
- * A scene's identity is `(its class, its key)`, so wrapping would make every wrapped scene the same
- * class and `NavDisplay` would stop animating between them. Folding the delegate's class into the
- * key keeps identity as precise as it was.
+ * A scene's identity is `(its class, its key)`, so every wrapped scene would share one class and
+ * `NavDisplay` would stop animating between them. Folding the delegate's class into the key keeps
+ * the identities distinct.
  */
 internal class PaneAwareScene<T : Any>(
     private val delegate: Scene<T>,
     private val paneContext: PaneContext,
 ) : Scene<T> by delegate {
 
-    /** Exposed for tests: what this scene will tell the destinations it renders. */
+    /** What this scene tells the destinations it renders, exposed for tests. */
     internal val paneContextForTest: PaneContext
         get() = paneContext
 

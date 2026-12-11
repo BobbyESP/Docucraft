@@ -4,21 +4,10 @@
 package com.bobbyesp.docucraft.core.ui.events
 
 /**
- * An [Event] is a wrapper class that provides a way to handle events once.
+ * Content that is taken once, so that several observers do not act on the same one-off event.
  *
- * It's often used in situations where you need to prevent multiple observers from processing the
- * same event multiple times, such as navigation events or showing a transient message (e.g., a
- * toast).
- *
- * The core idea is that an [Event] contains some data ([content]) that can only be retrieved once
- * using [getContentIfNotHandled]. After it's retrieved, the [Event] considers it "handled," and
- * subsequent calls to [getContentIfNotHandled] will return `null`.
- *
- * [peekContent] provides a way to access the data without marking the event as handled.
- *
- * @param T The type of data contained within the event.
- * @property content The data encapsulated by the event. This is private and only accessible through
- *   provided functions.
+ * [getContentIfNotHandled] returns the content the first time and `null` afterwards, and
+ * [peekContent] reads it without marking the event as handled.
  */
 open class Event<out T>(private val content: T) {
     private var hasBeenHandled = false

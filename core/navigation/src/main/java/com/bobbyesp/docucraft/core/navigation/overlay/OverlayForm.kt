@@ -30,9 +30,10 @@ import androidx.compose.ui.unit.dp
 import com.bobbyesp.docucraft.core.designsystem.R as DesignsystemR
 
 /**
- * An overlay that asks for something and is confirmed or dismissed: a form, or a confirmation. It
- * is a sheet or a dialog as the container it landed in says ([LocalOverlayContext]), with the same
- * heading, body and two buttons in both, so a destination writes its body once.
+ * An overlay that asks for something and is confirmed or dismissed, such as a form or a
+ * confirmation. It is a sheet or a dialog as the container it landed in says
+ * ([LocalOverlayContext]), with the same heading, body and two buttons in both, so a destination
+ * writes its body once.
  *
  * @param confirmText What confirming does, in a word. `null` for an overlay with nothing to
  *   confirm, which only closes.

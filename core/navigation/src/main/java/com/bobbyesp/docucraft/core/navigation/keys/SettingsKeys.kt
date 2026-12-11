@@ -7,9 +7,9 @@ import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 
 /**
- * The settings area, as flat siblings. Nesting the sub-screens inside `Settings` read as a
- * hierarchy the navigation does not have: the back stack is a list. Restoration is by reflection
- * over the class names; see `proguard-rules.pro` before moving them.
+ * The settings area, as flat siblings, because nesting the sub-screens inside `Settings` would
+ * suggest a hierarchy the navigation does not have. The back stack is a list. Restoration is by
+ * reflection over the class names, so see `app/proguard-rules.pro` before moving them.
  */
 @Serializable data object Settings : NavKey
 

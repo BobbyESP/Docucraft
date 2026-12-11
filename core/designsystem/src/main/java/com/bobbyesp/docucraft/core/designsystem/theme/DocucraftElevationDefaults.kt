@@ -6,19 +6,19 @@ package com.bobbyesp.docucraft.core.designsystem.theme
 import androidx.compose.ui.unit.dp
 
 object DocucraftElevationDefaults {
-    /** Level 0: App background (Scaffold) */
+    /** The app background, as the scaffold has it. */
     val Level0 = 0.dp
 
-    /** Level 1: Minimum elevation (Cards, Search bars) */
+    /** The minimum elevation, for cards and search bars. */
     val Level1 = 1.dp
 
-    /** Level 2: Standard elevation (intermediate Surface) */
+    /** The standard elevation, for an intermediate surface. */
     val Level2 = 3.dp
 
-    /** Level 3: Accentuated/Bold elevation (Modals, Action Sheets) */
+    /** The bold elevation, for modals and action sheets. */
     val Level3 = 6.dp
 
-    /** Level 4: Maximum elevation (FAB, Menus flotantes) */
+    /** The maximum elevation, for the FAB and floating menus. */
     val Level4 = 8.dp
 
     val Scaffold = Level0

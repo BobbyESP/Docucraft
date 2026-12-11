@@ -30,14 +30,12 @@ import com.bobbyesp.docucraft.core.designsystem.theme.DocucraftBlurDefaults
 import com.bobbyesp.docucraft.core.designsystem.theme.frosted
 import dev.chrisbanes.haze.HazeState
 
-/*
- * What every screen with a scrolling list has around it: Home, a folder, the bin, settings. Sharing
- * them is what makes those screens read as one app.
- */
+// What every screen with a scrolling list has around it. Sharing it makes those screens read as
+// one app.
 
 /**
  * The expressive large app bar of a screen whose content scrolls. It takes a container tone once
- * the content scrolls beneath it, eased rather than switched, and is frosted in it: what passes
+ * the content scrolls beneath it, eased rather than switched, and is frosted in it, so what passes
  * under it stays in view, blurred. Until then nothing is beneath it, and it is the page's own
  * surface.
  *
