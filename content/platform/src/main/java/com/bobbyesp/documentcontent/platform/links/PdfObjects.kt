@@ -11,8 +11,8 @@ import java.util.zip.Inflater
  * The objects of a PDF by number, through the cross-reference of ISO 32000-1 in every form (tables,
  * streams, both at once, several revisions) and objects stored in object streams.
  *
- * A file whose cross-reference is missing or wrong is read as pdfium reads it, by finding every
- * `n g obj`, so a document the renderer shows does not lose its links because its offsets are off.
+ * A file whose cross-reference is missing or wrong is read as pdfium reads it, by finding every `n
+ * g obj`, so a document the renderer shows does not lose its links because its offsets are off.
  *
  * Encrypted documents are read only as far as encryption allows (dictionaries, arrays, names and
  * numbers), so a named destination or an object in an object stream is not found ([encrypted]).

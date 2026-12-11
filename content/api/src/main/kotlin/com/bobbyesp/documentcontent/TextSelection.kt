@@ -9,8 +9,8 @@ import kotlin.math.min
 
 /**
  * A stretch of a page's [TextSelection.text], from caret [start] to caret [end]. A caret is a
- * position between two characters, where `0` is before the first, `text.length` after the last. [end] is
- * not included, so an empty span has `start == end`.
+ * position between two characters, where `0` is before the first, `text.length` after the last.
+ * [end] is not included, so an empty span has `start == end`.
  */
 data class TextSpan(val start: Int, val end: Int) {
     init {
@@ -27,9 +27,9 @@ data class TextSpan(val start: Int, val end: Int) {
  * The page's [text] is laid out as it is pasted, in the order the provider gives, so a table stored
  * column by column is copied column by column. Geometry works on runs of words that sit together
  * and read the same way, because a provider's line can run on into another column or stand along
- * the margin. Characters use the provider's glyph boxes, or share the word's box evenly.
- * Distances are in normalized units, so a tolerance is wider across a portrait page than down it.
- * See docs/text-and-links.md.
+ * the margin. Characters use the provider's glyph boxes, or share the word's box evenly. Distances
+ * are in normalized units, so a tolerance is wider across a portrait page than down it. See
+ * docs/text-and-links.md.
  */
 class TextSelection(private val page: PageText) {
 
@@ -73,8 +73,8 @@ class TextSelection(private val page: PageText) {
     }
 
     /**
-     * The word under [point] for a long press, or else the closest word within [tolerance].
-     * Returns `null` when the finger is on nothing.
+     * The word under [point] for a long press, or else the closest word within [tolerance]. Returns
+     * `null` when the finger is on nothing.
      */
     fun wordAt(point: NormalizedPoint, tolerance: Float = DefaultTolerance): TextSpan? {
         val hit = words.indexOfFirst { point in it.bounds }
@@ -91,8 +91,8 @@ class TextSelection(private val page: PageText) {
 
     /**
      * The caret a dragged handle is at, wherever the finger is, on the nearest character boundary
-     * of the run closest across its direction. Runs that tie, as the columns of a table row do,
-     * are decided by the one nearest along its direction. `null` only on a page with no words.
+     * of the run closest across its direction. Runs that tie, as the columns of a table row do, are
+     * decided by the one nearest along its direction. `null` only on a page with no words.
      */
     fun caretAt(point: NormalizedPoint): Int? {
         if (runs.isEmpty()) return null

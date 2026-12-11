@@ -10,12 +10,8 @@ import org.junit.Test
 
 class TextSelectionTest {
 
-    // Monospaced, 0.02 wide a character, 0.02 between words, lines 0.04 tall:
-    //   "The quick brown"      y 0.10..0.14
-    //   "fox jumps"            y 0.16..0.20
-    //   "over the lazy"        y 0.22..0.26
-    //   (blank)
-    //   "Dog."                 y 0.34..0.38
+    // Monospaced, 0.02 wide a character, 0.02 between words. Lines are 0.04 tall at a 0.06 pitch
+    // from y 0.10, so the blank line after "over the lazy" puts "Dog." at y 0.34.
     private val page =
         PageText(
             lines =
@@ -161,7 +157,9 @@ class TextSelectionTest {
         assertClose(0.16f, measured.endHandle(1)!!.x)
     }
 
-    /** Ink boxes follow the letters, so an "o" is shorter than a "d", and the highlight must not. */
+    /**
+     * Ink boxes follow the letters, so an "o" is shorter than a "d", and the highlight must not.
+     */
     @Test
     fun `a highlight is as tall as its line, whatever the letters`() {
         val word =

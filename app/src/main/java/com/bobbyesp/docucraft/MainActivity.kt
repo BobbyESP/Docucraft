@@ -58,8 +58,7 @@ class MainActivity : ComponentActivity(), KoinComponent {
 
     /**
      * Registered here because only an Activity can register a launcher, then lent to whoever needs
-     * it. This Activity
-     * does not know, and must not know, what is being launched through it.
+     * it. This Activity does not know, and must not know, what is being launched through it.
      */
     private val resultHost: ActivityResultHostImpl by inject()
 

@@ -69,8 +69,8 @@ class MlKitTextRecognitionProvider(context: Context) : PageContentProvider {
 
 /**
  * Opens the document for each page and closes it again, because a renderer that is kept has to take
- * turns with every other one on Android 7, which only the engine arranges, and a page is
- * recognized far more slowly than a document is opened.
+ * turns with every other one on Android 7, which only the engine arranges, and a page is recognized
+ * far more slowly than a document is opened.
  */
 private class RecognitionSession(
     private val context: Context,

@@ -104,8 +104,8 @@ private fun ScanOutputFormat.toResultFormat(): Int =
 
 /**
  * Play Services reports a missing or unusable module as an [ApiException] carrying a
- * [ConnectionResult] code. That case is named because no retry will fix it, and everything else
- * is opaque engine trouble.
+ * [ConnectionResult] code. That case is named because no retry will fix it, and everything else is
+ * opaque engine trouble.
  */
 private fun Throwable.toScanError(): ScanError =
     if (this is ApiException && statusCode in ENGINE_UNAVAILABLE_CODES) {

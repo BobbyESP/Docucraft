@@ -8,8 +8,8 @@ import java.nio.charset.Charset
 import java.text.Normalizer
 
 /**
- * Writes the PDFs of the sample library as A4 pages of real text, which the viewer can select
- * and the catalogue can search, with rules, filled boxes and links.
+ * Writes the PDFs of the sample library as A4 pages of real text, which the viewer can select and
+ * the catalogue can search, with rules, filled boxes and links.
  *
  * Written by hand rather than with the platform's `PdfDocument`, which cannot give a page a link,
  * and the link's preview is one of the screens to show. Text is Helvetica in the encoding of

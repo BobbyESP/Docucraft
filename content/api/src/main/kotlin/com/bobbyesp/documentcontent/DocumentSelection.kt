@@ -71,9 +71,9 @@ data class DocumentSelection(val start: TextCaret, val end: TextCaret) {
             DocumentSelection(minOf(anchor, focus), maxOf(anchor, focus))
 
         /**
-         * [anchor] grown to reach [focus], never shrunk, which is the selection a drag makes. After a
-         * long press the anchor is the pressed word, which stays selected whichever way the finger goes;
-         * for a handle it is the caret at the other end, so this is [between].
+         * [anchor] grown to reach [focus], never shrunk, which is the selection a drag makes. After
+         * a long press the anchor is the pressed word, which stays selected whichever way the
+         * finger goes; for a handle it is the caret at the other end, so this is [between].
          */
         fun extending(anchor: DocumentSelection, focus: TextCaret): DocumentSelection =
             DocumentSelection(minOf(anchor.start, focus), maxOf(anchor.end, focus))

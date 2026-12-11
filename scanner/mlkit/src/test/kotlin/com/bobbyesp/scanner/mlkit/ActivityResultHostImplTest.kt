@@ -47,7 +47,8 @@ class ActivityResultHostImplTest {
     }
 
     /**
-     * The registry re-delivers after the process is rebuilt, and the claim may come before or after.
+     * The registry re-delivers after the process is rebuilt, and the claim may come before or
+     * after.
      */
     @Test
     fun `a restored launch waits for the result still to arrive`() = runTest {

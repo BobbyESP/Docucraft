@@ -241,7 +241,8 @@ internal class PdfParser(private val bytes: PdfBytes, var position: Long = 0) {
             text.toLongOrNull()?.let {
                 return it
             }
-        // Writers produce "--5", "5.", "-.5" and the like, and the parser reads what can be read, as viewers do.
+        // Writers produce "--5", "5.", "-.5" and the like, and the parser reads what can be read,
+        // as viewers do.
         return text.trimStart('+').replace("--", "-").toDoubleOrNull() ?: 0L
     }
 

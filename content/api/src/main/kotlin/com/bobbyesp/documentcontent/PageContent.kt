@@ -19,8 +19,8 @@ enum class ContentOrigin {
 }
 
 /**
- * A word and where it is on the page. Words are the common ground because every provider can give them,
- * text recognition included, and a long press selects one.
+ * A word and where it is on the page. Words are the common ground because every provider can give
+ * them, text recognition included, and a long press selects one.
  *
  * @param glyphs Where each character is, one box per character of [text], in reading order, when
  *   the provider knows. Without them, selection shares [bounds] evenly among the characters.

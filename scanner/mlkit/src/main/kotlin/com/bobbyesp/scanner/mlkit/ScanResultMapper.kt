@@ -12,9 +12,8 @@ import com.bobbyesp.scanner.ScanOutcome
 /**
  * Decides what the raw values reported by a scanner engine mean.
  *
- * Free of framework and engine types, since the caller extracts the values from whatever the
- * engine returned and this decides the outcome. That split makes the decision table testable on
- * the JVM.
+ * Free of framework and engine types, since the caller extracts the values from whatever the engine
+ * returned and this decides the outcome. That split makes the decision table testable on the JVM.
  */
 object ScanResultMapper {
 
