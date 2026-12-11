@@ -35,6 +35,7 @@ sealed interface ScanError {
 
     /**
      * The engine itself failed. [cause] is engine-specific and meant for logs, not for the user.
+     * [code] is the engine's numeric status for the failure, when it gives one.
      */
-    data class Engine(val cause: Throwable) : ScanError
+    data class Engine(val cause: Throwable, val code: Int? = null) : ScanError
 }

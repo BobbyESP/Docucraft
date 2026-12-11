@@ -14,6 +14,7 @@ import com.bobbyesp.docucraft.core.domain.model.UserPreferences
 import com.bobbyesp.docucraft.core.domain.model.ViewerFitMode
 import com.bobbyesp.docucraft.core.domain.preferences.SettingsRepository
 import com.bobbyesp.docucraft.core.domain.repository.AnalyticsHelper
+import com.bobbyesp.docucraft.core.domain.repository.ErrorReporter
 import com.bobbyesp.docucraft.library.data.db.DocumentsDatabase
 import com.bobbyesp.docucraft.library.data.repository.DocumentActivityRepositoryImpl
 import com.bobbyesp.docucraft.library.data.repository.DocumentsRepositoryImpl
@@ -90,6 +91,7 @@ private fun captureModule() = module {
 
     single<SettingsRepository> { CaptureSettings() }
     single<AnalyticsHelper> { SilentAnalytics }
+    single<ErrorReporter> { SilentErrors }
     // The sample documents are read as they are saved, so that the screenshots never wait for work
     // in the background.
     single<DocumentIndexQueue> { NoIndexQueue }
@@ -113,6 +115,10 @@ internal class CaptureClock {
 
 private object SilentAnalytics : AnalyticsHelper {
     override fun logEvent(event: AnalyticsEvent) = Unit
+}
+
+private object SilentErrors : ErrorReporter {
+    override fun recordNonFatal(cause: Throwable) = Unit
 }
 
 private object NoIndexQueue : DocumentIndexQueue {

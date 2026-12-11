@@ -30,6 +30,7 @@ val homeViewModels = module {
             settings = get(),
             stringProvider = get(),
             analyticsHelper = get(),
+            errorReporter = get(),
         )
     }
 }

@@ -112,7 +112,7 @@ private fun Throwable.toScanError(): ScanError =
     if (this is ApiException && statusCode in ENGINE_UNAVAILABLE_CODES) {
         ScanError.EngineUnavailable
     } else {
-        ScanError.Engine(this)
+        ScanError.Engine(this, code = (this as? ApiException)?.statusCode)
     }
 
 private val ENGINE_UNAVAILABLE_CODES =

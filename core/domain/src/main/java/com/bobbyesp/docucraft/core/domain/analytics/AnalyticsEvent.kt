@@ -46,6 +46,7 @@ data class AnalyticsEvent(val type: String, val extras: List<Param> = emptyList(
         const val PAGE_COUNT = "page_count"
         const val FILE_SIZE = "file_size"
         const val STATUS = "status"
+        const val ERROR_CODE = "error_code"
         const val QUERY_LENGTH = "query_length"
         const val SORT_BY = "sort_by"
         const val FILTER_TYPE = "filter_type"
