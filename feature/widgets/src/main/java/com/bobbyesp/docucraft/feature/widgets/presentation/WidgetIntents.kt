@@ -10,9 +10,8 @@ import android.content.Intent
 import android.net.Uri
 
 /**
- * What a press on a widget does. Each opens [MainActivity] directly: a press that went through a
- * receiver first could be refused by the system as a launch from the background, and would then do
- * nothing at all.
+ * What a press on a widget does. Each opens [MainActivity] directly, because a press routed through
+ * a receiver could be refused as a launch from the background and do nothing.
  */
 internal object WidgetIntents {
 
@@ -30,20 +29,18 @@ internal object WidgetIntents {
             context,
             entry(context)
                 .setAction(ACTION_OPEN_DOCUMENT)
-                // The system tells two pending intents apart by everything but their extras, so
-                // without this every row would open the document of the last one built.
+                // The system ignores extras when comparing pending intents, so without this data
+                // every row would open the document of the last one built.
                 .setData(Uri.fromParts(DOCUMENT_SCHEME, documentUuid, null))
                 .putExtra(EXTRA_DOCUMENT_UUID, documentUuid),
         )
 
-    /** The app as it was left, as its icon would open it. */
     fun openApp(context: Context): PendingIntent =
         activity(
             context,
             entry(context).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),
         )
 
-    /** An intent for `MainActivity`, the app's entry, named rather than referred to. */
     private fun entry(context: Context): Intent =
         Intent().setComponent(ComponentName(context.packageName, ENTRY_ACTIVITY))
 

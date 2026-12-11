@@ -21,5 +21,5 @@ val binViewModels = module {
     }
 }
 
-/** A document of the bin, or none: the bin as a whole. */
+/** The document an overlay acts on, or `null` for the bin as a whole. */
 data class BinDocumentRef(val uuid: String?)

@@ -16,25 +16,20 @@ import com.bobbyesp.docucraft.library.domain.usecase.EmptyBinUseCase
 import com.bobbyesp.docucraft.library.domain.usecase.RestoreDocumentUseCase
 
 sealed interface BinIntent {
-    /** Bring the document an overlay is acting on back to the library. */
     data object Restore : BinIntent
 
-    /** Delete the document an overlay is acting on, for good. */
     data object ConfirmDeleteForever : BinIntent
 
-    /** Delete everything in the bin, for good. */
     data object ConfirmEmpty : BinIntent
 }
 
 sealed interface BinEffect {
-    /** What was asked is done and this overlay has nothing left to show. */
     data object Close : BinEffect
 
-    /** The document left the bin, so every overlay standing on it must go. */
+    /** The document left the bin, so every overlay standing on it closes. */
     data object CloseAll : BinEffect
 }
 
-/** A document of the bin, and the days it still has there. */
 data class BinnedDocument(val document: Document.Managed, val daysLeft: Int)
 
 /**
@@ -51,11 +46,10 @@ data class BinUiState(
 }
 
 /**
- * The bin, and one document of it when an overlay is acting on it: the screen that lists it, the
- * sheet of a document, and the two confirmations each have their own.
+ * Serves the bin's list and, when an overlay acts on one document, that document.
  *
- * @param documentUuid The document acted on, or `null` for the bin as a whole.
- * @param now The clock, in epoch milliseconds: what the days a document has left are counted from.
+ * @param documentUuid the document acted on, or `null` for the bin as a whole
+ * @param now the clock in epoch milliseconds that the days left are counted from
  */
 class BinViewModel(
     private val documentUuid: String?,
@@ -67,7 +61,7 @@ class BinViewModel(
     private val now: () -> Long = System::currentTimeMillis,
 ) : BaseViewModel<BinIntent, BinUiState, BinEffect>(initialState = BinUiState()) {
 
-    /** As everywhere a thing is followed: not there yet at first, gone afterwards. */
+    /** Tells a document not read yet apart from one that has left the bin. */
     private var wasLoaded = false
 
     init {
@@ -99,7 +93,7 @@ class BinViewModel(
         }
     }
 
-    /** Closing is left to the document leaving the bin, which the observer above notices. */
+    // Closing is left to the observer in init, which sees the document leave the bin.
     private fun restore() = launch {
         val binned = currentState.document ?: return@launch
         if (restoreDocument(binned.document.uuid)) say(R.string.bin_restored)

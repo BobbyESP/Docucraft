@@ -75,10 +75,7 @@ private enum class BinPage {
     Documents,
 }
 
-/**
- * The bin: what was deleted, each saying how long it still has. A document here is not opened; it
- * is brought back or deleted for good, so tapping one offers those two.
- */
+/** Lists what was deleted. Tapping a document offers to restore it or delete it for good. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun BinScreen(
@@ -210,13 +207,11 @@ fun BinScreen(
     }
 }
 
-/** How long a document still has in the bin, in words. */
 @Composable
 private fun daysLeftLabel(daysLeft: Int): String =
     if (daysLeft <= 0) stringResource(R.string.bin_deleted_soon)
     else pluralStringResource(R.plurals.bin_days_left, daysLeft, daysLeft)
 
-/** What the bin does on its own, said once at its top rather than on every document. */
 @Composable
 private fun RetentionNotice(modifier: Modifier = Modifier) {
     Surface(
@@ -240,8 +235,7 @@ private fun RetentionNotice(modifier: Modifier = Modifier) {
 }
 
 /**
- * What can be done to a document of the bin, under what it is: the sheet a document of the library
- * has, with the two things that apply here.
+ * The sheet of a document of the bin, with the two actions that apply there.
  *
  * @param stacked whether there is room to put the header above the actions rather than beside them.
  */
@@ -321,7 +315,6 @@ fun BinDocumentActionsContent(
     }
 }
 
-/** The last word before a document is gone: this one cannot be taken back. */
 @Composable
 fun DeleteForeverForm(
     binned: BinnedDocument,

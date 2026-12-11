@@ -6,15 +6,13 @@ package com.bobbyesp.docucraft.feature.widgets.domain
 /**
  * The home-screen widgets that show the library.
  *
- * A widget is a picture the launcher keeps: it does not follow the library, and has to be told when
- * what it shows is no longer true.
+ * A widget is a picture the launcher keeps, so it must be told when what it shows is stale.
  */
 interface HomeScreenWidgets {
 
     /**
-     * Has every widget that shows the library drawn again from what the library holds now. Does
-     * nothing when the user has placed none, and never fails: a widget that could not be reached
-     * keeps what it was showing.
+     * Redraws every widget that shows the library. It does nothing when none is placed and never
+     * fails, because a widget that cannot be reached keeps what it showed.
      */
     fun refresh()
 }

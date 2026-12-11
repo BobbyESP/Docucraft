@@ -10,7 +10,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import android.util.SizeF
-import android.widget.RemoteViews
 import com.bobbyesp.docucraft.feature.widgets.presentation.ScanWidgetLayout
 import com.bobbyesp.docucraft.feature.widgets.presentation.ScanWidgetViews
 import com.bobbyesp.docucraft.feature.widgets.presentation.WidgetSizes
@@ -19,15 +18,13 @@ import com.bobbyesp.docucraft.feature.widgets.presentation.placedWidgets
 /**
  * The home-screen widget that starts a scan.
  *
- * It is drawn by the launcher, from a layout and a few instructions sent as [RemoteViews], and it
- * shows nothing that changes. So this receiver only answers the system when a widget is placed or
- * resized, and the press opens the app directly: no code of the app runs in between, and nothing
- * here depends on a background service that a device may not be able to run.
+ * It shows nothing that changes, so this receiver only answers the system when a widget is placed
+ * or resized. The press opens the app directly, so no app code or background service runs between.
  */
 class ScanDocumentWidgetReceiver : AppWidgetProvider() {
 
     override fun onReceive(context: Context, intent: Intent) {
-        // The widget names what it does, and has to say it again in the new language.
+        // The widget names what it does, so a new language needs it drawn again.
         if (intent.action == Intent.ACTION_LOCALE_CHANGED) {
             placedWidgets(context)?.let { (manager, ids) -> onUpdate(context, manager, ids) }
         } else {
@@ -55,8 +52,8 @@ class ScanDocumentWidgetReceiver : AppWidgetProvider() {
     }
 
     private fun render(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) {
-        // An exception out of a receiver ends the process, and the launcher can refuse an update
-        // for reasons of its own. The widget then keeps what it was showing.
+        // An exception out of a receiver ends the process and a launcher can refuse an update,
+        // so the widget keeps what it was showing.
         try {
             val views =
                 WidgetSizes.of(options, fallback = PLACED_SIZE).views { size ->
@@ -71,7 +68,7 @@ class ScanDocumentWidgetReceiver : AppWidgetProvider() {
     private companion object {
         const val TAG = "ScanDocumentWidget"
 
-        /** Two cells by one, which is how the widget is placed: the row layout. */
+        // Two cells by one, which is how the widget is placed.
         val PLACED_SIZE = SizeF(180f, 60f)
     }
 }

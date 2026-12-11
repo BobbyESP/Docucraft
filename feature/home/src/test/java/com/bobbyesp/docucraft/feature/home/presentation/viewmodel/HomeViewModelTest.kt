@@ -69,13 +69,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-/**
- * Covers the reactive document pipeline and the scan lifecycle: the re-entrancy guard, the three
- * ways a session can end, and the widget entry point.
- *
- * There is no scanner engine in here: [FakeDocumentScanner] stands in for one through the
- * [DocumentScanner] port, so every outcome is reachable without a device or Play Services.
- */
+// FakeDocumentScanner stands in for the engine behind the DocumentScanner port, so every outcome
+// is reachable without a device or Play Services.
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModelTest {
 
@@ -122,7 +117,7 @@ class HomeViewModelTest {
         val stringProvider: StringProvider = mockk(relaxed = true)
 
         every { observeDocumentsUseCase() } returns documents
-        // The whole library comes from the same flow; a tag narrows it down through the tags.
+        // The whole library comes from one flow and a tag narrows it through the tags.
         val observeLibraryUseCase: ObserveLibraryUseCase = mockk()
         every { observeLibraryUseCase(any()) } answers
             {
@@ -154,21 +149,13 @@ class HomeViewModelTest {
         )
     }
 
-    /**
-     * Collects [viewModel]'s messages into [events] as each one is sent.
-     *
-     * Unconfined, not the test's own dispatcher: `advanceUntilIdle` does not wait for work in the
-     * background scope, so a collector queued there only ran while something else in the ViewModel
-     * kept the scheduler busy. These tests passed on the search debounce's timers until search
-     * moved to its own screen.
-     */
+    // Collects with an unconfined dispatcher because `advanceUntilIdle` does not wait for work in
+    // the background scope, so a collector queued on the test dispatcher could miss messages.
     private fun TestScope.collectEvents(viewModel: HomeViewModel, events: MutableList<UiEvent>) {
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.defaultEvents.toList(events)
         }
     }
-
-    // ---------------- organization ----------------
 
     @Test
     fun `Home shows the pinned folders and the sections of the chosen tags`() =
@@ -226,7 +213,7 @@ class HomeViewModelTest {
             advanceUntilIdle()
             assertEquals(listOf("fav"), viewModel.state.value.visibleDocuments.map { it.uuid })
 
-            // What a tag's section offers: only that tag, whatever was chosen before.
+            // A tag's section leaves only that tag, whatever was chosen before.
             viewModel.onSendIntent(HomeIntent.ShowOnlyTag("t"))
             advanceUntilIdle()
             assertEquals(listOf("tagged"), viewModel.state.value.visibleDocuments.map { it.uuid })
@@ -259,8 +246,6 @@ class HomeViewModelTest {
             assertEquals(listOf(document), viewModel.state.value.visibleDocuments)
         }
 
-    // ---------------- documents ----------------
-
     @Test
     fun `loads documents into Idle state`() =
         runTest(testDispatcher) {
@@ -288,7 +273,7 @@ class HomeViewModelTest {
             assertEquals("Something went wrong", (status as HomeStatus.Error).message)
         }
 
-    /** With a handful of documents, the list already shows them all; a shelf would repeat it. */
+    // With a handful of documents the list shows them all, so a shelf would repeat it.
     @Test
     fun `a small library has no recents`() =
         runTest(testDispatcher) {
@@ -304,7 +289,6 @@ class HomeViewModelTest {
             assertTrue(viewModel.state.value.recentDocuments.isEmpty())
         }
 
-    /** In the order they were used, whatever the list is sorted by, and only as many as fit. */
     @Test
     fun `recents are the documents used last, in that order and capped`() =
         runTest(testDispatcher) {
@@ -324,7 +308,7 @@ class HomeViewModelTest {
             )
         }
 
-    /** Another app's document is not in the list below: the shelf is the only way back to it. */
+    // The list never shows another app's document, so the shelf is the only way back to it.
     @Test
     fun `a document of another app is on the shelf however small the library`() =
         runTest(testDispatcher) {
@@ -354,8 +338,6 @@ class HomeViewModelTest {
             assertEquals(SortOption.NameAsc, viewModel.state.value.filterOptions.sortBy)
         }
 
-    // ---------------- scanning ----------------
-
     @Test
     fun `LaunchScanner flips isScanning on immediately and starts a scan`() =
         runTest(testDispatcher) {
@@ -364,7 +346,7 @@ class HomeViewModelTest {
 
             viewModel.onSendIntent(HomeIntent.LaunchScanner)
 
-            // Set synchronously by the intent handler, before the scanner is even reached.
+            // The intent handler sets it synchronously, before the scanner is reached.
             assertTrue(viewModel.state.value.isScanning)
 
             advanceUntilIdle()
@@ -408,7 +390,7 @@ class HomeViewModelTest {
             assertTrue(
                 events.any { it is UiEvent.ShowMessage && it.type == NotificationType.Success }
             )
-            // Skipped in the settings: the scan is saved as it came, and nothing is to be shown.
+            // Review is off in the settings, so the scan stays as it came and nothing is shown.
             assertNull(viewModel.state.value.scanToReview)
         }
 
@@ -427,9 +409,8 @@ class HomeViewModelTest {
             advanceUntilIdle()
 
             assertEquals("doc-1", viewModel.state.value.scanToReview)
-            // Kept where a process death does not lose it.
             assertEquals("doc-1", savedState.get<String>("scan_to_review"))
-            // The review is what says the scan is saved.
+            // The review is what tells the user the scan is saved.
             assertTrue(events.isEmpty())
 
             viewModel.onSendIntent(HomeIntent.ScanReviewOpened)
@@ -461,7 +442,6 @@ class HomeViewModelTest {
             assertNull(viewModel.state.value.scanToReview)
         }
 
-    /** The use case reports failure in its Result rather than by throwing, so it has to be read. */
     @Test
     fun `a save failure is reported instead of congratulating the user`() =
         runTest(testDispatcher) {
@@ -534,10 +514,7 @@ class HomeViewModelTest {
             }
         }
 
-    /**
-     * The home screen widget reaches the app as an Intent, not as a UI intent. Taking the request
-     * is what stops a second state holder acting on the same one.
-     */
+    // Taking the request stops a second state holder from acting on the same one.
     @Test
     fun `an external scan request starts a scan and is taken`() =
         runTest(testDispatcher) {
@@ -552,10 +529,8 @@ class HomeViewModelTest {
             assertFalse("The request should have been taken", scanRequests.isPending.value)
         }
 
-    /**
-     * The catalogue is not always on screen when the widget is pressed. The request stands, and is
-     * honored once this exists — rather than waiting silently and then firing unasked.
-     */
+    // The catalogue may be off screen when the widget is pressed, so the request stands until the
+    // ViewModel exists and is then honored.
     @Test
     fun `a scan requested before the catalogue existed is honored when it arrives`() =
         runTest(testDispatcher) {
@@ -568,9 +543,6 @@ class HomeViewModelTest {
             assertTrue(viewModel.state.value.isScanning)
         }
 
-    // ---------------- surviving the process ----------------
-
-    /** The flag is what a rebuilt ViewModel has to go on, so it has to be written. */
     @Test
     fun `a scan in flight is remembered where it survives process death`() =
         runTest(testDispatcher) {
@@ -596,7 +568,7 @@ class HomeViewModelTest {
                     pendingScan = ScanOutcome.Completed(scannedDraft),
                 )
 
-            // The spinner comes back with the session, before its outcome is known.
+            // The spinner returns with the session, before its outcome is known.
             assertTrue(viewModel.state.value.isScanning)
 
             advanceUntilIdle()
@@ -607,7 +579,7 @@ class HomeViewModelTest {
             assertFalse(viewModel.state.value.isScanning)
         }
 
-    /** The flag can be stale: the process may have died before anything was ever launched. */
+    // The flag can be stale because the process may have died before anything launched.
     @Test
     fun `nothing left to rejoin just stops the spinner`() =
         runTest(testDispatcher) {
@@ -632,7 +604,6 @@ class HomeViewModelTest {
             assertEquals(0, documentScanner.resumed)
         }
 
-    /** A scanner whose session ends when the test says so, and however the test says. */
     private class FakeDocumentScanner : DocumentScanner {
 
         override val capabilities =
@@ -651,7 +622,6 @@ class HomeViewModelTest {
         var resumed = 0
             private set
 
-        /** What a session that outlived the process turns out to have produced. */
         var pending: ScanOutcome? = null
 
         override suspend fun scan(request: ScanRequest): ScanOutcome {

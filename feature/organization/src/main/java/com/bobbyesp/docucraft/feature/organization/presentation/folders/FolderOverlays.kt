@@ -65,10 +65,7 @@ import com.bobbyesp.docucraft.library.ui.organization.NameError
 import com.bobbyesp.docucraft.library.ui.organization.NameField
 import com.bobbyesp.docucraft.library.ui.organization.folderSummary
 
-/**
- * A folder's name, color and icon. The badge beside the name is the folder as it will look, and
- * changes as the color and the icon are picked.
- */
+/** Edits a folder's name, color and icon, with a badge previewing the result. */
 @Composable
 fun FolderEditorForm(
     isNew: Boolean,
@@ -128,7 +125,7 @@ fun FolderEditorForm(
 }
 
 /**
- * What can be done to a folder, under what the folder is: the same sheet a document has.
+ * The sheet of actions on a folder.
  *
  * @param stacked whether there is room to put the header above the actions rather than beside them.
  */
@@ -224,9 +221,8 @@ fun FolderActionsContent(
 }
 
 /**
- * Says what deleting a folder does before it is done: the folder goes, what it holds stays. A
- * folder that holds something can be deleted with it instead, which is asked for with a switch of
- * its own and never the default: it is what sends documents to the bin.
+ * Confirms deleting a folder, which keeps what it holds. Deleting the contents too is a separate
+ * switch that is never the default, because it sends documents to the bin.
  */
 @Composable
 fun DeleteFolderForm(
@@ -282,10 +278,7 @@ fun DeleteFolderForm(
     }
 }
 
-/**
- * The folders, walked from inside the overlay to choose where something goes. Where the user is
- * looking is named in the heading, and confirming puts the thing there.
- */
+/** Walks the folders to choose where an item goes. The heading names where the user is looking. */
 @Composable
 fun MoveToFolderForm(
     state: MoveToFolderUiState,
@@ -310,8 +303,7 @@ fun MoveToFolderForm(
         onConfirm = onConfirm,
         confirmEnabled = state.canMoveHere,
     ) {
-        // Keyed by where the user is looking, so that going into a folder reads as a change of
-        // place rather than as a list whose rows were swapped.
+        // Keyed by location so that entering a folder reads as a change of place, not swapped rows.
         AnimatedContent(
             targetState = location?.uuid,
             transitionSpec = {
@@ -320,7 +312,7 @@ fun MoveToFolderForm(
             },
             label = "MoveToFolderLocation",
         ) { shownUuid ->
-            // The old place fades out showing nothing. What it listed is no longer in the state.
+            // The old place fades out empty because the state no longer holds what it listed.
             if (shownUuid != location?.uuid) return@AnimatedContent Box(Modifier.fillMaxWidth())
 
             Column(

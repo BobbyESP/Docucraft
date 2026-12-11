@@ -16,13 +16,10 @@ import androidx.core.os.BundleCompat
 /**
  * The sizes, in dp, a launcher may show one widget at, and the views for each.
  *
- * A widget cannot measure itself: it is drawn in the launcher's process from views built here,
- * before anything is laid out. So the launcher is given one set of views per size it reports, and
- * picks the one that fits as the screen turns or the widget is resized.
- *
- * - From Android 12 it reports every size ([exact]).
- * - Before, it reports a range, which is two sizes: the widget is as narrow and tall as it gets in
- *   portrait, as wide and short as it gets in landscape.
+ * A widget cannot measure itself, so the launcher gets one set of views per reported size and picks
+ * the fit as the screen turns or the widget is resized. From Android 12 it reports every size
+ * ([exact]). Before that it reports a range, which is two sizes: narrow and tall in portrait, wide
+ * and short in landscape.
  */
 internal class WidgetSizes
 private constructor(
@@ -31,7 +28,6 @@ private constructor(
     private val portrait: SizeF,
 ) {
 
-    /** Every size views will be asked for, to prepare what the largest of them needs. */
     val all: List<SizeF>
         get() = exact ?: listOf(landscape, portrait)
 
@@ -43,10 +39,10 @@ private constructor(
         }
 
     companion object {
-        /** A launcher never keeps more layouts than this for one widget. */
+        // A launcher keeps no more layouts than this for one widget.
         private const val MOST_SIZES = 16
 
-        /** @param fallback The size to assume for a launcher that reports none. */
+        /** @param fallback the size to assume for a launcher that reports none */
         fun of(options: Bundle, fallback: SizeF): WidgetSizes {
             val exact =
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -85,8 +81,8 @@ private constructor(
 }
 
 /**
- * The widgets of this receiver that are on a home screen, with what updates them. `null` when there
- * are none, or on a device with no home screen that takes widgets.
+ * The widgets of this receiver on a home screen, with their manager. `null` when there are none or
+ * the device has no home screen that takes widgets.
  */
 internal fun AppWidgetProvider.placedWidgets(context: Context): Pair<AppWidgetManager, IntArray>? =
     try {

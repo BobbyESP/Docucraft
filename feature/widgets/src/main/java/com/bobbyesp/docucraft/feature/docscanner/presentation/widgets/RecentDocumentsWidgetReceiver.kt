@@ -23,9 +23,9 @@ import org.koin.core.qualifier.named
 /**
  * The home-screen widget that lists the documents used last.
  *
- * Asked to draw by the system when a widget is placed or resized, and by the app when the library
- * changes (`HomeScreenWidgets`). Either way the drawing is [RecentDocumentsWidgetRenderer]'s, and
- * reads the library, so it is done off the main thread while the system is asked to wait.
+ * The system asks it to draw when a widget is placed or resized, and the app does when the library
+ * changes. [RecentDocumentsWidgetRenderer] draws it off the main thread while the system waits. See
+ * docs/widgets.md.
  */
 class RecentDocumentsWidgetReceiver : AppWidgetProvider(), KoinComponent {
 
@@ -33,8 +33,7 @@ class RecentDocumentsWidgetReceiver : AppWidgetProvider(), KoinComponent {
     private val scope: CoroutineScope by inject(named("AppMainSupervisedScope"))
 
     override fun onReceive(context: Context, intent: Intent) {
-        // Its rows are written in the app's language when they are drawn, so a new language is a
-        // reason to draw them again.
+        // The rows are written in the app's language when drawn, so a language change redraws them.
         if (intent.action == Intent.ACTION_LOCALE_CHANGED) {
             placedWidgets(context)?.let { (_, ids) -> render(ids) }
         } else {
@@ -62,8 +61,8 @@ class RecentDocumentsWidgetReceiver : AppWidgetProvider(), KoinComponent {
     private fun render(appWidgetIds: IntArray) {
         if (appWidgetIds.isEmpty()) return
 
-        // A receiver is done when it returns, and its process may go with it. This asks the system
-        // to wait for the drawing: it gives a few seconds, so the drawing gives up before they end.
+        // A receiver is done when it returns and its process may go with it, so this asks the
+        // system to wait. It gives a few seconds, so the drawing gives up before they end.
         val pending: PendingResult? = goAsync()
         scope.launch {
             try {
@@ -73,7 +72,7 @@ class RecentDocumentsWidgetReceiver : AppWidgetProvider(), KoinComponent {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                // An exception out of here ends the process. The widget keeps what it was showing.
+                // An exception out of here ends the process, so the widget keeps what it showed.
                 Log.w(TAG, "The recent documents widget could not be drawn", e)
             } finally {
                 pending?.finish()

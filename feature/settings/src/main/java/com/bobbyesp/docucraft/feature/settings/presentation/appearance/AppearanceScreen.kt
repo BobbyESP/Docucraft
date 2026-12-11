@@ -98,10 +98,7 @@ private val SeedColorHexFormat = HexFormat {
     number { prefix = "#" }
 }
 
-/**
- * The type roles the user can pick a font for, with everything the screen shows about each: its
- * name, what it is used for, and a sample set in the role's own style.
- */
+/** The type roles the user can pick a font for, with their name, use and a sample. */
 enum class TypographyCategory(
     @StringRes val title: Int,
     @StringRes val description: Int,
@@ -166,7 +163,7 @@ fun AppearanceScreen(
         targetState = uiState,
         modifier = modifier.fillMaxSize(),
         transitionSpec = { motionScheme.contentRevealTransform() },
-        // Only arriving from the loading state is a transition; each preference saved is not.
+        // Only arriving from the loading state transitions, not each saved preference.
         contentKey = { it is AppearanceUiState.Success },
         label = "AppearanceScreen",
     ) { state ->
@@ -219,7 +216,7 @@ fun AppearanceScreenContent(
     val layoutDirection = LocalLayoutDirection.current
     val showsCustomColors = !preferences.useDynamicColoring || !isDynamicColoringSupported()
 
-    // The list, recorded for the app bar to frost once it scrolls beneath it.
+    // Recorded for the app bar to frost once the list scrolls beneath it.
     val hazeState = rememberHazeState()
 
     var showColorPicker by rememberSaveable { mutableStateOf(false) }
@@ -247,12 +244,11 @@ fun AppearanceScreenContent(
             )
         },
     ) { paddingValues ->
-        // Switching dynamic color on or off adds or removes whole sections: they fade, and the
-        // ones below glide to their new place rather than jump.
+        // Dynamic color adds or removes whole sections, which fade while the ones below glide.
         LazyColumn(
             modifier = Modifier.fillMaxSize().hazeSource(hazeState),
             state = listState,
-            // Padded rather than inset, so the list scrolls beneath the app bar that frosts it.
+            // Padded rather than inset, so the list scrolls beneath the app bar.
             contentPadding =
                 PaddingValues(
                     start = paddingValues.calculateStartPadding(layoutDirection),
@@ -345,7 +341,6 @@ private fun ThemeSection(
         )
 
     SettingsCategory(title = stringResource(R.string.theme), modifier = modifier) {
-        // The connected group morphs the pressed and the checked button on its own.
         ButtonGroup(
             overflowIndicator = {},
             horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
@@ -377,10 +372,7 @@ private fun ThemeSection(
     }
 }
 
-/**
- * The seed color, the palette built from it and its high-contrast variant, as one segmented group:
- * the seed opens the picker, and the palettes preview what each style makes of it.
- */
+/** The seed color and the palettes built from it, as one group. The seed opens the picker. */
 @Composable
 private fun CustomColorsSection(
     seedColor: Int,
@@ -411,8 +403,7 @@ private fun CustomColorsSection(
             )
         }
 
-        // Not a list item: it holds its own targets, and a clickable row around them would claim
-        // their touches.
+        // Not a list item, because a clickable row would claim the touches of its own targets.
         Surface(
             shape = DocucraftShapeDefaults.middleListItemShape,
             color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -472,7 +463,6 @@ private fun TypographySection(
     }
 }
 
-/** One type role, led by a sample of its current font. */
 @Composable
 private fun TypographyCategoryItem(
     category: TypographyCategory,
@@ -506,10 +496,7 @@ private fun TypographyCategoryItem(
     }
 }
 
-/**
- * "Aa" in [font] on a tonal disc, the same disc the settings list puts its icons on. A new font
- * grows in over the old one, so the change is seen even behind the dialog's scrim.
- */
+/** "Aa" in [font] on a tonal disc. A new font grows in over the old one. */
 @Composable
 private fun FontSample(font: FontConfig, modifier: Modifier = Modifier) {
     val motionScheme = MaterialTheme.motionScheme
@@ -585,10 +572,7 @@ private fun FontSelectionDialog(
     )
 }
 
-/**
- * The category's sample in [font]. Picking another font grows the new sample in over the old one,
- * and the card follows the text's new size instead of snapping to it.
- */
+/** The category's sample in [font]. A new font grows in and the card follows its size. */
 @Composable
 private fun FontPreview(
     category: TypographyCategory,
@@ -636,10 +620,7 @@ private fun FontPreview(
     }
 }
 
-/**
- * A font to pick, named in itself. The selected one takes the list's selected color and shape, both
- * animated by the item.
- */
+/** A font to pick, named in itself. */
 @Composable
 private fun FontOption(
     font: FontConfig,
@@ -653,7 +634,7 @@ private fun FontOption(
         onClick = onClick,
         shapes = shapes,
         modifier = modifier.fillMaxWidth(),
-        // The item is the radio button to accessibility services; this one only shows it.
+        // The item is the radio button to accessibility services, so this one only shows it.
         trailingContent = { RadioButton(selected = selected, onClick = null) },
         colors =
             ListItemDefaults.segmentedColors(
@@ -664,10 +645,7 @@ private fun FontOption(
     }
 }
 
-/**
- * What the user sees a font called. The others are proper names and read the same in every
- * language; only the system's default is a description, so only it is translated.
- */
+/** Only the system default is translated, since the other names are proper names. */
 @Composable
 @ReadOnlyComposable
 private fun FontConfig.displayName(): String =

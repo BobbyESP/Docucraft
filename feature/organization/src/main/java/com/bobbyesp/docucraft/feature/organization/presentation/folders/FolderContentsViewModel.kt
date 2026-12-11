@@ -20,25 +20,21 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.withContext
 
 sealed interface FolderContentsIntent {
-    /** How the documents here are ordered. A folder remembers it; the root does for the session. */
+    // A folder remembers its order, and the root does for the session.
     data class ApplySort(val sort: SortOption) : FolderContentsIntent
 
-    /** Pin the folder to Home, or take it off. */
     data object TogglePinned : FolderContentsIntent
 }
 
 sealed interface FolderContentsEffect {
-    /** The folder is gone, so there is nothing left to show. */
     data object Close : FolderContentsEffect
 }
 
 /**
- * @property isRoot Whether this is the root of the library rather than a folder.
- * @property folder The folder shown. `null` at the root, and for a folder still being read.
- * @property path From the root down to [folder], itself included.
- * @property notFoundUuids The documents whose file is not there, which are shown saying so.
- * @property canCreateFolder Whether a folder can be put here: not when this one is as deep as the
- *   app lets folders go.
+ * @property folder the folder shown, or `null` at the root and while it is still read
+ * @property path from the root down to [folder], itself included
+ * @property notFoundUuids the documents whose file is missing, which are shown saying so
+ * @property canCreateFolder false when this folder is as deep as folders may go
  */
 data class FolderContentsUiState(
     val isRoot: Boolean,
@@ -56,10 +52,10 @@ data class FolderContentsUiState(
 }
 
 /**
- * What one folder holds, or the root of the library: its folders, and the documents directly in it.
+ * What one folder, or the root, holds: its folders and the documents directly in it.
  *
- * Followed rather than read once: folders and documents are moved, renamed and deleted from sheets
- * that open over this screen, and on a wide window from the pane beside it.
+ * It follows the folder rather than reading it once because sheets over this screen, and on a wide
+ * window the pane beside it, move, rename and delete its contents.
  */
 class FolderContentsViewModel(
     private val folderUuid: String?,
@@ -72,10 +68,10 @@ class FolderContentsViewModel(
         initialState = FolderContentsUiState(isRoot = folderUuid == null)
     ) {
 
-    /** The root has no folder to remember its order in. */
+    // The root has no folder to remember its order in.
     private val rootSort = MutableStateFlow(SortOption.DateDesc)
 
-    /** As in the document's actions: `null` is "not read yet" first, and "deleted" afterward. */
+    /** Tells a folder not read yet from one that is gone. */
     private var wasLoaded = false
 
     init {

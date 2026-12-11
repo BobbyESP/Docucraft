@@ -20,16 +20,12 @@ sealed interface HomeStatus {
 }
 
 /**
- * @property recentDocuments what the Recents carousel shows: the documents used last, the app's own
- *   and other apps'. Empty when there are too few documents for it to add anything the list below
- *   does not already show.
- * @property pinnedFolders the folders pinned to Home, in the order they were pinned.
- * @property tagSections the tags the user gave a section of their own, with their documents.
- * @property notFoundUuids the documents whose file is not there, which are shown saying so.
- * @property scanToReview the uuid of a scan that was just saved and is still to be shown to the
- *   user for review, or `null`. State rather than an effect: the scan is saved while the scanner
- *   still covers the app, when nobody is there to take an effect, and after a process death.
- * @property tags every tag, for the list of documents to be narrowed down by.
+ * @property recentDocuments the app's own and other apps' documents used last. Empty when there are
+ *   too few documents for the carousel to add anything the list does not show.
+ * @property notFoundUuids the documents whose file is missing, which are shown saying so
+ * @property scanToReview the uuid of a scan just saved and still to be reviewed, or `null`. It is
+ *   state rather than an effect because the scan is saved while the scanner covers the app, when no
+ *   one can take an effect, and it must survive process death.
  */
 data class HomeUiState(
     val status: HomeStatus = HomeStatus.Loading,

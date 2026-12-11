@@ -24,13 +24,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/**
- * The widgets' views, inflated as a launcher inflates them.
- *
- * A layout that uses a view or an attribute a launcher refuses compiles, installs, and shows "Can't
- * load widget" on the home screen. Only inflating it tells, and what a launcher accepts differs by
- * version, so these run on the oldest Android the app supports as well as a recent one.
- */
+// A layout using a view or attribute a launcher refuses still compiles and installs, then shows
+// "Can't load widget". Only inflating it tells, and what a launcher accepts differs by version,
+// so these run on the oldest supported Android as well as a recent one.
 @RunWith(AndroidJUnit4::class)
 class WidgetViewsTest {
 
@@ -56,7 +52,7 @@ class WidgetViewsTest {
         ScanWidgetLayout.entries.forEach { layout ->
             val root = inflate(ScanWidgetViews.of(context, layout))
 
-            // The one with no room for words still has them for a screen reader.
+            // The layout with no room for words still has them for a screen reader.
             if (layout == ScanWidgetLayout.Small) {
                 assertEquals(title, root.contentDescription.toString())
             } else {
@@ -110,7 +106,7 @@ class WidgetViewsTest {
             }
         val pages = context.resources.getQuantityString(DesignsystemR.plurals.doc_n_pages, 3, 3)
         assertTrue(counted, counted.startsWith("$pages · "))
-        // Only the day it was last used: no separator with nothing before it.
+        // Shows only the day last used, with no separator when nothing precedes it.
         assertTrue(uncounted, uncounted.isNotBlank())
         assertFalse(uncounted, uncounted.contains("·"))
     }
@@ -125,7 +121,7 @@ class WidgetViewsTest {
             root.findViewById<ViewGroup>(R.id.widget_recents_rows).children().map {
                 it.findViewById<ImageView>(R.id.widget_row_thumbnail).drawable
             }
-        // A copy of it: the views carry their bitmaps to another process.
+        // A copy, because the views carry their bitmaps to another process.
         assertTrue(preview.sameAs((with as BitmapDrawable).bitmap))
         assertFalse(without is BitmapDrawable)
     }

@@ -11,7 +11,6 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** What the system knows the widgets by: the receivers it lists, and the presses it keeps. */
 @RunWith(AndroidJUnit4::class)
 class WidgetRegistrationTest {
 
@@ -24,9 +23,8 @@ class WidgetRegistrationTest {
                 it.provider.packageName == context.packageName
             }
 
-        // Written out, not read from the classes: the system knows a placed widget by this name,
-        // so a receiver that is renamed or moved takes every widget of its kind off the home
-        // screens it is on. This fails when that happens.
+        // Written out rather than read from the classes, because the system knows a placed widget
+        // by this name and a renamed or moved receiver removes every widget of its kind.
         assertEquals(
             setOf(
                 "com.bobbyesp.docucraft.feature.docscanner.presentation.widgets.ScanDocumentWidgetReceiver",
@@ -34,14 +32,14 @@ class WidgetRegistrationTest {
             ),
             widgets.map { it.provider.className }.toSet(),
         )
-        // None wakes the app on a timer: one whose content changes is drawn when it changes.
+        // None wakes the app on a timer, since a widget is drawn when its content changes.
         widgets.forEach { assertEquals(it.provider.className, 0, it.updatePeriodMillis) }
     }
 
     @Test
     fun eachDocumentHasAPressOfItsOwn() {
-        // The system keeps one pending intent for all that differ only in their extras, and then
-        // every row opens the same document.
+        // The system keeps one pending intent for all that differ only in their extras, so every
+        // row would open the same document.
         assertNotEquals(
             WidgetIntents.openDocument(context, "a"),
             WidgetIntents.openDocument(context, "b"),

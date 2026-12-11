@@ -26,10 +26,7 @@ import kotlinx.coroutines.flow.collectLatest
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
-/**
- * The tags: those of one document, every one of them, and what is done to one. The list is a screen
- * of its own; the rest are overlays, placed by [OverlaySceneStrategy].
- */
+/** The tags list is a screen, and the document's tags and what is done to one are overlays. */
 fun EntryProviderScope<NavKey>.tagsSection(navigator: Navigator) {
     entry<DocumentTags>(metadata = OverlaySceneStrategy.overlay()) { key ->
         val viewModel: DocumentTagsViewModel = koinViewModel { parametersOf(key.documentUuid) }
@@ -69,7 +66,7 @@ fun EntryProviderScope<NavKey>.tagsSection(navigator: Navigator) {
         val state by viewModel.state.collectAsStateWithLifecycle()
         if (state.isLoading) return@entry
         val tag = state.tag
-        // The tag an existing key names is gone: the overlay is about to be closed.
+        // The tag this key names is gone, so the overlay is about to close.
         if (key.tagUuid != null && tag == null) return@entry
 
         var name by rememberSaveable { mutableStateOf(tag?.name.orEmpty()) }
@@ -115,7 +112,7 @@ private fun tagsViewModel(entry: NavKey, tagUuid: String?, navigator: Navigator)
             when (effect) {
                 TagsEffect.Close -> currentNavigator.removeDestination(entry)
 
-                // The tag is gone: the confirmation goes, and the form it was opened from.
+                // The tag is gone, so the confirmation closes with the form it came from.
                 TagsEffect.CloseAll ->
                     currentNavigator.goBackWhile { it is TagEditor || it is DeleteTag }
             }

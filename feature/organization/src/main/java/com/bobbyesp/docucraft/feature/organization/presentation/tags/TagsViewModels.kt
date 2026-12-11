@@ -18,19 +18,16 @@ import com.bobbyesp.docucraft.library.domain.usecase.TagDocumentByNameUseCase
 import com.bobbyesp.docucraft.library.ui.organization.NameError
 import kotlinx.coroutines.flow.combine
 
-// ---------------- The tags of one document ----------------
-
 sealed interface DocumentTagsIntent {
-    /** Put the tag on the document, or take it off. */
     data class Toggle(val tagUuid: String) : DocumentTagsIntent
 
-    /** Put on the document the tag with this name, creating it if there is none. */
+    /** Creates the tag when none has this name. */
     data class AddByName(val name: String) : DocumentTagsIntent
 }
 
 /**
- * @property tags Every tag, by name.
- * @property assigned The uuids of those the document carries.
+ * @property tags every tag, by name
+ * @property assigned the uuids of the tags the document carries
  */
 data class DocumentTagsUiState(
     val tags: List<Tag> = emptyList(),
@@ -38,7 +35,7 @@ data class DocumentTagsUiState(
     val isLoading: Boolean = true,
 )
 
-/** Which tags a document carries. Each tap is written at once: there is nothing to confirm. */
+/** Which tags a document carries. Each tap is written at once. */
 class DocumentTagsViewModel(
     private val documentUuid: String,
     private val tags: TagsRepository,
@@ -77,36 +74,33 @@ class DocumentTagsViewModel(
     }
 }
 
-// ---------------- Every tag ----------------
-
 sealed interface TagsIntent {
-    /** Create the tag, or change it, as the form now says. */
     data class Save(val name: String, val color: LabelColor?) : TagsIntent
 
-    /** The name was typed in again, so what was wrong with the last one no longer applies. */
+    /** Clears the name error, because the name was typed in again. */
     data object NameEdited : TagsIntent
 
-    /** Give a tag a section of its own in Home, at the end, or take it away. */
+    /** Adds the tag's section at the end of Home's, or removes it. */
     data class SetShownInHome(val tagUuid: String, val shown: Boolean) : TagsIntent
 
-    /** Move a tag's section one place: up for a negative [by]. */
+    /** Moves a tag's section by [by] places, up when negative. */
     data class MoveSection(val tagUuid: String, val by: Int) : TagsIntent
 
-    /** Delete the tag. The documents that carry it lose it, and nothing else. */
+    /** Deletes the tag, which the documents that carry it lose. */
     data object ConfirmDelete : TagsIntent
 }
 
 sealed interface TagsEffect {
     data object Close : TagsEffect
 
-    /** The tag is gone, so every overlay standing on it must go too. */
+    /** The tag is gone, so every overlay standing on it closes. */
     data object CloseAll : TagsEffect
 }
 
 /**
- * @property homeSections The tags with a section in Home, in the order Home shows them.
- * @property otherTags The rest, by name.
- * @property tag The tag an overlay is acting on, when it is acting on one.
+ * @property homeSections the tags with a Home section, in Home's order
+ * @property otherTags the rest, by name
+ * @property tag the tag an overlay acts on, if any
  */
 data class TagsUiState(
     val homeSections: List<Tag> = emptyList(),
@@ -120,10 +114,9 @@ data class TagsUiState(
 }
 
 /**
- * The tags as a whole, and one of them when an overlay is acting on it: the screen that lists them,
- * the form that names and colors one, and the confirmation that deletes it each have their own.
+ * Serves the list of tags and, when an overlay acts on one, that tag.
  *
- * @param tagUuid The tag acted on, or `null` for the list and for a tag being created.
+ * @param tagUuid the tag acted on, or `null` for the list and for a tag being created
  */
 class TagsViewModel(
     private val tagUuid: String?,
@@ -183,7 +176,7 @@ class TagsViewModel(
         }
     }
 
-    /** Closing is left to the tag disappearing, which the observer above notices. */
+    // Closing is left to the observer in init, which sees the tag disappear.
     private fun delete() = launch {
         val tag = currentState.tag ?: return@launch
         tags.delete(tag.uuid)

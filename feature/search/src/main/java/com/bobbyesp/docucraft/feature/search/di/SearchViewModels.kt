@@ -7,12 +7,8 @@ import com.bobbyesp.docucraft.feature.search.presentation.DocumentSearchViewMode
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
-/**
- * The ViewModel of the library's search.
- *
- * Written as `viewModel { }` lambdas rather than `viewModelOf(::…)`, so that a ViewModel's
- * dispatcher falls back to its Kotlin default instead of needing a binding in the graph.
- */
+// Written as `viewModel { }` lambdas, not `viewModelOf`, so a ViewModel's dispatcher keeps its
+// Kotlin default instead of needing a binding.
 val searchViewModels = module {
     viewModel {
         DocumentSearchViewModel(

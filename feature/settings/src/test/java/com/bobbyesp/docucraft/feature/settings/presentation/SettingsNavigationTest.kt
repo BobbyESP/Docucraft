@@ -15,15 +15,7 @@ import com.bobbyesp.docucraft.core.navigation.keys.Settings
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/**
- * What back means from the settings list, which is not the same thing on a phone and on a tablet.
- *
- * On a phone only one settings screen is on screen at a time, so leaving the list is one pop and
- * nothing distinguishes it from `goBack`. On a wide window the list and one of its detail screens
- * are up together, and `goBack` there closes the detail beside the user rather than the settings
- * they asked to leave — a back affordance that appears to do nothing.
- */
-/** Stands for Home, the root the settings are opened from, which the settings do not depend on. */
+// Stands for Home, the root the settings are opened from.
 private data object Home : NavKey
 
 class SettingsNavigationTest {
@@ -39,7 +31,7 @@ class SettingsNavigationTest {
         assertEquals(listOf(Home), stack.toList())
     }
 
-    /** The case a phone never reaches: the list and its detail are both on screen. */
+    // A phone never reaches this case, where the list and its detail are both on screen.
     @Test
     fun `leaving settings with a detail open leaves the whole area, not just the detail`() {
         val stack = backStack(Home, Settings, AppearanceSettings)
@@ -76,7 +68,7 @@ class SettingsNavigationTest {
         assertEquals(listOf(Home), stack.toList())
     }
 
-    /** Settings is reachable with a document open beneath it, and that document must survive. */
+    // Settings opens over a document, which must survive.
     @Test
     fun `leaving settings stops at whatever was underneath it`() {
         val stack = backStack(Home, document, Settings, AppearanceSettings)

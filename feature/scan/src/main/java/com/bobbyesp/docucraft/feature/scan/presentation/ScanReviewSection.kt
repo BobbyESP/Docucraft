@@ -24,9 +24,8 @@ import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
 /**
- * The review of a scan that was just saved: a screen of its own that rises over Home
- * ([RisingMotion]), not a step forward from it. Its folder and its tags are chosen in the overlays
- * the document's actions already use, which open over this screen and come back to it.
+ * The review of a scan just saved. It rises over Home ([RisingMotion]) rather than following from
+ * it, and its folder and tags are chosen in the document actions' overlays.
  */
 fun EntryProviderScope<NavKey>.scanReviewSection(navigator: Navigator) {
     entry<ReviewScan>(metadata = RisingMotion.metadata()) { key ->
@@ -37,7 +36,7 @@ fun EntryProviderScope<NavKey>.scanReviewSection(navigator: Navigator) {
         LaunchedEffect(viewModel) {
             viewModel.effects.collectLatest { effect ->
                 when (effect) {
-                    // This overlay, not whatever is on top of the stack.
+                    // Removes this overlay rather than whatever is on top of the stack.
                     ScanReviewEffect.Close -> currentNavigator.removeDestination(key)
                 }
             }
@@ -45,8 +44,8 @@ fun EntryProviderScope<NavKey>.scanReviewSection(navigator: Navigator) {
 
         val document = state.document ?: return@entry
 
-        // What is being typed, not what the document is: kept here so that it survives a rotation
-        // and process death.
+        // Held here because it is what has been typed, not what the document is.
+        // rememberSaveable keeps it across rotation and process death.
         var title by rememberSaveable { mutableStateOf(document.title.orEmpty()) }
         var description by rememberSaveable { mutableStateOf(document.description.orEmpty()) }
 
@@ -66,7 +65,6 @@ fun EntryProviderScope<NavKey>.scanReviewSection(navigator: Navigator) {
                 viewModel.onSendIntent(ScanReviewIntent.MoveToSuggestedFolder)
             },
             onOpenSettings = { navigator.goTo(Settings) },
-            // Skipping keeps the scan as it was saved, which is what it already is.
             onSkip = navigator::goBack,
             onSave = { viewModel.onSendIntent(ScanReviewIntent.Save(title, description)) },
         )

@@ -12,12 +12,8 @@ import com.bobbyesp.docucraft.feature.organization.presentation.tags.TagsViewMod
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
-/**
- * The ViewModels of folders and tags.
- *
- * Written as `viewModel { }` lambdas rather than `viewModelOf(::…)`, so that a ViewModel's
- * dispatcher falls back to its Kotlin default instead of needing a binding in the graph.
- */
+// Written as `viewModel { }` lambdas, not `viewModelOf`, so a ViewModel's dispatcher keeps its
+// Kotlin default instead of needing a binding.
 val organizationViewModels = module {
     viewModel { (folder: FolderRef) ->
         FolderContentsViewModel(
@@ -63,11 +59,8 @@ val organizationViewModels = module {
     }
 }
 
-/**
- * A folder, or none: the root, or a folder that does not exist yet. Wrapped because a `null` is not
- * a parameter Koin can tell from a missing one.
- */
+/** A folder, or none for the root or a folder not yet created. Koin cannot pass a bare `null`. */
 data class FolderRef(val uuid: String?)
 
-/** A tag, or none: every tag, or a tag that does not exist yet. */
+/** A tag, or none for every tag or a tag not yet created. Koin cannot pass a bare `null`. */
 data class TagRef(val uuid: String?)

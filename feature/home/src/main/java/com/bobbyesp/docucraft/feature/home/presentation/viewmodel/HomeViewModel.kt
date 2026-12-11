@@ -65,7 +65,6 @@ class HomeViewModel(
     BaseViewModel<HomeIntent, HomeUiState, Nothing>(
         initialState = HomeUiState(scanToReview = savedStateHandle[KEY_SCAN_TO_REVIEW])
     ) {
-    // `Nothing` because this raises no effects: everything it is asked to do, it does.
 
     init {
         observeDocuments()
@@ -73,8 +72,6 @@ class HomeViewModel(
         observeExternalScanRequests()
         resumePendingScan()
     }
-
-    // ---------------- INTENTS ----------------
 
     override fun onHandleIntent(intent: HomeIntent) {
         when (intent) {
@@ -151,7 +148,7 @@ class HomeViewModel(
                     )
                 }
 
-            // The order is not a filter: clearing them leaves the list sorted as it was.
+            // The order is not a filter, so clearing the filters keeps the list sorted as it was.
             HomeIntent.ClearFilters ->
                 setState {
                     copy(filterOptions = FilterOptions.default.copy(sortBy = filterOptions.sortBy))
@@ -159,12 +156,9 @@ class HomeViewModel(
         }
     }
 
-    // ---------------- OBSERVE ----------------
-
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun observeDocuments() = launch {
-        // What the list is narrowed down from: the whole library, or what carries the chosen
-        // tags. Asked again only when the tags change, not on every change of order.
+        // The source of the list is asked again only when the tags change, not when the order does.
         val narrowed =
             state
                 .map { it.filterOptions.tagUuids }
@@ -214,11 +208,7 @@ class HomeViewModel(
         val filters: FilterOptions,
     )
 
-    /**
-     * How the library is organized: the pinned folders and the sections of the tags, and every tag
-     * for the list to be narrowed down by. On its own, so that a tag renamed or a folder pinned
-     * does not sort the documents again.
-     */
+    // Kept apart from the documents so a renamed tag or pinned folder does not re-sort them.
     private fun observeOrganization() {
         launch {
             observeHomeSectionsUseCase().collect { sections ->
@@ -238,7 +228,7 @@ class HomeViewModel(
         launch {
             tags.observeTags().collect { all ->
                 setState {
-                    // A tag that was deleted cannot go on narrowing the list down.
+                    // Drops filters on tags that no longer exist.
                     val known = all.mapTo(HashSet()) { it.uuid }
                     copy(
                         tags = all,
@@ -254,12 +244,9 @@ class HomeViewModel(
     }
 
     /**
-     * What the Recents shelf shows: the documents used last, whatever order the list below is
-     * sorted in.
+     * Hides the Recents shelf when the list already shows every document at a glance.
      *
-     * With [RECENTS_MINIMUM] or fewer documents in the library, the list shows every one of them at
-     * a glance, and the shelf would only repeat it. Unless it holds a document of another app:
-     * those are not in the list, and the shelf is the only place they can be found.
+     * A shelf holding a document of another app stays, because the list never shows those.
      */
     private fun shelfOf(
         recents: List<RecentDocument>,
@@ -270,25 +257,14 @@ class HomeViewModel(
         return if (repeatsTheList) emptyList() else recents
     }
 
-    /**
-     * Entry points outside the UI, such as the home screen widget.
-     *
-     * The request stands until taken, so one made while the catalogue was off screen is honored as
-     * soon as it comes back — which the shell arranges. Taking it is what stops it being acted on
-     * twice.
-     */
+    /** Starts the scan that an entry point outside the UI, such as the widget, asked for. */
     private fun observeExternalScanRequests() = launch {
         scanRequests.isPending.collect { pending ->
             if (pending && scanRequests.take()) startScan()
         }
     }
 
-    // ---------------- SCANNING ----------------
-
-    /**
-     * Runs a scan start to finish. The whole session lives in [viewModelScope], so it survives the
-     * scanner covering the app and the Activity being recreated underneath it.
-     */
+    /** Runs a scan in [viewModelScope], so it survives the Activity being recreated. */
     private fun startScan() {
         if (currentState.isScanning) return
 
@@ -304,12 +280,11 @@ class HomeViewModel(
     }
 
     /**
-     * Rejoins a scan that was running when this process was killed for memory.
+     * Rejoins a scan that was running when the process was killed.
      *
-     * The scanner runs elsewhere and keeps going, so the user may well have finished a document
-     * that the app then threw away on the way back. The flag rides in [savedStateHandle], which
-     * survives process death; [DocumentScanner.resumePendingScan] returns null when it turns out
-     * nothing was owed after all.
+     * The scanner outlives the process, so the user may have finished a document the app lost. The
+     * flag rides in [savedStateHandle], and [DocumentScanner.resumePendingScan] returns null when
+     * nothing was owed.
      */
     private fun resumePendingScan() {
         if (savedStateHandle.get<Boolean>(KEY_SCAN_IN_FLIGHT) != true) return
@@ -341,10 +316,7 @@ class HomeViewModel(
         setState { copy(isScanning = false) }
     }
 
-    /**
-     * The use case reports failure through its [Result] rather than by throwing, so the outcome has
-     * to be read: ignoring it used to congratulate the user on a save that never happened.
-     */
+    // The use case reports failure through its Result, so the outcome must be read.
     private suspend fun onScanCompleted(draft: ScanDraft) {
         if (draft.pdf == null) return onScanFailed(ScanError.NoOutputProduced)
 
@@ -363,9 +335,8 @@ class HomeViewModel(
                     )
                 )
 
-                // The review is what tells the user the scan is saved. Without it, a message does.
-                // Kept where a process death does not lose it: the scanner outlives the process,
-                // and the scan it hands back then is as much to be reviewed as any other.
+                // The review tells the user the scan is saved, and without it a message does.
+                // The uuid is saved in the handle because the scanner outlives the process.
                 if (settings.settings.first().reviewNewScans) {
                     savedStateHandle[KEY_SCAN_TO_REVIEW] = uuid
                     setState { copy(scanToReview = uuid) }
@@ -385,12 +356,11 @@ class HomeViewModel(
             }
     }
 
-    /** Walking away from the scanner is an ordinary outcome: record it, say nothing. */
+    // Cancelling is an ordinary outcome, so it is recorded and not shown.
     private fun onScanCancelled() {
         analyticsHelper.logEvent(AnalyticsEvent(type = AnalyticsEvent.Types.SCAN_CANCELLED))
     }
 
-    /** A real failure, unlike a cancellation, is worth both an event and a word to the user. */
     private fun onScanFailed(error: ScanError) {
         analyticsHelper.logEvent(
             AnalyticsEvent(
@@ -417,9 +387,6 @@ class HomeViewModel(
             is ScanError.Engine -> cause.message ?: "engine_error"
         }
 
-    // ---------------- ACTIONS ----------------
-
-    /** The viewer reads the document itself; all it needs from here is which one. */
     private companion object {
         const val KEY_SCAN_IN_FLIGHT = "scan_in_flight"
         const val KEY_SCAN_TO_REVIEW = "scan_to_review"

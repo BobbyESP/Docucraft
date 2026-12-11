@@ -32,13 +32,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-/**
- * The search screen's state holder: what an empty query answers, when "no matches" may be said, and
- * that a query outlives the process.
- *
- * The matching itself is the search index's and is not retested here; the fake below matches on the
- * title, which is all these tests need.
- */
+// The matching belongs to the search index and is not retested, so the fake matches on the title.
 @OptIn(ExperimentalCoroutinesApi::class)
 class DocumentSearchViewModelTest {
 
@@ -78,7 +72,7 @@ class DocumentSearchViewModelTest {
             defaultDispatcher = testDispatcher,
         )
 
-    /** Home lists everything; search with nothing typed shows what it is for instead. */
+    // Home lists everything, so search with nothing typed shows a hint instead.
     @Test
     fun `an empty query has no results and is not searched`() =
         runTest(testDispatcher) {
@@ -107,10 +101,7 @@ class DocumentSearchViewModelTest {
             assertEquals("inv", viewModel.state.value.resultsFor)
         }
 
-    /**
-     * Saying "no matches" before the results for this query are in would flash it at every
-     * keystroke, before the debounce has even let the search run.
-     */
+    // Saying "no matches" before the results are in would flash it at every keystroke.
     @Test
     fun `no matches is only said once this query has been searched`() =
         runTest(testDispatcher) {
@@ -124,7 +115,6 @@ class DocumentSearchViewModelTest {
             assertTrue(viewModel.state.value.hasNoMatches)
         }
 
-    /** A document scanned while the results are on screen joins them without retyping. */
     @Test
     fun `results follow the catalogue as it changes`() =
         runTest(testDispatcher) {
@@ -173,7 +163,7 @@ class DocumentSearchViewModelTest {
             )
         }
 
-    /** Counted once a query says something; one or two letters are still being typed. */
+    // One or two letters are still being typed, so they are not counted yet.
     @Test
     fun `only queries of three or more letters are counted as searches`() =
         runTest(testDispatcher) {

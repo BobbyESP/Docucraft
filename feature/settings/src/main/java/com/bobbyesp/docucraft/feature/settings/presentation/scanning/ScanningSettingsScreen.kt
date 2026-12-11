@@ -86,7 +86,7 @@ fun ScanningSettingsContent(
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val layoutDirection = LocalLayoutDirection.current
 
-    // The list, recorded for the app bar to frost once it scrolls beneath it.
+    // Recorded for the app bar to frost once the list scrolls beneath it.
     val hazeState = rememberHazeState()
 
     Scaffold(
@@ -99,7 +99,6 @@ fun ScanningSettingsContent(
                 scrollBehavior = scrollBehavior,
                 hazeState = hazeState,
                 navigationIcon = {
-                    // Beside the settings list there is already a way back on screen.
                     if (showBackButton) {
                         IconButton(onClick = onBack, shapes = IconButtonDefaults.shapes()) {
                             Icon(
@@ -115,7 +114,7 @@ fun ScanningSettingsContent(
         LazyColumn(
             modifier = Modifier.fillMaxSize().hazeSource(hazeState),
             state = listState,
-            // Padded rather than inset, so the list scrolls beneath the app bar that frosts it.
+            // Padded rather than inset, so the list scrolls beneath the app bar.
             contentPadding =
                 PaddingValues(
                     start = paddingValues.calculateStartPadding(layoutDirection),

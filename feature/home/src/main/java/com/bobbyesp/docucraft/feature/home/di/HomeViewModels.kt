@@ -7,12 +7,8 @@ import com.bobbyesp.docucraft.feature.home.presentation.viewmodel.HomeViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
-/**
- * Home's ViewModel.
- *
- * Written as `viewModel { }` lambdas rather than `viewModelOf(::…)`, so that a ViewModel's
- * dispatcher falls back to its Kotlin default instead of needing a binding in the graph.
- */
+// Written as `viewModel { }` lambdas, not `viewModelOf`, so a ViewModel's dispatcher keeps its
+// Kotlin default instead of needing a binding.
 val homeViewModels = module {
     viewModel {
         HomeViewModel(

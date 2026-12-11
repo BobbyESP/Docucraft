@@ -42,11 +42,7 @@ import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
 
-/**
- * The root of settings, built from what Home is built from so that it reads as the same app: its
- * app bar and its grouped lists. It only leads elsewhere: each setting lives on the screen of its
- * subject, and what the app says about itself is set apart below them.
- */
+/** The root of settings, which only leads to the screen of each subject. */
 @Composable
 fun SettingsScreen(
     onOpenAppearance: () -> Unit,
@@ -60,7 +56,7 @@ fun SettingsScreen(
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val layoutDirection = LocalLayoutDirection.current
 
-    // The list, recorded for the app bar to frost once it scrolls beneath it.
+    // Recorded for the app bar to frost once the list scrolls beneath it.
     val hazeState = rememberHazeState()
 
     val subjects: PersistentList<SettingsItem> =
@@ -95,7 +91,7 @@ fun SettingsScreen(
             )
         )
 
-    // A group outside a category takes the margins a category gives its own.
+    // Takes the margins that a category gives its own groups.
     val groupModifier =
         Modifier.settingsContentWidth().padding(horizontal = SettingsItemDefaults.HorizontalMargin)
 
@@ -121,7 +117,7 @@ fun SettingsScreen(
         LazyColumn(
             modifier = Modifier.fillMaxSize().hazeSource(hazeState),
             state = listState,
-            // Padded rather than inset, so the list scrolls beneath the app bar that frosts it.
+            // Padded rather than inset, so the list scrolls beneath the app bar.
             contentPadding =
                 PaddingValues(
                     start = padding.calculateStartPadding(layoutDirection),

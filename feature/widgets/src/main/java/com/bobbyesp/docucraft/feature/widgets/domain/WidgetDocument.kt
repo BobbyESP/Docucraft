@@ -6,11 +6,11 @@ package com.bobbyesp.docucraft.feature.widgets.domain
 import com.bobbyesp.docucraft.library.domain.model.DocumentThumbnail
 
 /**
- * A document as a home-screen widget lists it: only what a row shows, so that a widget is drawn
- * again when one of these changes and not when anything else about the document does.
+ * A document as a widget lists it, holding only what a row shows so that the widget is redrawn only
+ * when one of these changes.
  *
- * @property lastUsedAtEpochMillis When it was last opened, or saved if it never was.
- * @property pageCount `null` while its pages have not been counted.
+ * @property lastUsedAtEpochMillis when it was last opened, or saved if it never was
+ * @property pageCount `null` while its pages have not been counted
  */
 data class WidgetDocument(
     val uuid: String,

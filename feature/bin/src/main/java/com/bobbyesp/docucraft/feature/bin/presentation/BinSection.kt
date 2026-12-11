@@ -24,10 +24,7 @@ import kotlinx.coroutines.flow.collectLatest
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
-/**
- * The bin, and what is done in it. The list is a screen; a document's actions and the two
- * confirmations are overlays, placed by [OverlaySceneStrategy].
- */
+/** The bin's list is a screen, and a document's actions and the two confirmations are overlays. */
 fun EntryProviderScope<NavKey>.binSection(navigator: Navigator) {
     entry<Bin> { key ->
         val viewModel = binViewModel(key, documentUuid = null, navigator)
@@ -91,8 +88,7 @@ private fun binViewModel(entry: NavKey, documentUuid: String?, navigator: Naviga
             when (effect) {
                 BinEffect.Close -> currentNavigator.removeDestination(entry)
 
-                // The document left the bin, restored or deleted: the confirmation goes, and the
-                // sheet it was opened from.
+                // The document left the bin, so the confirmation goes with the sheet it came from.
                 BinEffect.CloseAll ->
                     currentNavigator.goBackWhile { it is BinDocumentActions || it is DeleteForever }
             }

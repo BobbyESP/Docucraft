@@ -11,11 +11,10 @@ import android.util.Log
 import com.bobbyesp.docucraft.feature.widgets.domain.HomeScreenWidgets
 
 /**
- * Refreshes widgets by asking each of their receivers for an update, the way the system does when a
- * widget is placed. So a widget is drawn by one piece of code, its receiver, whoever asks.
+ * Refreshes widgets by asking each receiver for an update, as the system does when a widget is
+ * placed, so a receiver is the one piece of code that draws its widget.
  *
- * @param libraryWidgets The receivers of the widgets that show the library. A widget that shows
- *   nothing of it, like the one that starts a scan, is not one of them.
+ * @param libraryWidgets the receivers of the widgets that show the library
  */
 class AppWidgetHomeScreenWidgets(
     private val context: Context,

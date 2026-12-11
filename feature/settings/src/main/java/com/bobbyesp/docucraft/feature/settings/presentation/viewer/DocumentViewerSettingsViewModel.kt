@@ -17,16 +17,15 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
- * The document viewer's settings: its defaults (decision D2), and whether documents open where they
- * were left. Only what is stored: what the user changes while reading lives in the viewer's session
- * memory and never comes through here.
+ * The viewer's stored settings: its defaults (D2) and whether documents open where they were left.
+ * What the user changes while reading lives in the viewer's session memory, not here.
  */
 class DocumentViewerSettingsViewModel(
     private val settingsRepository: SettingsRepository,
     private val setReadingPositionMemory: SetReadingPositionMemoryUseCase,
 ) : ViewModel() {
 
-    /** `null` until the stored preferences have been read. */
+    // `null` until the stored preferences have been read.
     val defaults: StateFlow<ViewerDefaults?> =
         settingsRepository.settings
             .map { it.viewerDefaults }
@@ -48,7 +47,7 @@ class DocumentViewerSettingsViewModel(
         viewModelScope.launch { settingsRepository.setViewerDefaultNightMode(enabled) }
     }
 
-    /** `null` until the stored preferences have been read. */
+    // `null` until the stored preferences have been read.
     val remembersReadingPosition: StateFlow<Boolean?> =
         settingsRepository.settings
             .map { it.rememberReadingPosition }
@@ -58,7 +57,7 @@ class DocumentViewerSettingsViewModel(
                 initialValue = null,
             )
 
-    /** `null` until the stored preferences have been read. */
+    // `null` until the stored preferences have been read.
     val searchArrival: StateFlow<SearchArrival?> =
         settingsRepository.settings
             .map { it.searchArrival }
@@ -72,7 +71,7 @@ class DocumentViewerSettingsViewModel(
         viewModelScope.launch { settingsRepository.setSearchArrival(arrival) }
     }
 
-    /** Through the use case: turning it off also forgets what was remembered. */
+    // Goes through the use case because turning it off also forgets what was remembered.
     fun setRememberReadingPosition(enabled: Boolean) {
         viewModelScope.launch { setReadingPositionMemory(enabled) }
     }

@@ -36,7 +36,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-/** What a folder's screen shows, and what its overlays do, over folders held in memory. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class FolderViewModelsTest {
 
@@ -94,8 +93,6 @@ class FolderViewModelsTest {
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { flow.toList(collected) }
         return collected
     }
-
-    // ---------------- contents ----------------
 
     @Test
     fun `a folder shows its folders, its documents and the way to it`() =
@@ -193,8 +190,6 @@ class FolderViewModelsTest {
             assertEquals(listOf<FolderContentsEffect>(FolderContentsEffect.Close), effects)
         }
 
-    // ---------------- one folder ----------------
-
     @Test
     fun `creating a folder closes the form`() =
         runTest(testDispatcher) {
@@ -277,8 +272,6 @@ class FolderViewModelsTest {
 
             assertEquals(setOf("doc"), viewModel.state.value.notFoundUuids)
         }
-
-    // ---------------- moving ----------------
 
     @Test
     fun `the picker opens where the document is, and that is not a place to move it to`() =

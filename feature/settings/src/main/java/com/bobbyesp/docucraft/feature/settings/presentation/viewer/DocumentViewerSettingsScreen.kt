@@ -63,9 +63,9 @@ import dev.chrisbanes.haze.rememberHazeState
 import org.koin.androidx.compose.koinViewModel
 
 /**
- * How documents open: where they start, what a search they were found by does, and the display
- * defaults of decision D2. With the defaults off, night mode and the fit modes stay visible but
- * disabled, so the user sees what the switch would turn on.
+ * How documents open: where they start, what a search arrival does, and the display defaults (D2).
+ * With the defaults off, night mode and the fit modes stay visible but disabled, so the user sees
+ * what the switch would turn on.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -121,7 +121,7 @@ fun DocumentViewerSettingsContent(
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val layoutDirection = LocalLayoutDirection.current
 
-    // The list, recorded for the app bar to frost once it scrolls beneath it.
+    // Recorded for the app bar to frost once the list scrolls beneath it.
     val hazeState = rememberHazeState()
 
     Scaffold(
@@ -134,7 +134,6 @@ fun DocumentViewerSettingsContent(
                 scrollBehavior = scrollBehavior,
                 hazeState = hazeState,
                 navigationIcon = {
-                    // Beside the settings list there is already a way back on screen.
                     if (showBackButton) {
                         IconButton(onClick = onBack, shapes = IconButtonDefaults.shapes()) {
                             Icon(
@@ -150,7 +149,7 @@ fun DocumentViewerSettingsContent(
         LazyColumn(
             modifier = Modifier.fillMaxSize().hazeSource(hazeState),
             state = listState,
-            // Padded rather than inset, so the list scrolls beneath the app bar that frosts it.
+            // Padded rather than inset, so the list scrolls beneath the app bar.
             contentPadding =
                 PaddingValues(
                     start = paddingValues.calculateStartPadding(layoutDirection),
@@ -238,7 +237,7 @@ fun DocumentViewerSettingsContent(
                     text = stringResource(R.string.viewer_session_note),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    // Aligned with the titles of the settings above it, inside their containers.
+                    // Aligns with the titles above, inside their containers.
                     modifier =
                         Modifier.settingsContentWidth()
                             .padding(horizontal = SettingsItemDefaults.HorizontalMargin + 16.dp)
@@ -249,11 +248,7 @@ fun DocumentViewerSettingsContent(
     }
 }
 
-/**
- * One selectable item per fit mode. The chosen one takes the list's selected color and shape,
- * animated by the item; disabled, each keeps its container and dims its content, so the choice that
- * would apply stays readable.
- */
+/** One selectable item per fit mode. Disabled items dim but keep the applicable choice readable. */
 @Composable
 private fun FitModeSection(
     selected: ViewerFitMode,
@@ -283,8 +278,8 @@ private fun FitModeSection(
                     leadingContent = {
                         Icon(imageVector = fitMode.icon(), contentDescription = null)
                     },
-                    // The item is the radio button to accessibility services; this one only shows
-                    // its state.
+                    // The item is the radio button to accessibility services, so this one only
+                    // shows the state.
                     trailingContent = {
                         RadioButton(selected = isSelected, onClick = null, enabled = enabled)
                     },
@@ -300,7 +295,6 @@ private fun FitModeSection(
     }
 }
 
-/** One selectable item per [SearchArrival], each with what it does under its name. */
 @Composable
 private fun SearchArrivalSection(
     selected: SearchArrival,
