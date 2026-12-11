@@ -6,42 +6,26 @@ package com.composepdf
 import java.io.File
 
 /**
- * Represents the current state of a remote PDF download operation.
+ * Where a remote PDF is between the request and being ready to render.
  *
- * This sealed class provides type-safe state representation for tracking the lifecycle of a remote
- * PDF from request to ready-for-rendering.
- *
- * Example usage:
  * ```kotlin
  * when (val state = remoteState) {
- *     is RemotePdfState.Idle -> { /* Initial state */ }
- *     is RemotePdfState.Downloading -> {
- *         state.progress?.let { progress ->
- *             LinearProgressIndicator(progress = progress)
- *         }
- *     }
- *     is RemotePdfState.Cached -> {
- *         // File is ready, pass to PdfRenderer
- *         renderPdf(state.file)
- *     }
- *     is RemotePdfState.Error -> {
- *         Text("Error: ${state.message}")
- *     }
+ *     is RemotePdfState.Idle -> Unit
+ *     is RemotePdfState.Downloading -> state.progress?.let { LinearProgressIndicator(it) }
+ *     is RemotePdfState.Cached -> renderPdf(state.file)
+ *     is RemotePdfState.Error -> Text("Error: ${state.message}")
  * }
  * ```
  */
 sealed class RemotePdfState {
 
-    /** Initial state before any download has started. */
+    /** No download has started. */
     data object Idle : RemotePdfState()
 
     /**
-     * Download is in progress.
+     * A download is under way.
      *
-     * @property progress Download progress as a fraction (0.0 to 1.0), or null if the total size is
-     *   unknown
-     * @property bytesDownloaded Number of bytes downloaded so far
-     * @property totalBytes Total file size in bytes, or null if unknown
+     * @property progress a fraction from 0 to 1, or `null` when the total size is unknown
      */
     data class Downloading(
         val progress: Float? = null,
@@ -49,50 +33,40 @@ sealed class RemotePdfState {
         val totalBytes: Long? = null,
     ) : RemotePdfState()
 
-    /**
-     * PDF has been successfully downloaded and cached.
-     *
-     * @property file The local file containing the PDF, ready for rendering
-     */
+    /** The PDF is downloaded and cached as [file]. */
     data class Cached(val file: File) : RemotePdfState()
 
-    /**
-     * An error occurred during download or caching.
-     *
-     * @property type The category of error
-     * @property message Human-readable error description
-     * @property cause The underlying exception, if any
-     */
+    /** The download or the caching failed. */
     data class Error(val type: ErrorType, val message: String, val cause: Throwable? = null) :
         RemotePdfState()
 }
 
-/** Categories of errors that can occur during remote PDF loading. */
+/** The kinds of failure of a remote PDF load. */
 enum class ErrorType {
-    /** Network connectivity issues (no connection, timeout, etc.) */
+    /** No connection, a timeout or another connectivity failure. */
     NETWORK,
 
-    /** HTTP 401 Unauthorized response */
+    /** An HTTP 401 response. */
     AUTH_401,
 
-    /** HTTP 403 Forbidden response */
+    /** An HTTP 403 response. */
     AUTH_403,
 
-    /** HTTP 404 Not Found response */
+    /** An HTTP 404 response. */
     NOT_FOUND,
 
-    /** Other HTTP error responses (4xx, 5xx) */
+    /** Any other HTTP error response. */
     HTTP_ERROR,
 
-    /** Disk I/O failure (write, read, space) */
+    /** A disk failure while writing or reading, or no space left. */
     IO,
 
-    /** Downloaded file is not a valid PDF */
+    /** The downloaded file is not a valid PDF. */
     CORRUPTED,
 
-    /** Download was cancelled by the user or lifecycle */
+    /** The download was cancelled by the user or the lifecycle. */
     CANCELLED,
 
-    /** URL is invalid or uses insecure HTTP */
+    /** The URL is invalid or uses plain HTTP. */
     INVALID_URL,
 }

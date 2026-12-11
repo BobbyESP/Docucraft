@@ -27,8 +27,8 @@ import org.junit.runner.RunWith
  * `docs/text-and-links.md`), pinned here so that a platform change shows up as a failing test
  * rather than as a misplaced highlight.
  *
- * Expected geometry comes from `fixtures/manifest.json`, computed by the fixture generator in the
- * viewer's convention: normalized to the displayed page, top-left origin.
+ * Expected geometry comes from `fixtures/manifest.json`, which the fixture generator computes in
+ * the viewer's convention, normalized to the displayed page from the top left.
  */
 @RunWith(AndroidJUnit4::class)
 @SdkSuppress(minSdkVersion = Build.VERSION_CODES.VANILLA_ICE_CREAM)
@@ -39,7 +39,7 @@ class PlatformContentTest {
     private val manifest =
         JSONObject(context.assets.open("fixtures/manifest.json").bufferedReader().readText())
 
-    /** The page's text carries every word, in reading order: it is what selection indexes into. */
+    /** The page's text carries every word in reading order, since selection indexes into it. */
     @Test
     fun pageTextHoldsTheWordsInReadingOrder() {
         withPage("text-and-links.pdf", 0) { page ->
@@ -62,9 +62,10 @@ class PlatformContentTest {
     }
 
     /**
-     * Bounds come in points of the *displayed* page (CropBox and /Rotate applied), top-left origin,
-     * so dividing by `page.width`/`height` lands in the viewer's normalized space. A link drawn
-     * over two lines comes back as one rectangle enclosing both: QuadPoints are not honored.
+     * Bounds come in points of the displayed page (CropBox and /Rotate applied) from the top left,
+     * so dividing by `page.width` and `height` lands in the viewer's normalized space. A link drawn
+     * over two lines comes back as one rectangle enclosing both, because QuadPoints are not
+     * honored.
      */
     @Test
     fun externalLinkBoundsNormalizeToTheDisplayedPage() {
@@ -113,7 +114,7 @@ class PlatformContentTest {
                 )
             }
         }
-        // Rotation and CropBox: the same word, on every kind of page.
+        // The same word is checked on every kind of page, with rotation and CropBox.
         val pages = manifest.getJSONObject("rotated-mixed-sizes.pdf").getJSONArray("pages")
         for (index in 0 until pages.length()) {
             withPage("rotated-mixed-sizes.pdf", index) { page ->
@@ -134,15 +135,15 @@ class PlatformContentTest {
     }
 
     /**
-     * A canary, not a requirement. `getGotoLinks()` reports no internal links at all: not for the
-     * four forms written by the fixture generator, and not for `prueba_motor_pdf.pdf`, produced
+     * A canary, not a requirement. `getGotoLinks()` reports no internal links at all, neither for
+     * the four forms written by the fixture generator nor for `prueba_motor_pdf.pdf`, produced
      * independently by ReportLab, whose table of contents and "back to index" links are all
-     * explicit `/Dest` arrays. Same result on the emulator and on a Pixel 9 Pro XL (API 37,
-     * MediaProvider module 17).
+     * explicit `/Dest` arrays. The emulator and a Pixel 9 Pro XL (API 37, MediaProvider module 17)
+     * give the same result.
      *
      * The content provider therefore reads them from the file itself (`InternalLinkReader`, in
-     * `:content:platform`). If this starts failing, the platform has begun reporting them: compare
-     * what it reports with what the reader finds before choosing one.
+     * `:content:platform`). If this starts failing, the platform reports them, and what it reports
+     * should be compared with what the reader finds before choosing one.
      */
     @Test
     fun internalLinksAreNotReported_revisitIfThisFails() {
@@ -158,10 +159,10 @@ class PlatformContentTest {
     }
 
     /**
-     * Not a check: dumps everything the content APIs return for every fixture to
+     * Not a check. It dumps everything the content APIs return for every fixture to
      * `files/platform-content.json` in the test app, for re-checking these findings on another
-     * platform version or against a new fixture. Skipped unless asked for, keeping the APK
-     * installed:
+     * platform version or against a new fixture. It is skipped unless asked for, and keeps the APK
+     * installed. Run it with:
      * ```
      * ./gradlew :composepdf:connectedDebugAndroidTest \
      *   -Pandroid.testInstrumentationRunnerArguments.class=com.composepdf.platform.PlatformContentTest#dumpPlatformContent \
@@ -229,8 +230,6 @@ class PlatformContentTest {
         }
         File(context.filesDir, "platform-content.json").writeText(report.toString(2))
     }
-
-    // ---------------------------------------------------------------------------------- helpers
 
     private fun PdfRenderer.Page.fullText(): String = textContents.joinToString("") { it.text }
 

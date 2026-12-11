@@ -25,10 +25,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * The reading position across a change of page layout *without* a recreation: the viewer being
- * resized (a rotation in an activity that handles it, a foldable, multi-window, a list-detail pane)
- * or its fit mode changing. Pan is kept in pixels, and pixels mean another page once pages change
- * size, so the page has to be carried across the change.
+ * The reading position across a change of page layout without a recreation, which is the viewer
+ * being resized (a rotation in an activity that handles it, a foldable, multi-window, a list-detail
+ * pane) or its fit mode changing. Pan is kept in pixels and pixels mean another page once pages
+ * change size, so the page has to be carried across the change.
  */
 @RunWith(AndroidJUnit4::class)
 class PdfLayoutChangeTest {

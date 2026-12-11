@@ -145,8 +145,8 @@ class PlanComputerTest {
 
     @Test
     fun tallPage_whoseBaseIsCapped_tilesAtZoomOne() {
-        // A 500 × 4000 page (a OneNote export): its base would be 750 × 6000, capped to 256 × 2048,
-        // half of what the screen shows. Tiles at level 0 give it its 500 px back.
+        // A 500 × 4000 page, such as a OneNote export, would have a 750 × 6000 base, capped to
+        // 256 × 2048, half of what the screen shows. Tiles at level 0 give it its 500 px back.
         val tall =
             layoutOf(floatArrayOf(500f), floatArrayOf(4000f), 20f, ViewportMetrics(500f, 500f))
         val plan = computer.compute(inputs(zoom = 1f, layout = tall), 0, never(), neverBase())
@@ -158,7 +158,7 @@ class PlanComputerTest {
 
     @Test
     fun wideLayout_whoseBaseIsCapped_tilesBeforeTheQualityStep() {
-        // A 2000 px wide page, as on a tablet: the base is capped at 2048 px, so at zoom 1.2 it is
+        // A 2000 px wide page, as on a tablet, has its base capped at 2048 px, so at zoom 1.2 it is
         // already blurrier than the screen. Uncapped, the same zoom would not tile (see below).
         val wide =
             layoutOf(floatArrayOf(2000f), floatArrayOf(1400f), 20f, ViewportMetrics(2000f, 2000f))
@@ -190,7 +190,7 @@ class PlanComputerTest {
 
     @Test
     fun onlyThePagesThatNeedTiles_getThem() {
-        // A normal page above a tall one: at zoom 1 only the tall one falls short.
+        // With a normal page above a tall one, only the tall one falls short at zoom 1.
         val mixed =
             layoutOf(
                 floatArrayOf(500f, 500f),
@@ -212,8 +212,6 @@ class PlanComputerTest {
         assertTrue(h <= PlanComputer.MAX_BITMAP_PX)
         assertEquals(1.4f, h.toFloat() / w.toFloat(), 0.01f)
     }
-
-    // ------------------------------------------------------------------ helpers
 
     private fun never(): (Long) -> Boolean = { false }
 

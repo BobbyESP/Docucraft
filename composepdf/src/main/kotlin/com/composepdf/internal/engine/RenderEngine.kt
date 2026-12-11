@@ -26,23 +26,10 @@ private const val TAG = "PdfRenderEngine"
 /**
  * The rendering engine: one planner, a small pool of render workers, and two stores.
  *
- * ## Flow
- * Every viewport change calls [requestPlan]. Requests land in a conflated channel, so the planner
- * always works from the *latest* viewport and never queues up. Each pass produces a [RenderPlan]:
- * the plan replaces the work queue wholesale (implicit cancellation of everything obsolete),
- * updates publication/retention in the stores, and workers immediately start on the
- * highest-priority missing content.
- *
- * ## Staleness
- * A single [epoch] counter guards the whole pipeline. [invalidate] bumps it, clears the queue and
- * stores, and any in-flight result from an older epoch is returned to the pool instead of being
- * published. Within an epoch, workers re-validate each tile against the live plan right before
- * rasterizing it, so panning away stops wasted work at tile granularity.
- *
- * ## Concurrency
- * Worker count matches the [PdfDocumentManager] renderer pool, so no worker ever blocks on a
- * renderer permit while another renderer sits idle. Tiles of the same page are batched under a
- * single page open, which is where most of the old engine's tile latency came from.
+ * Every viewport change requests a plan through a conflated channel, so the planner always works
+ * from the latest viewport, and each plan replaces the work queue. An [epoch] counter sends results
+ * from before an [invalidate] back to the pool instead of publishing them, and workers re-check
+ * each tile against the live plan before rasterizing it. See docs/pdf-engine.md.
  */
 internal class RenderEngine(
     private val documentManager: PdfDocumentManager,
@@ -82,9 +69,7 @@ internal class RenderEngine(
         planSignal.trySend(Unit)
     }
 
-    /**
-     * Drops every cached bitmap and all pending/in-flight results. Use on document/layout change.
-     */
+    /** Drops every cached bitmap and all pending or in-flight results. */
     fun invalidate() {
         epoch.incrementAndGet()
         plan = RenderPlan.EMPTY
@@ -114,7 +99,7 @@ internal class RenderEngine(
 
         plan = newPlan
         pageStore.applyPlan(newPlan)
-        // While flying fast we keep whatever tiles are on screen instead of churning them.
+        // While the viewport moves fast, the tiles on screen are kept instead of churned.
         if (!newPlan.tilesFrozen) tileStore.applyPlan(newPlan)
         queue.replace(newPlan.work, currentEpoch)
     }
@@ -198,8 +183,8 @@ internal class RenderEngine(
 
     companion object {
         /**
-         * Matches [PdfDocumentManager]'s renderer pool size: more workers than renderers would only
-         * park threads on the acquisition semaphore.
+         * Matches [PdfDocumentManager]'s renderer pool size, because more workers than renderers
+         * would only park threads on the acquisition semaphore.
          */
         const val WORKER_COUNT = 2
 

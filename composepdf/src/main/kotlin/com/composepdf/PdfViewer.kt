@@ -43,38 +43,21 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
 
 /**
- * A high-performance PDF viewer for Jetpack Compose.
+ * A tile-based PDF viewer with pan, fling, pinch zoom, double-tap zoom and quick scale, all
+ * interruptible mid-flight.
  *
- * Rendering runs in a tile-based engine that keeps interaction fluid regardless of document size;
- * the composable itself only displays engine state. Gestures cover panning, inertial fling,
- * pinch-to-zoom with a stable focal point and rubber-band limits, double-tap zoom and quick scale
- * (double tap + drag), all interruptible mid-flight.
+ * The composable only displays engine state. It is driven and observed through the hoisted [state].
  *
- * The viewer is configured through small immutable specs with sensible defaults; state and
- * navigation are exposed through the hoisted [PdfViewerState].
- *
- * @param source The document to display.
- * @param modifier Modifier applied to the viewer container.
- * @param state Hoisted state object for observing and driving the viewer.
- * @param layout Page arrangement: direction, fit, spacing, snapping.
- * @param zoomSpec Zoom limits and double-tap behavior.
- * @param gestureSpec Which gestures are enabled.
- * @param renderSpec Rendering quality and prefetch tuning.
- * @param style Colors, page decorations and indicators. Use [PdfViewerDefaults.style] to inherit
- *   the Material theme.
- * @param onTap Called for single taps that are not part of a gesture, with page hit-test info.
- * @param onLongPress Called for long presses that [interactionHandler] does not claim, with page
- *   hit-test info.
- * @param interactionHandler Takes over gestures the viewer would otherwise use to move the
- *   document, such as a long press that starts a text selection.
- * @param onPageChange Called when the page most visible in the viewport changes.
- * @param onDocumentLoad Called with the page count once the document is ready.
- * @param onError Called when the document fails to load.
- * @param overlay Content above the pages, in viewer coordinates. Its [PdfOverlayScope] draws and
- *   places things in page coordinates, following pan and zoom without recomposing. It sits with the
- *   pages, so it stretches with them at the ends of the document.
- * @param loadingContent Shown while the document loads.
- * @param errorContent Shown when loading fails.
+ * @param style use [PdfViewerDefaults.style] to inherit the Material theme
+ * @param onTap called for a single tap that is not part of a gesture
+ * @param onLongPress called for a long press that [interactionHandler] does not claim
+ * @param interactionHandler takes over gestures the viewer would otherwise use to move the
+ *   document, such as a long press that starts a text selection
+ * @param onPageChange called when the page most visible in the viewport changes
+ * @param onDocumentLoad called with the page count once the document is ready
+ * @param overlay content above the pages, in viewer coordinates. It sits with the pages, so it
+ *   stretches with them at the ends of the document. Its [PdfOverlayScope] draws and places things
+ *   in page coordinates, following pan and zoom without recomposing.
  */
 @Composable
 fun PdfViewer(
@@ -122,9 +105,9 @@ fun PdfViewer(
             )
         }
 
-    // Sourced from composition (via the Recomposer) rather than hand-rolled, so the scope
-    // carries a MonotonicFrameClock — required by every Animatable/animateDecay call the
-    // controller launches on it (fling, quick scale, double-tap zoom, snap/rubber-band settle).
+    // The scope comes from composition so that it carries a MonotonicFrameClock, which every
+    // Animatable and animateDecay call the controller launches on it needs (fling, quick scale,
+    // double-tap zoom, snap and rubber-band settle).
     val coroutineScope = rememberCoroutineScope()
     val controller =
         remember(context, state) {
@@ -152,7 +135,7 @@ fun PdfViewer(
         if (state.pageCount > 0) latestOnDocumentLoad?.invoke(state.pageCount)
     }
 
-    // Collected as State and read inside draw/layout blocks only — publishing a bitmap never
+    // Collected as State and read only inside draw and layout blocks, so publishing a bitmap never
     // recomposes the viewer.
     val pages = controller.renderedPages.collectAsStateWithLifecycle()
     val tiles = controller.tiles.collectAsStateWithLifecycle()
@@ -237,9 +220,9 @@ fun PdfViewer(
 /**
  * Creates and remembers a [PdfViewerState] that survives configuration changes.
  *
- * @param initialPosition Where to open the document, when the host kept the position it was left
- *   at. Used instead of [initialPage], and only the first time: a state that is restored comes back
- *   where it was, not where it started.
+ * @param initialPosition where to open the document when the host kept the position it was left at.
+ *   It replaces [initialPage] and applies only the first time, because a restored state comes back
+ *   where it was and not where it started.
  */
 @Composable
 fun rememberPdfViewerState(

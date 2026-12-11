@@ -6,41 +6,18 @@ package com.composepdf
 import java.io.File
 
 /**
- * Abstraction for HTTP clients to enable pluggable network implementations.
+ * Downloads a remote PDF with the host's own HTTP client (OkHttp, Ktor, `HttpURLConnection`).
  *
- * This interface allows the library to work with different HTTP clients (OkHttp, Ktor,
- * HttpURLConnection, etc.) without hard dependencies.
- *
- * Security requirements:
- * - MUST stream response directly to disk (no memory buffering)
- * - MUST NOT log headers or tokens
- * - MUST support cancellation via coroutine cancellation
- *
- * Example implementation:
- * ```kotlin
- * class MyHttpClient : HttpClientProvider {
- *     override suspend fun download(
- *         url: String,
- *         headers: Map<String, String>,
- *         outputFile: File,
- *         onProgress: (Long, Long?) -> Unit
- *     ): DownloadResult {
- *         // Implementation
- *     }
- * }
- * ```
+ * An implementation streams the response straight to disk without buffering it in memory, never
+ * logs headers or tokens, and stops when its coroutine is cancelled.
  */
 interface HttpClientProvider {
 
     /**
-     * Downloads a file from the given URL to the specified output file.
+     * Downloads [url] into [outputFile].
      *
-     * @param url The URL to download from (must be HTTPS)
-     * @param headers HTTP headers to include in the request
-     * @param outputFile The file to write the downloaded content to
-     * @param onProgress Callback for download progress updates Parameters: (bytesRead, totalBytes
-     *   or null if unknown)
-     * @return [DownloadResult] indicating success or failure
+     * @param url an HTTPS URL
+     * @param onProgress receives the bytes read so far and the total, or `null` when it is unknown
      */
     suspend fun download(
         url: String,
@@ -50,26 +27,17 @@ interface HttpClientProvider {
     ): DownloadResult
 }
 
-/** Result of a download operation. */
+/** The outcome of [HttpClientProvider.download]. */
 sealed class DownloadResult {
 
-    /**
-     * Download completed successfully.
-     *
-     * @property file The downloaded file
-     * @property contentLength The size of the downloaded file in bytes
-     */
+    /** The download completed. [contentLength] is the size of [file] in bytes. */
     data class Success(val file: File, val contentLength: Long) : DownloadResult()
 
-    /**
-     * Download failed.
-     *
-     * @property error The error details
-     */
+    /** The download failed. */
     data class Failure(val error: DownloadError) : DownloadResult()
 }
 
-/** Details about a download failure. */
+/** Why a download failed. [httpCode] is set when the server answered with an error. */
 data class DownloadError(
     val type: ErrorType,
     val message: String,

@@ -33,9 +33,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * E2 (`docs/pdf-engine.md`): whatever sits in the viewer's `overlay` — selection handles, a link
- * preview's buttons — must be able to keep a gesture for itself. The viewer used to start its own
- * gesture on every touch, consumed or not.
+ * E2 (`docs/pdf-engine.md`) says that whatever sits in the viewer's `overlay`, such as selection
+ * handles or a link preview's buttons, can keep a gesture for itself.
  */
 @RunWith(AndroidJUnit4::class)
 class PdfGesturesConsumptionTest {

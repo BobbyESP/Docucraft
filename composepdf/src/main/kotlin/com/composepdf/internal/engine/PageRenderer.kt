@@ -15,7 +15,6 @@ import com.composepdf.PdfRenderers
  */
 internal class PageRenderer(private val pool: BitmapPool) {
 
-    /** Renders the whole page into a bitmap of exactly [targetWidth] x [targetHeight]. */
     fun renderBasePage(page: PdfRenderer.Page, targetWidth: Int, targetHeight: Int): Bitmap {
         val bitmap = pool.get(targetWidth, targetHeight)
         bitmap.eraseColor(Color.WHITE)
@@ -25,10 +24,7 @@ internal class PageRenderer(private val pool: BitmapPool) {
         return bitmap
     }
 
-    /**
-     * Renders one tile. [rect] is in level-space pixels, i.e. the page rasterized at `baseWidth *
-     * levelScale` px wide.
-     */
+    /** Renders a tile. [rect] is in pixels of the page rasterized `baseWidth * levelScale` wide. */
     fun renderTile(
         page: PdfRenderer.Page,
         rect: TileRect,

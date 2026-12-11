@@ -10,18 +10,18 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
- * Pure planning logic: given the current viewport, decide which base pages and tiles should exist
- * and which of them still need to be rendered.
+ * Pure planning logic that decides, for the current viewport, which base pages and tiles should
+ * exist and which of them still need to be rendered.
  *
- * This runs on every viewport change (no debouncing). It must therefore stay allocation-light and
- * strictly O(visible tiles).
+ * It runs on every viewport change without debouncing, so it stays allocation-light and O(visible
+ * tiles).
  */
 internal class PlanComputer(private val tileSize: Int = TILE_SIZE) {
 
     /**
-     * @param isTileAvailable Returns true when the tile is already rendered or currently being
-     *   rendered — such tiles are desired but produce no new work.
-     * @param isBaseAvailable Same contract for base page bitmaps at the given target width.
+     * @param isTileAvailable true when the tile is rendered or being rendered, so it is desired but
+     *   produces no new work
+     * @param isBaseAvailable the same for a base page bitmap at the given target width
      */
     fun compute(
         inputs: PlanInputs,
@@ -39,7 +39,6 @@ internal class PlanComputer(private val tileSize: Int = TILE_SIZE) {
         val pageCount = layout.pageSizes.size
         val work = ArrayList<RenderWork>(32)
 
-        // ------------------------------------------------------------------ base pages
         val baseLevel = min(ZoomSteps.levelFor(zoom), 0)
         val baseScale = ZoomSteps.scaleFor(baseLevel)
         val baseWindow =
@@ -73,7 +72,6 @@ internal class PlanComputer(private val tileSize: Int = TILE_SIZE) {
             }
         }
 
-        // ------------------------------------------------------------------ tiles
         val tileLevel = ZoomSteps.levelFor(zoom)
         val levelScale = ZoomSteps.scaleFor(tileLevel)
         val scanFirst = (visiblePages.first - 1).coerceAtLeast(0)
@@ -132,10 +130,9 @@ internal class PlanComputer(private val tileSize: Int = TILE_SIZE) {
     }
 
     /**
-     * @param pages Pages potentially intersecting the extended viewport: the visible range plus one
-     *   page on each side is always sufficient, because the lookahead never exceeds a viewport
-     *   dimension.
-     * @param tilesPage Whether tiles would make that page sharper than its base bitmap.
+     * @param pages the pages that may intersect the extended viewport. The visible range plus one
+     *   page on each side always suffices, since the lookahead never exceeds a viewport dimension.
+     * @param tilesPage whether tiles would make that page sharper than its base bitmap
      */
     private fun planTiles(
         inputs: PlanInputs,
@@ -153,9 +150,9 @@ internal class PlanComputer(private val tileSize: Int = TILE_SIZE) {
         val viewportCenterX = inputs.viewportWidth / 2f
         val viewportCenterY = inputs.viewportHeight / 2f
 
-        // Predictive lookahead: extend the viewport opposite to the content motion so tiles that
-        // are about to scroll in are rendered ahead of time. Velocity is finger/content velocity
-        // in px/s: content moving down (vy > 0) reveals content above the viewport.
+        // Extends the viewport opposite to the content motion, so tiles about to scroll in are
+        // rendered ahead of time. Velocity is the finger and content velocity in px/s, and content
+        // moving down (vy > 0) reveals what is above the viewport.
         val lookX =
             (abs(inputs.velocityX) * LOOKAHEAD_SECONDS).coerceAtMost(inputs.viewportWidth) +
                 FIXED_HALO_PX
@@ -173,7 +170,7 @@ internal class PlanComputer(private val tileSize: Int = TILE_SIZE) {
             val pageWidth = layout.pageWidthPx(page)
             val pageHeight = layout.pageHeightPx(page)
 
-            // Screen-space page origin — the same math the UI uses to place pages.
+            // Screen-space page origin, from the same math the UI uses to place pages.
             val pageTop = layout.pageScreenTop(page, inputs.panY, zoom)
             val pageLeft = layout.pageScreenLeft(page, inputs.panX, zoom)
             val pageRight = pageLeft + pageWidth * zoom
@@ -322,16 +319,13 @@ internal class PlanComputer(private val tileSize: Int = TILE_SIZE) {
          * Whether tiles at [levelScale] would show a page sharper than its base bitmap, judged from
          * the bitmap's real width rather than from the zoom.
          *
-         * The base bitmap is meant to be the page at [baseScale] × [quality], but [MAX_BITMAP_PX]
-         * caps both of its sides. A page much taller than it is wide (a OneNote or whiteboard
-         * export, a receipt) or a page laid out wider than the cap (a tablet, a phone held
-         * sideways) therefore gets a base far below what was asked for, blurry even at zoom 1.
-         * Judging by the zoom alone left those pages blurry until the reader zoomed in past the
-         * first step; judging by the bitmap tiles them as soon as it falls short.
+         * [MAX_BITMAP_PX] caps both sides of the base bitmap, so a page much taller than wide or
+         * laid out wider than the cap gets a base far below [baseScale] × [quality], and is blurry
+         * at zoom 1. Judging by the bitmap tiles such a page as soon as the base falls short.
          *
-         * @param beyondBase The tile level is above the base page's, which is where the base stops
-         *   following the zoom. Below that, tiles only make up for the cap: a [quality] under 1 is
-         *   the lower resolution it asked for.
+         * @param beyondBase the tile level is above the base page's, where the base stops following
+         *   the zoom. Below that, tiles only make up for the cap, since a [quality] under 1 asks
+         *   for lower resolution.
          */
         fun tilesSharpen(
             pageWidth: Float,

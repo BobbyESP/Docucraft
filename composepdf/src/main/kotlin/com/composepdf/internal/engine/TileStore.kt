@@ -26,20 +26,16 @@ internal class TileDraw(
 }
 
 /**
- * The single owner of every rendered tile bitmap.
+ * The single owner of every rendered tile bitmap, as a byte-bounded LRU cache.
  *
- * Responsibilities:
- * - **Cache**: byte-bounded LRU over all rendered tiles, so zooming back to a recent level is
- *   instant.
- * - **Publication**: exposes an immutable per-page snapshot ([published]) of the tiles the UI
- *   should draw right now. During a zoom change, tiles from other levels that still intersect the
- *   visible region stay published (scaled by the UI) until the current level fully covers the page
- *   — this is what makes zooming seamless instead of blanking.
- * - **Bitmap ownership**: evicted bitmaps that were never shown go straight back to the
- *   [BitmapPool]; bitmaps that were published are parked in a small time-delayed graveyard first so
- *   a frame that is mid-draw can never observe a reconfigured bitmap.
+ * [published] is the per-page snapshot of the tiles the UI draws. While the zoom changes, tiles of
+ * other levels that still intersect the visible region stay in it, scaled by the UI, until the
+ * current level covers the page, so zooming never blanks.
  *
- * All state is guarded by a single lock; methods are called from engine threads only.
+ * Evicted bitmaps that were never shown return to the [BitmapPool] at once. Published ones wait in
+ * a time-delayed graveyard first, so a frame that is mid-draw never sees a reconfigured bitmap.
+ *
+ * One lock guards all state, and only engine threads call in.
  */
 internal class TileStore(
     private val pool: BitmapPool,

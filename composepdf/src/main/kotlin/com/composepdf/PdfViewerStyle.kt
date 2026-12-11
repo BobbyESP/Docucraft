@@ -9,21 +9,17 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * Visual appearance of the viewer. Create instances through [PdfViewerDefaults.style] so
- * unspecified values pick up the current Material theme.
+ * Visual appearance of the viewer. [PdfViewerDefaults.style] builds one that follows the current
+ * Material theme.
  *
- * @property containerColor Background behind and around the pages. [Color.Unspecified] leaves the
- *   host's background visible.
- * @property pageColor Paper color drawn under each page (visible through transparent PDFs and while
- *   a page renders). Automatically inverted in [nightMode].
- * @property pageCornerRadius Corner radius applied to each page. `0.dp` keeps pages square.
- * @property pageShadowColor Soft drop shadow under each page. [Color.Transparent] disables it.
- * @property nightMode Invert page colors for comfortable reading in the dark. The viewer chrome
- *   ([containerColor], indicators) is not affected.
- * @property scrollIndicator Thin auto-hiding scrollbar shown while scrolling, or `null` to disable
- *   it.
- * @property showPageLoadingIndicator Show a small indicator centered on pages that have not
- *   rendered yet.
+ * @property containerColor the background around the pages, where [Color.Unspecified] leaves the
+ *   host's background visible
+ * @property pageColor the paper under each page, seen through transparent PDFs and while a page
+ *   renders, and inverted in [nightMode]
+ * @property pageShadowColor [Color.Transparent] disables the shadow
+ * @property nightMode inverts page colors, and leaves [containerColor] and the indicators alone
+ * @property scrollIndicator the auto-hiding scrollbar, or `null` for none
+ * @property showPageLoadingIndicator an indicator centred on pages that have not rendered yet
  */
 @Immutable
 data class PdfViewerStyle(
@@ -39,10 +35,8 @@ data class PdfViewerStyle(
 /**
  * Appearance of the auto-hiding scroll indicator.
  *
- * @property color Thumb color.
- * @property thickness Thumb thickness.
- * @property padding Distance from the viewport edge.
- * @property minLength Lower bound of the thumb length, so it stays grabbable in huge documents.
+ * @property padding distance from the viewport edge
+ * @property minLength shortest the thumb gets, so it stays visible in huge documents
  */
 @Immutable
 data class PdfScrollIndicatorStyle(

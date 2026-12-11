@@ -39,7 +39,7 @@ internal fun layoutOf(
     )
 }
 
-/** Three 500 × 500 pages, 20 px apart, stacked vertically: the document is 1540 px long. */
+/** Three 500 × 500 pages, 20 px apart, stacked vertically, so the document is 1540 px long. */
 internal fun threePages(viewport: ViewportMetrics = ViewportMetrics(500f, 500f)) =
     layoutOf(
         widths = FloatArray(3) { 500f },

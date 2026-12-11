@@ -13,15 +13,14 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 
 /**
- * What an overlay above the pages can do besides being a [BoxScope]: draw and place things in *page
- * coordinates*, following the document as it pans and zooms.
+ * What an overlay above the pages can do besides being a [BoxScope]: draw and place things in page
+ * coordinates, following the document as it pans and zooms.
  *
- * Page coordinates are normalized to the page as it is displayed: `[0, 1] × [0, 1]` from its top
- * left corner, as in [PdfTapEvent.pagePosition]. They do not change with zoom, so what is anchored
- * to them only has to change when it moves on the page.
+ * Page coordinates are normalized to the page as it is displayed, `[0, 1] × [0, 1]` from its top
+ * left corner, as in [PdfTapEvent.pagePosition]. They do not change with zoom.
  *
  * Following the document happens in the draw phase ([DrawOnPages]) and the placement phase
- * ([anchorTo]): panning, zooming and flinging never recompose the overlay.
+ * ([anchorTo]), so panning, zooming and flinging never recompose the overlay.
  */
 @Stable
 interface PdfOverlayScope : BoxScope {
@@ -34,13 +33,13 @@ interface PdfOverlayScope : BoxScope {
 
     /**
      * Places this element at [position] on page [pageIndex], with its [alignment] point there:
-     * [Alignment.Center] centres it on the point, [Alignment.TopCenter] hangs it below. For
-     * selection handles, or a popup beside a link. It is not placed, so not shown, while the page
+     * [Alignment.Center] centres it on the point and [Alignment.TopCenter] hangs it below, for
+     * selection handles or a popup beside a link. It is not placed, so not shown, while the page
      * has no layout.
      *
-     * @param stayInside Keeps the element within the viewer, sliding it along an edge rather than
-     *   letting it be cut off: for a popup, which must be read whole, and not for a handle, which
-     *   must stay on its point.
+     * @param stayInside keeps the element within the viewer by sliding it along an edge instead of
+     *   cutting it off, which suits a popup that must be read whole but not a handle that must stay
+     *   on its point
      */
     fun Modifier.anchorTo(
         pageIndex: Int,
@@ -51,9 +50,9 @@ interface PdfOverlayScope : BoxScope {
 
     /**
      * Sizes and places this element to cover [area] of page [pageIndex], normalized to the page,
-     * following pan and zoom. For what has to match a region of the page rather than sit at a
-     * point: the nodes that let TalkBack reach the links on a page, for instance. Nothing is drawn
-     * or touched by it; the element decides that.
+     * following pan and zoom, for what has to match a region of the page rather than sit at a
+     * point, such as the nodes that let TalkBack reach a page's links. It draws and handles nothing
+     * itself, and the element decides that.
      */
     fun Modifier.coverArea(pageIndex: Int, area: Rect): Modifier
 }

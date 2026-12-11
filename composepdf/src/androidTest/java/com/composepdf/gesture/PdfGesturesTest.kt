@@ -26,8 +26,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * The viewer's own gestures, with nothing in the overlay: a regression net for every change to
- * `PdfGestures`. The behaviour with overlay children is in [PdfGesturesConsumptionTest].
+ * The viewer's own gestures with nothing in the overlay, which guard every change to `PdfGestures`.
+ * The behaviour with overlay children is in [PdfGesturesConsumptionTest].
  */
 @RunWith(AndroidJUnit4::class)
 class PdfGesturesTest {
@@ -85,7 +85,7 @@ class PdfGesturesTest {
         }
     }
 
-    /** Double tap and hold, then drag down: one-handed zoom. */
+    /** Double tap and hold, then drag down, zooms with one hand. */
     @Test
     fun quickScaleZoomsInWhenDraggingDown() {
         show()

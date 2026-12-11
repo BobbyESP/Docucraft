@@ -44,7 +44,6 @@ internal class PageBitmapStore(
     private val _published = MutableStateFlow<Map<Int, ImageBitmap>>(emptyMap())
     val published: StateFlow<Map<Int, ImageBitmap>> = _published
 
-    /** Width of the cached bitmap for [pageIndex], or null when none exists. */
     fun widthOf(pageIndex: Int): Int? = synchronized(lock) { entries[pageIndex]?.width }
 
     fun put(pageIndex: Int, width: Int, bitmap: Bitmap) {
@@ -73,7 +72,6 @@ internal class PageBitmapStore(
     fun applyPlan(plan: RenderPlan) {
         synchronized(lock) {
             lastPlan = plan
-            // Drop pages that left the keep window entirely.
             if (!plan.baseWindow.isEmpty()) {
                 val iterator = entries.entries.iterator()
                 while (iterator.hasNext()) {

@@ -33,8 +33,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * E3: a long press the caller claims hands the finger over. What the viewer does with gestures
- * nobody claims is in [PdfGesturesTest]; it must not change.
+ * E3 says that a long press the caller claims hands the finger over. What the viewer does with
+ * gestures nobody claims is in [PdfGesturesTest] and must not change.
  */
 @RunWith(AndroidJUnit4::class)
 class PdfInteractionHandlerTest {
@@ -77,7 +77,7 @@ class PdfInteractionHandlerTest {
             }
         }
 
-    /** A tap on a link answers at once: no wait for a second tap that would mean zoom. */
+    /** A tap on a link answers at once, without a wait for a second tap that would mean zoom. */
     @Test
     fun aClaimedTapIsDeliveredAtOnce() {
         tapClaim = { true }
@@ -94,7 +94,7 @@ class PdfInteractionHandlerTest {
         }
     }
 
-    /** The other side of the same coin: an unclaimed tap still waits for the double-tap window. */
+    /** An unclaimed tap still waits for the double-tap window. */
     @Test
     fun anUnclaimedTapStillWaitsForTheDoubleTapWindow() {
         show()
@@ -111,7 +111,7 @@ class PdfInteractionHandlerTest {
         }
     }
 
-    /** Only the claimed spot answers at once: a double tap elsewhere still zooms. */
+    /** Only the claimed spot answers at once, so a double tap elsewhere still zooms. */
     @Test
     fun aDoubleTapWhereNothingIsClaimedStillZooms() {
         // Only the top tenth of a page is "a link".
@@ -219,7 +219,7 @@ class PdfInteractionHandlerTest {
         rule.waitForIdle()
         rule.runOnIdle { assertEquals(0, dragEnds) }
 
-        // The viewer leaves mid-drag: its gesture coroutine is cancelled.
+        // The viewer leaves mid-drag, which cancels its gesture coroutine.
         showViewer = false
         rule.waitForIdle()
 

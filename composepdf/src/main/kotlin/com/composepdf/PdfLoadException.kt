@@ -6,16 +6,17 @@ package com.composepdf
 import java.io.FileNotFoundException
 
 /**
- * Why a document could not be loaded, as [PdfViewerState.error]. The platform throws the same
- * exception type for different causes (a `SecurityException` means a revoked permission while
- * opening the file, and a password while parsing it), so the cause is told apart where the engine
- * still knows which step failed, and callers read [reason] instead of guessing from [cause].
+ * Why a document could not be loaded, as [PdfViewerState.error].
+ *
+ * The platform throws a `SecurityException` for a revoked permission while opening the file and for
+ * a password while parsing it, so the engine tells them apart where it still knows which step
+ * failed, and callers read [reason] instead of guessing from [cause].
  */
 class PdfLoadException(val reason: Reason, cause: Throwable? = null) :
     Exception("The document could not be loaded: $reason", cause) {
 
     enum class Reason {
-        /** The file is not there any more. */
+        /** The file is missing. */
         NOT_FOUND,
 
         /** The file is there, but this app may not read it. */

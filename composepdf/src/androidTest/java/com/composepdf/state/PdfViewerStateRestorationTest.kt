@@ -19,9 +19,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * The reading position survives recreation (E1, `docs/pdf-engine.md`). It used not to:
- * `rememberPdfViewerState` saved page, zoom and pan, but the reload that follows a recreation reset
- * them, so a rotation or a process death landed the user back on page 1.
+ * The reading position survives recreation (E1, `docs/pdf-engine.md`). The reload that follows a
+ * recreation would reset the saved page and zoom, so a rotation or a process death would land the
+ * user back on page 1.
  */
 @RunWith(AndroidJUnit4::class)
 class PdfViewerStateRestorationTest {

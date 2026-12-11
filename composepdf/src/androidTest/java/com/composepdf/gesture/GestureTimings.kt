@@ -3,7 +3,7 @@
  */
 package com.composepdf.gesture
 
-/** Past any device's double-tap timeout: a single tap is only a tap once this has passed. */
+/** Past any device's double-tap timeout, since a single tap is only a tap once it has passed. */
 internal const val DOUBLE_TAP_WINDOW_MS = 1_000L
 
 /** Past any device's long-press timeout. */

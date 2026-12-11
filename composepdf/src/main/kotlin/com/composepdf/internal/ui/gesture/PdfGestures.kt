@@ -50,16 +50,15 @@ import kotlin.math.pow
 import kotlin.math.sqrt
 
 /**
- * The viewer's complete touch interaction: pan, fling, pinch-to-zoom, double-tap zoom, quick scale
- * (double tap + drag), taps and long presses — one state machine, so gestures hand over to each
- * other without dead frames and any ongoing animation is interrupted by the next touch.
+ * The viewer's complete touch interaction, covering pan, fling, pinch zoom, double-tap zoom, quick
+ * scale (double tap and drag), taps and long presses. It is one state machine, so gestures hand
+ * over to each other without dead frames and the next touch interrupts any ongoing animation.
  *
- * A long press claimed by a [PdfInteractionHandler] takes the finger out of the machine: until it
+ * A long press claimed by a [PdfInteractionHandler] takes the finger out of the machine. Until it
  * lifts, its movement goes to the handler and the document stays where it is.
  *
- * Pan deltas participate in nested scrolling and drive the platform stretch [OverscrollEffect];
- * zoom past the configured limits is allowed with logarithmic resistance and springs back on
- * release.
+ * Pan deltas take part in nested scrolling and drive the platform's [OverscrollEffect]. Zoom past
+ * the configured limits is allowed with logarithmic resistance and springs back on release.
  */
 @Composable
 internal fun Modifier.pdfViewerGestures(
@@ -118,7 +117,7 @@ internal fun Modifier.pdfViewerGestures(
     }
 }
 
-/** Vertical quick-scale drag distance that doubles (or halves) the zoom. */
+/** The vertical quick-scale drag distance that doubles or halves the zoom. */
 private val QUICK_SCALE_DOUBLE_DISTANCE = 220.dp
 
 private enum class GestureMode {
@@ -190,9 +189,9 @@ private class GestureSession(
             }
             lastUptime = event.changes.first().uptimeMillis
 
-            // Until this layer has decided what the gesture is, a child may still claim it — a
-            // drag detector that crossed its own slop first, or a click consuming its release.
-            // Once decided, the viewer consumes the pointer itself and this can no longer happen.
+            // Until this layer has decided what the gesture is, a child may still claim it, such as
+            // a drag detector that crossed its own slop first or a click consuming its release.
+            // Once decided, the viewer consumes the pointer itself and this cannot happen.
             if (mode == GestureMode.UNDECIDED && event.changes.any { it.isConsumed }) {
                 controller.setVelocity(Offset.Zero)
                 return
@@ -252,8 +251,8 @@ private class GestureSession(
             }
 
             tapCandidate -> {
-                // A tap the handler claims (a link) is answered now: waiting to see whether a
-                // second tap follows is only worth it where a double tap means something.
+                // A tap the handler claims, such as a link, is answered at once, because waiting
+                // for a second tap only pays off where a double tap means something.
                 val event = controller.tapEventAt(down.position)
                 if (claimsTap(event)) {
                     controller.setVelocity(Offset.Zero)
@@ -267,12 +266,11 @@ private class GestureSession(
         }
     }
 
-    // ------------------------------------------------------------------ claimed long press
-
     /**
      * Hands [pointer]'s movement to the handler until it lifts. Every change is consumed, so
-     * neither the document nor anything around it (nested scrolling, the bars watching it) sees the
-     * finger move. Other fingers are ignored: a claimed gesture cannot become a pinch.
+     * neither the document nor anything around it, such as nested scrolling or the bars watching
+     * it, sees the finger move. Other fingers are ignored, so a claimed gesture never becomes a
+     * pinch.
      */
     private suspend fun AwaitPointerEventScope.followClaimedDrag(pointer: PointerId) {
         controller.setVelocity(Offset.Zero)
@@ -280,19 +278,18 @@ private class GestureSession(
             while (true) {
                 val event = awaitPointerEvent()
                 val change = event.changes.firstOrNull { it.id == pointer }
-                // Asked before consuming: a consumed change reports no movement.
+                // Reads the movement before consuming the change, because a consumed change
+                // reports none.
                 val moved = change != null && change.pressed && change.positionChanged()
                 event.consumePositionChanges()
                 if (change == null || !change.pressed) return
                 if (moved) onClaimedDrag(controller.tapEventAt(change.position))
             }
         } finally {
-            // Also when the gesture is cancelled: the handler must not be left mid-drag.
+            // Runs on cancellation too, so the handler is never left mid-drag.
             onClaimedDragEnd()
         }
     }
-
-    // ------------------------------------------------------------------ taps
 
     private suspend fun AwaitPointerEventScope.handleTapOrDoubleTap(firstTapPosition: Offset) {
         controller.setVelocity(Offset.Zero)
@@ -306,7 +303,7 @@ private class GestureSession(
 
         val secondDown =
             withTimeoutOrNull(doubleTapTimeoutMillis) { awaitFirstDown(requireUnconsumed = false) }
-        // A second touch kept by an overlay child is not a double tap: the first one was a tap.
+        // A second touch kept by an overlay child is not a double tap, since the first was a tap.
         if (secondDown == null || secondDown.isConsumed) {
             onTap(controller.tapEventAt(firstTapPosition))
             return
@@ -361,7 +358,7 @@ private class GestureSession(
             zoomSpec.doubleTapZoom
                 .coerceIn(zoomSpec.minZoom, zoomSpec.maxZoom)
                 .coerceAtLeast(fitZoom * 1.25f)
-        // Geometric midpoint: below it a double tap zooms in, above it a double tap restores fit.
+        // Below the geometric midpoint a double tap zooms in, and above it restores fit.
         val target = if (state.zoom < sqrt(fitZoom * expandedZoom)) expandedZoom else fitZoom
 
         controller.launchTransform {
@@ -372,9 +369,7 @@ private class GestureSession(
         }
     }
 
-    // ------------------------------------------------------------------ release
-
-    /** Settles an out-of-bounds zoom, snaps to a page, or flings — whichever applies. */
+    /** Settles an out-of-bounds zoom, snaps to a page, or flings, whichever applies. */
     private fun settleOrFling(velocity: Velocity) {
         val zoom = state.zoom
         val overZoomed = zoom < zoomSpec.minZoom * 0.999f || zoom > zoomSpec.maxZoom * 1.001f
@@ -457,8 +452,6 @@ private class GestureSession(
         }
     }
 
-    // ------------------------------------------------------------------ plumbing
-
     /**
      * Routes a pan delta through nested scrolling and the overscroll effect. Returns the portion
      * consumed by the viewer itself.
@@ -539,7 +532,7 @@ private class GestureSession(
     private fun Velocity.magnitude(): Float = sqrt(x * x + y * y)
 
     companion object {
-        /** How much of the pinch past a zoom limit is actually applied (log space). */
+        /** How much of the pinch past a zoom limit is applied, in log space. */
         const val OVER_ZOOM_RESISTANCE = 0.35f
 
         private val DoubleTapZoomSpec =

@@ -22,12 +22,12 @@ import com.composepdf.internal.logic.ViewerController
 import kotlin.math.roundToInt
 
 /**
- * Centers a small indicator on every visible page that has no content yet (no base bitmap and no
- * tiles).
+ * Centers a small indicator on every visible page that has no content yet, meaning no base bitmap
+ * and no tiles.
  *
- * The set of pending pages is derived state — it only recomposes when a page starts/stops being
- * pending. Following the pan/zoom happens in the placement block, so scrolling never recomposes
- * this overlay.
+ * The set of pending pages is derived state, so it recomposes only when a page starts or stops
+ * being pending. Following pan and zoom happens in the placement block, so scrolling never
+ * recomposes this overlay.
  */
 @Composable
 internal fun PdfPageLoadingOverlay(

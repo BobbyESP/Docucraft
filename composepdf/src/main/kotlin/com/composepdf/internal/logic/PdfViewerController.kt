@@ -35,11 +35,11 @@ import kotlinx.coroutines.launch
 
 /**
  * Orchestrates the viewer: document lifecycle, transform state, viewport geometry and the render
- * engine. This is the only mutable hub; everything below it is either pure geometry
- * ([ViewerViewportCoordinator]/[PageLayoutSnapshot]) or the self-contained [RenderEngine].
+ * engine. It is the only mutable hub, and everything below it is either pure geometry
+ * ([ViewerViewportCoordinator] and [PageLayoutSnapshot]) or the self-contained [RenderEngine].
  *
- * All animations — programmatic and gesture-driven — funnel through one [MutatorMutex], so a new
- * animation or an incoming touch always interrupts the previous motion cleanly.
+ * Every animation, programmatic or gesture-driven, goes through one [MutatorMutex], so a new
+ * animation or an incoming touch interrupts the previous motion cleanly.
  */
 @Stable
 internal class PdfViewerController(
@@ -93,8 +93,6 @@ internal class PdfViewerController(
         )
     }
 
-    // ------------------------------------------------------------------ document lifecycle
-
     fun loadDocument(source: PdfSource) {
         scope.launch {
             state.reset()
@@ -135,8 +133,6 @@ internal class PdfViewerController(
         clampPanInPlace()
         viewportCoordinator.updateCurrentPageFromViewport()
     }
-
-    // ------------------------------------------------------------------ geometry
 
     override val viewportWidth: Float
         get() = viewportCoordinator.viewportWidth
@@ -199,7 +195,7 @@ internal class PdfViewerController(
         val pageSpan =
             (if (vertical) snapshot.pageHeightPx(current) else snapshot.pageWidthPx(current)) * zoom
         val viewportSpan = if (vertical) viewportHeight else viewportWidth
-        // Snapping is a pager behaviour: it only applies while a whole page fits the viewport.
+        // Snapping is a pager behaviour, so it applies only while a whole page fits the viewport.
         if (pageSpan > viewportSpan * 1.05f) return null
 
         val axisVelocity = if (vertical) velocity.y else velocity.x
@@ -211,8 +207,6 @@ internal class PdfViewerController(
             }
         return target.coerceIn(0, snapshot.pageOffsets.lastIndex)
     }
-
-    // ------------------------------------------------------------------ frame transforms
 
     override fun panBy(delta: Offset): Offset {
         if (delta == Offset.Zero) return Offset.Zero
@@ -254,8 +248,6 @@ internal class PdfViewerController(
         state.panY = clamped.y
     }
 
-    // ------------------------------------------------------------------ gesture lifecycle
-
     override fun onGestureStart() {
         state.isGestureActive = true
     }
@@ -266,8 +258,6 @@ internal class PdfViewerController(
         viewportCoordinator.updateCurrentPageFromViewport()
         engine.requestPlan()
     }
-
-    // ------------------------------------------------------------------ animations
 
     override suspend fun transform(block: suspend () -> Unit) {
         transformMutex.mutate { block() }
@@ -320,12 +310,10 @@ internal class PdfViewerController(
         }
     }
 
-    // ------------------------------------------------------------------ environment
-
     /**
-     * Where the reader is, in terms that survive the pages changing size: pan is in pixels, and
-     * after a resize or a new fit mode the same pixels are another page. `null` when there is no
-     * layout yet, or a restored position is still waiting to be applied, which takes precedence.
+     * Where the reader is, in terms that survive the pages changing size, because pan is in pixels
+     * and after a resize or a new fit mode the same pixels are another page. It is `null` when
+     * there is no layout yet, or when a restored position is still waiting to be applied.
      */
     private fun readingAnchor(): PageAnchor? {
         if (state.pendingPosition != null) return null
@@ -335,8 +323,8 @@ internal class PdfViewerController(
     }
 
     /**
-     * Puts [anchor] back at the centre of the content area after the page layout changed. Only
-     * then: when just the viewport's height changes (the keyboard, say), pan is still right, and
+     * Puts [anchor] back at the centre of the content area after the page layout changed. It is not
+     * used for a viewport change alone, such as the keyboard, because pan is still right then and
      * re-anchoring would re-centre a page zoomed in and panned sideways.
      */
     private fun returnTo(anchor: PageAnchor?) {

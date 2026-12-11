@@ -9,12 +9,12 @@ import androidx.compose.ui.geometry.Offset
 /**
  * A tap or long-press on the viewer, resolved against the document layout.
  *
- * @property position Position of the touch in viewer coordinates (pixels).
- * @property pageIndex Index of the page under the touch, or `null` when the touch landed on the
- *   background between/around pages.
- * @property pagePosition Position on the page normalized to `[0, 1] × [0, 1]` (top-left origin), or
- *   `null` when [pageIndex] is `null`. Stable across zoom levels — ideal for mapping taps to PDF
- *   content such as links or annotations.
+ * @property position the touch in viewer coordinates, in pixels
+ * @property pageIndex the page under the touch, or `null` when it landed on the background around
+ *   the pages
+ * @property pagePosition the touch on the page, normalized to `[0, 1] × [0, 1]` from the top left,
+ *   or `null` when [pageIndex] is `null`. It does not change with zoom, so it maps a tap to the
+ *   page's content.
  */
 @Immutable
 data class PdfTapEvent(
