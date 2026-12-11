@@ -41,7 +41,6 @@ val commonModule = module {
                     .maxSizePercent(0.02)
                     .build()
             }
-            // What each feature knows how to load, such as a document's preview.
             .components { getAll<ImageLoaderComponent>().forEach { it.register(this) } }
             .respectCacheHeaders(false)
             .allowHardware(true)

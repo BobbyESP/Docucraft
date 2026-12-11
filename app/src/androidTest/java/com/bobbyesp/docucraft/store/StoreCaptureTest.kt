@@ -44,24 +44,19 @@ import org.junit.runners.Parameterized
 import org.koin.core.Koin
 
 /**
- * Takes the eight screens the store's screenshots are built around, in one language: what
- * `scripts/store/render.mjs` puts inside the phones of the panorama. Not a test of anything: it
- * runs as one because that is what can put the app's screens on a device, and it only runs when
- * asked to (`scripts/store/capture.mjs`).
+ * Takes the eight screens of the store's screenshots, in one language. It is not a test of
+ * anything, but it runs as one because that is what can put the app's screens on a device, and only
+ * when asked (`scripts/store/capture.mjs`).
  *
- * Each screen is the app's own, reached with the back stack a user would have under it, over the
- * sample library ([SampleLibrary]), in the brand's colors ([StoreCaptureTheme]) and under a status
- * bar that always says the same ([CaptureDevice.cleanStatusBar]). The exception is the scanner,
- * which is not the app's to show ([ScannerStandIn]).
+ * Each screen is the app's own, over the sample library ([SampleLibrary]), in the brand's colors
+ * ([StoreCaptureTheme]). The scanner is the exception, as it is not the app's to show
+ * ([ScannerStandIn]). The app runs in real time, read and touched through the system
+ * ([CaptureDevice]).
  *
- * The app runs in real time and is read and touched through the system, as a person would
- * ([CaptureDevice]), rather than with Compose's test rule and its clock.
- *
- * The frames are numbered as the panorama numbers them, and are left where the build collects what
- * a test writes: `store-captures/<language>/<frame>.png` in the additional test output.
+ * The frames are written to `store-captures/<language>/<frame>.png` in the additional test output.
  */
 @RunWith(Parameterized::class)
-// The text of a page, which selecting and searching need, is the platform's to read from here on.
+// Selecting and searching need the page text, which the platform's content APIs read from API 35.
 @SdkSuppress(minSdkVersion = 35)
 class StoreCaptureTest(private val language: String) {
 
@@ -70,11 +65,8 @@ class StoreCaptureTest(private val language: String) {
     private val device = CaptureDevice(instrumentation)
     private val locale: Locale = Locale.forLanguageTag(language)
 
-    /**
-     * The app's strings in the screenshot's language, to know what to wait for on screen. The app's
-     * own resources, read once the device has put the app in that language: asked for in another
-     * language before that, they still answer in the one the app was in.
-     */
+    // Read once the device has put the app in the language, because resources asked for earlier
+    // still answer in the language the app was in.
     private val appStrings by lazy { context.applicationContext.resources }
 
     private var screen by mutableStateOf<Screen?>(null)
@@ -100,18 +92,17 @@ class StoreCaptureTest(private val language: String) {
             )
         }
         try {
-            // The scenario only starts the activity. Everything it offers afterwards first waits
-            // for the main thread to have nothing to do, and with a sheet over a document the
-            // screen is drawn again on every frame: the wait does not end. So the activity is
-            // kept, spoken to on the main thread directly, and finished by hand.
+            // The scenario's waits for an idle main thread never end over a sheet on a document,
+            // whose screen is drawn on every frame. So the activity is kept, spoken to directly,
+            // and finished by hand.
             lateinit var activity: ComponentActivity
             ActivityScenario.launch(ComponentActivity::class.java).onActivity { activity = it }
             try {
                 onMainThread {
                     activity.setContent {
                         screen?.let { current ->
-                            // Each screen starts from nothing: no back stack, scroll or selection
-                            // of the one before it.
+                            // Each screen starts from nothing, so it has no back stack, scroll or
+                            // selection of the one before it.
                             key(current.frame) {
                                 StoreCaptureTheme(
                                     koin,
@@ -155,12 +146,10 @@ class StoreCaptureTest(private val language: String) {
         private val contract = ViewerDocumentRef.Catalogued(library.contract)
 
         fun captureAll() {
-            // 01 · Home.
             show("01", Home)
             device.waitFor(sample.getString(R.string.sample_contract_title))
             capture("01")
 
-            // 02 · The scanner.
             val page =
                 firstPageOf(
                     context,
@@ -170,24 +159,20 @@ class StoreCaptureTest(private val language: String) {
             show("02", dark = true) { ScannerStandIn(page) }
             capture("02")
 
-            // 03 · A document in the viewer.
             show("03", Home, PdfViewer(library.contract))
             waitForViewer()
             capture("03")
 
-            // 04 · Search, by what the pages say.
             show("04", Home, DocumentSearch)
             device.type(library.searchQuery)
             device.waitFor(sample.getString(R.string.sample_washing_title))
             hideKeyboard()
             capture("04")
 
-            // 05 · A folder.
             show("05", Home, FolderContents(library.billsFolder))
             device.waitFor(sample.getString(R.string.sample_gas_title))
             capture("05")
 
-            // 06 · The viewer at night, with text selected.
             koin
                 .get<ViewerSessionSettings>()
                 .set(
@@ -200,7 +185,6 @@ class StoreCaptureTest(private val language: String) {
             selectSomeText()
             capture("06")
 
-            // 07 · A link's preview.
             show("07", Home, PdfViewer(library.bankLetter))
             device.waitFor(SampleLibrary.BANK_HOST)
             settle()
@@ -208,7 +192,6 @@ class StoreCaptureTest(private val language: String) {
             device.waitFor(appStrings.getString(ViewerR.string.link_open))
             capture("07")
 
-            // 08 · The details of a document.
             show("08", Home, PdfViewer(library.contract), PdfDocumentDetails(contract))
             device.waitFor(appStrings.getString(ViewerR.string.document_details))
             capture("08")
@@ -232,16 +215,12 @@ class StoreCaptureTest(private val language: String) {
             }
         }
 
-        /** The document is open once its bars are: they are only drawn for a document that is. */
+        // The bars are drawn only for an open document, so their appearance means it is open.
         private fun waitForViewer() =
             device.waitFor(appStrings.getString(DesignsystemR.string.night_mode))
 
-        /**
-         * Presses on a line of the page and drags down and across, as a reader selecting a few
-         * lines does. Where exactly a line falls depends on the screen, and a press between two
-         * lines takes nothing, so it is tried a little lower each time, by less than a line is
-         * tall, until some text is taken.
-         */
+        // Presses a line of the page and drags, as a reader selecting does. A press between two
+        // lines takes nothing, so the press moves down by less than a line until text is taken.
         private fun selectSomeText() {
             val handle = appStrings.getString(ViewerR.string.viewer_selection_end_handle)
             val size = device.screenSize()
@@ -270,12 +249,9 @@ class StoreCaptureTest(private val language: String) {
             device.save(settle(), File(outputDirectory, "$language/$frame.png"))
         }
 
-        /**
-         * The screen once it has stopped changing: previews and pages are drawn as they arrive, off
-         * the main thread, and nothing says when the last one has. Two pictures alike in a row are
-         * taken for the end; a screen that never rests, such as one with a blinking cursor, is
-         * taken as it is after a while.
-         */
+        // Waits for two alike screenshots in a row, since previews and pages are drawn off the main
+        // thread and nothing says when the last one arrives. A screen that never rests, such as one
+        // with a blinking cursor, is taken as it is after SETTLE_TRIES.
         private fun settle(): Bitmap {
             var previous: Bitmap? = null
             repeat(SETTLE_TRIES) {
@@ -291,23 +267,23 @@ class StoreCaptureTest(private val language: String) {
     companion object {
         private const val TRANSPARENT = android.graphics.Color.TRANSPARENT
 
-        /** As wide as a frame of the panorama: the phone drawn in it is narrower still. */
+        // As wide as a frame of the panorama, which draws the phone narrower still.
         private const val CAPTURE_WIDTH = 1080
 
         private const val SETTLE_STEP_MS = 500L
         private const val SETTLE_TRIES = 16
 
-        /** Long enough for the activity to be gone before its catalogue is closed under it. */
+        // Long enough for the activity to be gone before its catalogue is closed under it.
         private const val ACTIVITY_CLOSE_MS = 1_500L
 
         private val arguments
             get() = InstrumentationRegistry.getArguments()
 
-        /** Off unless asked for: an ordinary run of the device tests takes no screenshots. */
+        // Off unless asked for, since an ordinary run of the device tests takes no screenshots.
         private val requested: Boolean
             get() = arguments.getString("storeCaptures") == "true"
 
-        /** Where the build collects what a test writes, or the app's own files without a build. */
+        // Where the build collects what a test writes, or the app's own files without a build.
         private val outputDirectory: File
             get() {
                 val collected = arguments.getString("additionalTestOutputDir")
@@ -320,8 +296,9 @@ class StoreCaptureTest(private val language: String) {
             }
 
         /**
-         * The languages asked for, as `storeLocales=en+es`. English alone when none is. Joined by a
-         * plus sign: a comma does not survive the way from the build to the device.
+         * Returns the languages asked for as `storeLocales=en+es`, or English alone when none is.
+         *
+         * The plus sign joins them, because a comma does not survive the way from build to device.
          */
         @JvmStatic
         @Parameterized.Parameters(name = "{0}")
@@ -335,7 +312,7 @@ class StoreCaptureTest(private val language: String) {
                     listOf("en")
                 }
 
-        /** The device is left as it was found: its own status bar, and the app in its language. */
+        /** Restores the device's own status bar and the app's language, as they were found. */
         @JvmStatic
         @AfterClass
         fun restoreTheDevice() {

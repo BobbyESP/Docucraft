@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.getAndUpdate
 /** Somewhere in the library that something outside the UI asks to be taken to. */
 sealed interface LibraryEntryRequest {
 
-    /** The document [documentUuid] names, which may no longer be in the library. */
+    /** The document [documentUuid] names, which may have been removed from the library since. */
     data class OpenDocument(val documentUuid: String) : LibraryEntryRequest
 
     /** Searching the library. */
@@ -20,12 +20,12 @@ sealed interface LibraryEntryRequest {
 }
 
 /**
- * Carries "take me there" from entry points that are not the UI: a home-screen widget arrives as an
+ * Carries "take me there" from entry points that are not the UI. A home-screen widget arrives as an
  * Intent, which only the Activity sees, while the back stack lives in the composition.
  *
- * A standing request rather than a signal, for the reason [ScanRequestBus] is one: the Activity
+ * A standing request rather than a signal, for the reason [ScanRequestBus] is one. The Activity
  * gets the Intent before anything is composed, and a signal sent then is heard by nobody. Only the
- * latest stands, because asking for a second place means no longer wanting the first.
+ * latest stands, because asking for a second place means not wanting the first.
  */
 class LibraryEntryRequests {
 

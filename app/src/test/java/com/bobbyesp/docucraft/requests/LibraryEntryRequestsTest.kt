@@ -38,7 +38,7 @@ class LibraryEntryRequestsTest {
         assertNull(requests.pending.value)
     }
 
-    /** Two rows pressed before the app catches up: the user meant the second. */
+    // Two rows pressed before the app catches up, and the user meant the second.
     @Test
     fun `asking for somewhere else replaces what was asked before`() {
         val requests = LibraryEntryRequests()

@@ -34,18 +34,9 @@ import com.bobbyesp.docucraft.requests.LibraryEntryRequestNavigation
 import com.bobbyesp.docucraft.requests.ScanRequestNavigation
 
 /**
- * The app shell: a single back stack rendered by a single `NavDisplay` ([DocucraftNavDisplay]).
- *
- * - The back stack is the whole navigation state. It survives configuration changes and process
- *   death via [rememberNavBackStack], and back (including the predictive gesture) simply pops it —
- *   an open document is closed, never the app, because the stack is only ever exited at Home.
- * - Scene strategies decide how the stack is arranged: overlays first, then the list-detail layout.
- *   The list-detail one lets Home and the PDF viewer share the screen on expanded windows; on
- *   compact windows they behave as a regular stack. Everything emerges from the same back stack —
- *   there is no separate "tablet navigation", and no second stack for sheets.
- * - Feature sections contribute their entries via [entryProvider] and say where they want to go
- *   through a [Navigator]. This file therefore no longer knows the shape of the navigation graph: a
- *   new destination is a new key and a new `entry`, neither of which lives here.
+ * The app shell is one back stack, rendered by one `NavDisplay`, whose entries the feature sections
+ * contribute. Back pops the stack, so an open document closes and the app is left only from Home.
+ * See docs/navigation.md for the layouts.
  */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
@@ -76,8 +67,8 @@ fun DocucraftApp(modifier: Modifier = Modifier) {
 }
 
 /**
- * Every destination of the app's stack, from the features that own them. The one list of them,
- * which the store's screenshots draw the app with too.
+ * Every destination of the app's stack, from the features that own them. The store's screenshots
+ * draw the app from this same list.
  *
  * @param openDocumentId The document showing in the detail pane, which the lists mark as selected.
  */
@@ -96,16 +87,10 @@ fun EntryProviderScope<NavKey>.docucraftSections(navigator: Navigator, openDocum
 }
 
 /**
- * The document showing in the detail pane, for the list to mark as selected.
+ * Returns the document in the detail pane, which the list marks as selected.
  *
- * The topmost viewer entry anywhere in the stack, not the top of the stack itself. Requiring it to
- * be on top confused "above" with "instead of": opening a document's actions puts an overlay on the
- * stack, and an overlay floats over the layout rather than replacing it, so the viewer is still on
- * screen underneath and the list would drop the highlight of the very document the sheet is about.
- *
- * Anything that genuinely replaces the layout — settings, which is a scene of its own — takes the
- * document list off-screen with it, so a highlight left pointing at a buried viewer is one nobody
- * can see, and it is correct again by the time the list comes back.
+ * This is the topmost viewer anywhere in the stack, because an overlay such as the actions sheet
+ * floats over the viewer and leaves it on screen, so the list keeps the highlight of that document.
  */
 internal fun List<NavKey>.openDocumentId(): String? =
     filterIsInstance<PdfViewer>().lastOrNull()?.documentUuid

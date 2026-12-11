@@ -15,8 +15,7 @@ internal fun VersionCatalog.library(alias: String) = findLibrary(alias).get()
 internal fun VersionCatalog.bundle(alias: String) = findBundle(alias).get()
 
 /**
- * What every Android module shares, application or library: the SDKs, the Java level and
- * desugaring.
+ * Configures what every Android module shares: the SDKs, the Java level and desugaring.
  *
  * Desugaring is on everywhere because `:composepdf` needs it, and AGP asks it of every module that
  * depends on a library that has it on.

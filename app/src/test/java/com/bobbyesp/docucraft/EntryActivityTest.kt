@@ -9,10 +9,8 @@ import org.junit.Test
 
 class EntryActivityTest {
 
-    /**
-     * The widgets open `MainActivity` by name. If the class moved, a press on a widget would open
-     * nothing, and only a home screen would show it.
-     */
+    // The widgets open MainActivity by name, so a moved class leaves a press on a widget with
+    // nothing to open.
     @Test
     fun `the entry the widgets name is MainActivity`() {
         assertEquals(MainActivity::class.java.name, ENTRY_ACTIVITY)

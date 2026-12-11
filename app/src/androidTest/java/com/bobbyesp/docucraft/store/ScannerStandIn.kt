@@ -36,12 +36,10 @@ import com.composepdf.PdfRenderers
 import java.io.File
 
 /**
- * What stands in for the scanner in the screenshots: a sheet in a viewfinder, its edges found.
+ * Stands in for the scanner in the screenshots, as a sheet in a viewfinder with its edges found.
  *
- * The scanner itself is Google Play services' own screen, in front of a camera: it cannot be shown
- * from here, and nothing about it could be the same from one run to the next. This says what it
- * does without pretending to be it, so it carries no text and none of its controls' labels. The
- * sheet is a page of the sample library, so it is in the language of the screenshot.
+ * The scanner is Google Play services' own screen, which cannot be shown from here, so this draws
+ * what it does without its text or its controls.
  */
 @Composable
 internal fun ScannerStandIn(page: Bitmap) {
@@ -127,5 +125,4 @@ internal fun firstPageOf(context: Context, file: File, width: Int): Bitmap =
         }
     }
 
-/** Darker than Ink: what a camera sees of a desk. */
 private val Viewfinder = Color(0xFF1B1A17)

@@ -57,7 +57,8 @@ class MainActivity : ComponentActivity(), KoinComponent {
     private val entryRequests: LibraryEntryRequests by inject()
 
     /**
-     * Registered here because only an Activity can, then lent to whoever needs it. This Activity
+     * Registered here because only an Activity can register a launcher, then lent to whoever needs
+     * it. This Activity
      * does not know, and must not know, what is being launched through it.
      */
     private val resultHost: ActivityResultHostImpl by inject()
@@ -73,13 +74,11 @@ class MainActivity : ComponentActivity(), KoinComponent {
 
         var uiState: MainActivityUiState by mutableStateOf(MainActivityUiState.Loading)
 
-        // Keep the splash screen on-screen until the settings are loaded
         lifecycleScope.launch {
             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 mainViewModel.uiState.collect { state ->
                     uiState = state
 
-                    // Reactively apply system bar theme overrides based on user preferences
                     if (state is MainActivityUiState.Success) {
                         val isDark =
                             state.userPreferences.themeConfig.shouldUseDarkTheme(this@MainActivity)
@@ -114,8 +113,8 @@ class MainActivity : ComponentActivity(), KoinComponent {
         val sonnerManager = inAppNotificationsService as SonnerNotificationServiceImpl
 
         resultHost.attach(this, intentSenderLauncher)
-        // Rides in the Activity's own Bundle, which is the same thing that preserves the result
-        // registry's pending request, so the two survive — or do not — together.
+        // Stored in the Activity's own Bundle, next to the result registry's pending request, so
+        // the two survive or are lost together.
         resultHost.restorePendingLaunch(savedInstanceState?.getBoolean(KEY_PENDING_LAUNCH) == true)
 
         handleIntent(intent)

@@ -101,7 +101,7 @@ internal object Brand {
             onTertiaryFixedVariant = Color(0xFF55604A),
         )
 
-    /** Ink for the page and Paper for what is written on it: the viewer at night. */
+    /** Paper text on an Ink page, as the viewer shows at night. */
     val Dark: ColorScheme =
         darkColorScheme(
             primary = Paper,
@@ -151,13 +151,8 @@ internal object Brand {
 }
 
 /**
- * What the app's activities put around its screens, with the brand's colors where the app's theme
- * would put the user's.
- *
- * A theme of its own rather than the app's: the app builds its colors from a seed, which gives a
- * scheme near a color and never that color, and the store has to show Paper and Ink themselves.
- * Type, shapes and motion are the app's. A screen about something with a color of its own, such as
- * a folder, keeps the brand's colors too: its theme builds on the app's, which is not here.
+ * The brand's theme for the screenshots, in place of the app's. The app builds its colors from a
+ * seed, which never gives a scheme's exact color, so the store shows Paper and Ink themselves.
  *
  * @param koin The graph the screens read from, started by [startCaptureGraph].
  */
@@ -196,9 +191,9 @@ internal fun StoreCaptureTheme(koin: Koin, dark: Boolean, content: @Composable (
 }
 
 /**
- * The app's resources with the name the published app has. The screenshots are taken in the debug
- * build, the only one a test can run in, and that one calls itself "Docucraft Debug" to be told
- * apart on a developer's phone: it is the one thing on screen that a user would not see.
+ * The app's resources under the name of the published app. The screenshots are taken in the debug
+ * build, which a test can run in and which calls itself "Docucraft Debug" to tell it apart from the
+ * release build on a developer's phone.
  */
 @Suppress("DEPRECATION")
 private class ReleaseNameResources(base: Resources) :

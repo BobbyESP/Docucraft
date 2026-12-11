@@ -17,8 +17,8 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
 
             extensions.configure<LibraryExtension> { configureKotlinAndroid(this) }
 
-            // A module without device tests builds no test APK. Otherwise every module would build
-            // and dex one, most of them empty, and a full build ran out of memory doing it.
+            // A module without device tests builds no test APK, since building and dexing an
+            // empty one for every module exhausts memory in a full build.
             val hasDeviceTests = file("src/androidTest").exists()
             extensions.configure<LibraryAndroidComponentsExtension> {
                 beforeVariants { variant ->

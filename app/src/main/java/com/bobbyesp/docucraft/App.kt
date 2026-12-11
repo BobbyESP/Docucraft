@@ -79,21 +79,17 @@ class App : Application(), ImageLoaderFactory, Configuration.Provider {
             modules(appModules)
         }
 
-        // Reading the content of documents resumes from the point where it was left off—whether it
-        // involves a library imported from a previous catalog or a document that remained saved
-        // when the application was closed. This never poses an obstacle to getting started.
-        // If something fails, it simply means that, in this instance, there are no items in the
-        // queue.
+        // Resumes reading the text of the documents still queued when the app last closed. A
+        // failure leaves the queue empty, and never delays startup.
         get<CoroutineScope>(named("AppMainSupervisedScope")).launch {
             runCatching { get<ResumeTextIndexingUseCase>()() }
         }
 
-        // The bin is emptied of what has been there too long, and the files are checked against
-        // the catalogue, once a day in the background. As above, never in the way of starting.
+        // Runs the daily upkeep in the background, so it never delays startup.
         runCatching { get<LibraryMaintenance>().schedule() }
 
-        // The widgets on the home screen are told when the library they show has changed, for as
-        // long as the process lives. As above, never in the way of starting.
+        // Redraws the home-screen widgets whenever the library they show changes, for as long as
+        // the process lives.
         get<CoroutineScope>(named("AppMainSupervisedScope")).launch {
             runCatching { get<KeepWidgetsCurrentUseCase>()() }
         }
@@ -106,9 +102,8 @@ class App : Application(), ImageLoaderFactory, Configuration.Provider {
     }
 
     /**
-     * The image loader every image in the app is loaded with: the one the graph configures. Coil
-     * asks for it here the first time an image is requested. Without this the app ran on Coil's
-     * default loader, and the configured one, with its caches, was built for nobody.
+     * Returns the image loader the graph configures, so Coil loads every image with it rather than
+     * its default loader.
      */
     override fun newImageLoader(): ImageLoader = get()
 

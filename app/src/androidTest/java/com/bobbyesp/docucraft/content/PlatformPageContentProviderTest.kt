@@ -162,7 +162,7 @@ class PlatformPageContentProviderTest {
         assertTrue(session.page(0) is PageContentResult.Failed)
     }
 
-    /** D1, on any device: below API 35 nothing is opened, not even a document that is not there. */
+    // D1: below API 35 nothing is opened, not even a document that is not there.
     @Test
     fun belowApi35EveryPageIsUnsupported() = runBlocking {
         val old = PlatformPageContentProvider(target, sdkInt = Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
@@ -171,11 +171,8 @@ class PlatformPageContentProviderTest {
         }
     }
 
-    /**
-     * The fixture's links resolved as a tap would: the web ones by their host (plain http flagged),
-     * mail and phone to their address and number, the `javascript:` one refused, and the internal
-     * ones to the page they lead to.
-     */
+    // Links resolve as a tap would, so web links go by their host (plain http flagged), mail and
+    // phone by their address and number, and a javascript: link is refused.
     @Test
     @SdkSuppress(minSdkVersion = Build.VERSION_CODES.VANILLA_ICE_CREAM)
     fun theFixturesLinksResolveSafely() = runBlocking {
@@ -202,10 +199,7 @@ class PlatformPageContentProviderTest {
         }
     }
 
-    /**
-     * The platform reports no internal link (see `PlatformContentTest`); the provider reads them
-     * from the file, and places them, and where they lead, as the manifest says.
-     */
+    // The platform reports no internal link, so the provider reads them from the file.
     @Test
     @SdkSuppress(minSdkVersion = Build.VERSION_CODES.VANILLA_ICE_CREAM)
     fun internalLinksLeadWhereTheDocumentSays() = runBlocking {
@@ -238,10 +232,8 @@ class PlatformPageContentProviderTest {
         }
     }
 
-    /**
-     * Every character gets its own box, inside its word's and in reading order: what lets a
-     * selection start and end inside a word, where the reader sees the characters.
-     */
+    // Every character has its own box, in reading order, so that a selection can start and end
+    // inside a word.
     @Test
     @SdkSuppress(minSdkVersion = Build.VERSION_CODES.VANILLA_ICE_CREAM)
     fun everyCharacterIsMeasured() = runBlocking {
@@ -264,7 +256,8 @@ class PlatformPageContentProviderTest {
         }
     }
 
-    /** A finger on a character boundary is at that boundary: the real glyphs, not a share-out. */
+    // A finger on a character boundary lands on that boundary, from the real glyphs, not an even
+    // share.
     @Test
     @SdkSuppress(minSdkVersion = Build.VERSION_CODES.VANILLA_ICE_CREAM)
     fun aCaretLandsOnTheBoundaryUnderTheFinger() = runBlocking {
@@ -278,7 +271,6 @@ class PlatformPageContentProviderTest {
         }
     }
 
-    /** A selection over a page break, from inside a word to inside another, on real pages. */
     @Test
     @SdkSuppress(minSdkVersion = Build.VERSION_CODES.VANILLA_ICE_CREAM)
     fun aSelectionRunsAcrossPagesFromInsideWords() = runBlocking {
@@ -299,10 +291,8 @@ class PlatformPageContentProviderTest {
         }
     }
 
-    /**
-     * Mostly a measurement: measuring every character costs one platform call each. Logs how long a
-     * page takes on the densest fixture, and fails only if one takes seconds.
-     */
+    // Mostly a measurement, since each character costs a platform call. Logs the cost of a page of
+    // the densest fixture, and fails only past seconds.
     @Test
     @SdkSuppress(minSdkVersion = Build.VERSION_CODES.VANILLA_ICE_CREAM)
     fun measuringCharactersIsAffordable() = runBlocking {
@@ -327,8 +317,6 @@ class PlatformPageContentProviderTest {
             assertTrue("a page took ${slowest}ms", slowest < 2_000)
         }
     }
-
-    // ---------------------------------------------------------------------------------- helpers
 
     private suspend fun session(name: String) = provider.open(DocumentSource(copied(name)))
 
@@ -377,13 +365,13 @@ class PlatformPageContentProviderTest {
     private fun JSONArray.objects() = (0 until length()).map { getJSONObject(it) }
 
     private companion object {
-        /** Words are glyph ink boxes; the manifest uses the font's ascent and descent. */
+        // Words are glyph ink boxes, while the manifest uses the font's ascent and descent.
         const val WordTolerance = 0.01f
 
-        /** Glyph ink boxes may spill a hair past the word's. */
+        // Glyph ink boxes may spill a hair past the word's.
         const val Slack = 0.002f
 
-        /** Link rectangles come rounded to whole points. */
+        // Link rectangles come rounded to whole points.
         const val LinkTolerance = 0.004f
     }
 }

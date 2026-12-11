@@ -67,7 +67,7 @@ class AccentThemeRecompositionTest {
                 DocucraftAccentTheme(accent = accent) { Screen() }
             }
         }
-        // The accent's scheme is built in the background: wait until it is the one shown.
+        // The accent's scheme is built in the background, so wait until it is the one shown.
         rule.waitUntil(TimeoutMillis) {
             rule.runOnIdle { primaries.size >= 2 || accent == null && primaries.isNotEmpty() }
         }
