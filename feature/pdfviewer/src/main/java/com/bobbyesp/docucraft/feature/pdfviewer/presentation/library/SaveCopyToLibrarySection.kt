@@ -40,9 +40,9 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
 /**
- * Asked when a document being saved into the library is already there: save a second copy, or leave
- * it. A destination, so that it survives a rotation and Back answers "no"; a sheet or a dialog,
- * whichever the window has room for.
+ * Asks whether to save a second copy when a document being saved into the library is already there.
+ * It is a destination, so it survives a rotation and Back answers "no", and it is a sheet or a
+ * dialog, whichever the window has room for.
  */
 fun EntryProviderScope<NavKey>.saveCopyToLibrarySection(navigator: Navigator) {
     entry<SaveCopyToLibrary>(metadata = OverlaySceneStrategy.overlay()) { key ->

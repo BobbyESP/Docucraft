@@ -10,9 +10,9 @@ import kotlinx.coroutines.flow.Flow
 /**
  * What the user changed in the viewer, per document, for as long as the app runs (decision D2).
  *
- * Deliberately not persisted: reopening the app goes back to the defaults. Per document rather than
- * per screen, because the same document can be opened several times in a session, each time in a
- * new navigation entry.
+ * Deliberately not persisted, so reopening the app goes back to the defaults. It is per document
+ * rather than per screen because the same document can be opened several times in a session, each
+ * time in a new navigation entry.
  */
 interface ViewerSessionSettings {
 
@@ -25,8 +25,8 @@ interface ViewerSessionSettings {
 }
 
 /**
- * The identity a document is remembered by. The uuid for catalogued documents; the location for
- * external ones, since their display name can differ between opens of the same file.
+ * The identity a document is remembered by, which is the uuid for a catalogued document and the
+ * location for an external one, since its display name can differ between opens of the same file.
  */
 internal val ViewerDocumentRef.sessionKey: String
     get() =

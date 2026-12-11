@@ -117,7 +117,8 @@ internal fun PdfViewerContent(
                 .onSizeChanged(bars::onViewerMeasured)
                 .nestedScroll(screenState.chrome.nestedScrollConnection)
     ) {
-        // The engine does not take a new state under a viewer already laid out: one per location.
+        // The engine does not take a new state under a laid-out viewer, so each location gets its
+        // own.
         key(documentInfo.uri) {
             ViewerPages(
                 documentUri = documentInfo.uri,
@@ -161,7 +162,8 @@ internal fun PdfViewerContent(
                 description = documentInfo.description,
                 showBackButton = showBackButton,
                 onBack = onBack,
-                // Not before the document is on screen: what cannot be shown is not kept.
+                // Not offered before the document is on screen, since what cannot be shown is not
+                // kept.
                 onSaveToLibrary =
                     if (uiState.canSaveToLibrary && pdf.isLoaded) {
                         { onIntent(PdfViewerIntent.SaveToLibrary) }
@@ -174,7 +176,7 @@ internal fun PdfViewerContent(
                 onSearch =
                     if (pdf.isLoaded) {
                         {
-                            // One focus at a time: a selection or a preview is let go of.
+                            // One focus at a time, so a selection or a preview is let go of.
                             onIntent(PdfViewerIntent.ClearSelection)
                             onIntent(PdfViewerIntent.DismissLinkPreview)
                             search.open()
@@ -201,8 +203,8 @@ internal fun PdfViewerContent(
         }
 
         ViewerBar(
-            // Kept while loading: its height is the pages' padding, and learning it after the
-            // layout would move a restored position.
+            // Kept while loading, because its height is the pages' padding and learning it after
+            // the layout would move a restored position.
             visible = barsVisible && !search.isOpen && pdf.error == null,
             edge = ViewerBarEdge.Bottom,
             onHeightMeasured = bars::onBottomBarMeasured,
@@ -306,7 +308,7 @@ private fun ViewerPages(
         },
         interactionHandler = interactionHandler,
         overlay = {
-            // Bottom to top: what the reader chose, or can press, stays above what was found.
+            // Bottom to top, so what the reader chose, or can press, stays above what was found.
             SearchHighlightLayer(
                 search = uiState.search,
                 pages = uiState.pageText,
@@ -339,7 +341,7 @@ private fun ViewerPages(
     )
 }
 
-/** [value], or the last one that was not `null`: what an exit animation goes on showing. */
+/** [value], or the last one that was not `null`, so an exit animation goes on showing it. */
 @Composable
 private fun <T : Any> rememberLastNonNull(value: T?): T? {
     val last = remember { LastValue<T>() }
@@ -351,7 +353,7 @@ private class LastValue<T : Any> {
     var value: T? = null
 }
 
-/** What TalkBack says for a link: where it leads. */
+/** What TalkBack says for a link, which is where it leads. */
 @Composable
 private fun linkDescription(action: LinkAction): String =
     when (action) {

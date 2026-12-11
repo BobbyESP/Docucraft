@@ -19,7 +19,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 
 /**
  * An icon button whose [label] is both its tooltip and what TalkBack reads. Material asks every
- * icon-only button for a tooltip; tying the two to one string keeps them from drifting apart.
+ * icon-only button for a tooltip, and tying the two to one string keeps them from drifting apart.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

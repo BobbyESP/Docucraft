@@ -53,13 +53,14 @@ import org.koin.compose.koinInject
  * ones, as the overlay strategy decides. It hands the page to [ViewerPageRequests] and leaves; the
  * viewer scrolls there.
  *
- * It replaces a text field inside the bottom toolbar, which raised the keyboard underneath the bar.
+ * It is a destination because a text field inside the bottom toolbar would raise the keyboard
+ * underneath the bar.
  */
 fun EntryProviderScope<NavKey>.goToPageSection(navigator: Navigator) {
     entry<GoToPage>(metadata = OverlaySceneStrategy.overlay()) { key ->
         val requests: ViewerPageRequests = koinInject()
         val initial = (key.currentPage + 1).toString()
-        // What has been typed, not what the document is: saved, so a rotation keeps it.
+        // Holds what has been typed, not what the document is, and is saved so a rotation keeps it.
         var input by
             rememberSaveable(stateSaver = TextFieldValue.Saver) {
                 mutableStateOf(TextFieldValue(initial, selection = TextRange(0, initial.length)))
@@ -166,7 +167,7 @@ private fun PageNumberField(
     modifier: Modifier = Modifier,
 ) {
     val focus = remember { FocusRequester() }
-    // Straight to the keyboard with the current page selected: typing replaces it.
+    // Goes straight to the keyboard with the current page selected, so typing replaces it.
     LaunchedEffect(Unit) { focus.requestFocus() }
 
     OutlinedTextField(

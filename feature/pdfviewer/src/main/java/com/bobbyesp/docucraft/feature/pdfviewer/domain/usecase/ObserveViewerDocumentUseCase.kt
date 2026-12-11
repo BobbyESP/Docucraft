@@ -14,9 +14,9 @@ import kotlinx.coroutines.flow.map
 /**
  * Follows the document a viewer shows, emitting `null` once it is gone.
  *
- * A catalogued document is followed rather than read once: on expanded windows the list stays
- * beside the viewer, so it can be renamed or deleted while open. An external one cannot change
- * under the viewer, so it is emitted once.
+ * A catalogued document is followed rather than read once, because on expanded windows the list
+ * stays beside the viewer and the document can be renamed or deleted while open. An external one
+ * cannot change under the viewer, so it is emitted once.
  */
 class ObserveViewerDocumentUseCase(private val observeDocument: ObserveDocumentUseCase) {
 
@@ -25,7 +25,7 @@ class ObserveViewerDocumentUseCase(private val observeDocument: ObserveDocumentU
             is ViewerDocumentRef.Catalogued ->
                 observeDocument(ref.uuid).map { it?.toBasicDocument() }
 
-            // Keyed by its location: the only identity it has that stays the same between opens.
+            // Keyed by its location because that is the only identity it keeps between opens.
             is ViewerDocumentRef.External ->
                 flowOf(
                     BasicDocument(
@@ -43,8 +43,8 @@ private fun Document.toBasicDocument() =
         uuid = uuid,
         filename = originalName,
         uri = location.value,
-        // The viewer shows the title and falls back on the file's name, so a suggested title goes
-        // where a title would.
+        // The viewer shows the title and falls back on the file's name, so a suggested title takes
+        // the place of a title.
         title = title ?: suggestedTitle,
         description = description,
     )

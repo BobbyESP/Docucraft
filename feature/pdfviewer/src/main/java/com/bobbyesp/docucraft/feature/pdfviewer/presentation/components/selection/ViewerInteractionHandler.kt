@@ -37,8 +37,8 @@ internal fun rememberViewerInteractionHandler(
     val send by rememberUpdatedState(onIntent)
     return remember(pdfState, selectionDrag, haptics) {
         object : PdfInteractionHandler {
-            // A tap on a link answers at once (E3), except while text is selected: that tap lets go
-            // of the selection, as anywhere else.
+            // A tap on a link answers at once (E3), except while text is selected, because that
+            // tap lets go of the selection as anywhere else.
             override fun claimsTap(event: PdfTapEvent): Boolean =
                 latest.selection == null && latest.pageLinks.linkAt(event) != null
 
@@ -47,7 +47,7 @@ internal fun rememberViewerInteractionHandler(
                 send(PdfViewerIntent.TapLink(page, link, pdfState.pageCount))
             }
 
-            // Decided from the text already read: a long press cannot wait for it.
+            // Decided from the text already read, because a long press cannot wait for more.
             override fun onLongPress(event: PdfTapEvent): Boolean {
                 val page = event.pageIndex ?: return false
                 val at = event.pagePosition ?: return false
@@ -98,5 +98,5 @@ private fun Map<Int, List<PageLink>>.linkAt(event: PdfTapEvent): Pair<Int, PageL
     return page to link
 }
 
-/** How far off a link a tap still counts as on it, in page units: about a finger's slack. */
+/** How far off a link a tap still counts as on it, in page units, about a finger's slack. */
 private const val LinkSlop = 0.01f

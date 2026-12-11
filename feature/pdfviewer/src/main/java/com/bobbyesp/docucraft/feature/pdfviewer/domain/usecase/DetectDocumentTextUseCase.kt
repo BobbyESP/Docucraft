@@ -27,8 +27,8 @@ enum class DocumentText {
 }
 
 /**
- * Looks at the first pages of a document for text. A few pages, not all of them: enough for a typed
- * document with a scanned cover, cheap enough for a 300-page one.
+ * Looks at the first pages of a document for text. A few pages are enough for a typed document with
+ * a scanned cover and cheap enough for a 300-page one.
  */
 class DetectDocumentTextUseCase(private val provider: PageContentProvider) {
 

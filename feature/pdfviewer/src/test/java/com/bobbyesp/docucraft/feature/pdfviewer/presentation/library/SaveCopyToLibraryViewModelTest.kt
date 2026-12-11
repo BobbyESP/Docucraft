@@ -33,7 +33,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-/** The answer to "it is already in your library: save another copy?". */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SaveCopyToLibraryViewModelTest {
 
@@ -87,7 +86,7 @@ class SaveCopyToLibraryViewModelTest {
         verify { notifyUser(R.string.save_to_library_failed, type = NotificationType.Error) }
     }
 
-    /** Two taps on the button are one answer. */
+    // Two taps on the button are one answer.
     @Test
     fun `asking twice saves once`() = runTest {
         val viewModel = viewModel()

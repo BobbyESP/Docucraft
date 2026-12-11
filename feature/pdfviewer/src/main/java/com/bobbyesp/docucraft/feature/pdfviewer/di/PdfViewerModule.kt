@@ -32,10 +32,6 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
-/**
- * The PDF viewer's own bindings. Sharing is not here: it is the catalogue's `DocumentSharer`, the
- * same one the document actions use.
- */
 val pdfViewerModule = module {
     single<DocumentOpener> { AndroidDocumentOpener(context = androidContext()) }
 
@@ -46,11 +42,11 @@ val pdfViewerModule = module {
     // Printing needs the screen's activity, so it is built per caller: `parametersOf(activity)`.
     factory<DocumentPrinter> { (activity: Activity) -> AndroidDocumentPrinter(activity) }
 
-    // One for the whole process: that is the session D2 remembers settings for, shared by both
-    // activities that show documents.
+    // One for the whole process, which is the session D2 remembers settings for, so both
+    // activities that show documents share it.
     single<ViewerSessionSettings> { InMemoryViewerSessionSettings() }
 
-    // Where *Go to page* leaves the page for the viewer to take: shared by both hosts.
+    // Holds the page *Go to page* chose until the viewer takes it, so both hosts share it.
     single { ViewerPageRequests() }
 
     factory { ObserveViewerDocumentUseCase(observeDocument = get()) }
@@ -71,7 +67,7 @@ val pdfViewerModule = module {
     factory { ObserveViewerDisplaySettingsUseCase(session = get(), settingsRepository = get()) }
     factory { UpdateViewerDisplaySettingsUseCase(session = get()) }
 
-    // Scoped to whoever shows the document, so which one comes from the caller, not the graph.
+    // Scoped to whoever shows the document, so the caller says which one.
     viewModel { (ref: ViewerDocumentRef) ->
         PdfViewerViewModel(
             ref = ref,
@@ -93,7 +89,8 @@ val pdfViewerModule = module {
             describeLinkedDocument = get(),
             observeCatalogueDocument = get(),
             saveToLibrary = get(),
-            // Outlives the viewer, where the reader was is written as they leave.
+            // Outlives the viewer, so the reading position is still written after the reader
+            // leaves.
             longLived = get(qualifier = named("AppMainSupervisedScope")),
         )
     }

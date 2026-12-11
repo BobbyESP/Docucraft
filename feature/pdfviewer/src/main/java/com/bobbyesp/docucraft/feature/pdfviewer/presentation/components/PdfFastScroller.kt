@@ -56,8 +56,8 @@ import kotlinx.coroutines.flow.drop
 
 /**
  * A fast scroller along the trailing edge for long documents. It shows while the document moves and
- * fades after a pause; dragging its thumb jumps through the document with the page number beside
- * it. TalkBack sees it as an adjustable control.
+ * fades after a pause, and dragging its thumb jumps through the document with the page number
+ * beside it. TalkBack sees it as an adjustable control.
  *
  * Uses only [PdfViewerState]'s public API and replaces the engine's passive scroll indicator.
  *
@@ -177,8 +177,8 @@ fun PdfFastScroller(state: PdfViewerState, contentTop: Dp, modifier: Modifier = 
             enter = fadeIn(motion.fastEffectsSpec()),
             exit = fadeOut(motion.fastEffectsSpec()),
             modifier =
-                // The label is wider than the track: measured free of its width, it overflows to
-                // the left, beside the thumb.
+                // The label is wider than the track, so measuring it free of its width makes it
+                // overflow to the left, beside the thumb.
                 Modifier.align(Alignment.TopEnd)
                     .offset { IntOffset(-TouchWidth.roundToPx(), thumbOffset) }
                     .wrapContentWidth(align = Alignment.End, unbounded = true),
@@ -199,8 +199,9 @@ fun PdfFastScroller(state: PdfViewerState, contentTop: Dp, modifier: Modifier = 
 }
 
 /**
- * How far through the document the content area is, from the pages' on-screen bounds: `0` with the
- * first page's top at the top of the content area, `1` with the last page's bottom at its bottom.
+ * How far through the document the content area is, from the pages' on-screen bounds. It is `0`
+ * with the first page's top at the top of the content area and `1` with the last page's bottom at
+ * its bottom.
  */
 private fun PdfViewerState.scrollFraction(contentTopPx: Float, contentHeightPx: Float): Float {
     val first = pageRectInViewer(0) ?: return 0f

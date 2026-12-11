@@ -104,14 +104,13 @@ fun EntryProviderScope<NavKey>.pdfDocumentDetailsSection(navigator: Navigator) {
 }
 
 /**
- * What is known of the document. The document itself first, as the card that introduces it after a
- * scan: its page, its name and description, and how much there is of it. Then what the library
- * knows, for a document it keeps, and what its file says, each a group of rows as Home's lists are.
+ * What is known of the document, starting with the card that introduces it after a scan. Then come
+ * what the library knows, for a document it keeps, and what its file says, each a group of rows as
+ * Home's lists are.
  *
- * A fact that is not known is left out rather than shown as a dash: a document of another app may
- * have neither a size nor a page count to give. Whether it has text is always said, since "none" is
- * an answer the reader can act on, but as one row among the others: it is one fact of the file, not
- * what the details are about.
+ * A fact that is not known is left out rather than shown as a dash, because a document of another
+ * app may have neither a size nor a page count to give. Whether it has text is always said, since
+ * "none" is an answer the reader can act on, but as one row among the others.
  */
 @Composable
 fun PdfDocumentDetailsContent(
@@ -170,7 +169,6 @@ fun PdfDocumentDetailsContent(
     }
 }
 
-/** Where the user put the document, and when it got here. */
 @Composable
 private fun LibraryGroup(library: LibraryDetails) {
     val rows = buildList {
@@ -227,9 +225,6 @@ private fun LibraryGroup(library: LibraryDetails) {
     DetailGroup(title = stringResource(R.string.document_details_in_library), rows = rows)
 }
 
-/**
- * What the file itself says: what it is called, what kind of PDF it is, and whether it has text.
- */
 @Composable
 private fun FileGroup(details: ViewerDocumentDetails) {
     val rows = buildList {
@@ -266,7 +261,8 @@ private fun FileGroup(details: ViewerDocumentDetails) {
                         }
                     ),
                 icon = Icons.Rounded.TextFields,
-                // It takes reading some of its pages: said as being looked into until it is known.
+                // Reading some of its pages takes a while, so it shows as being looked into until
+                // it is known.
                 isWorking = details.text == null,
             )
         )
@@ -282,7 +278,7 @@ private fun formattedDateTime(epochMillis: Long): String =
 /**
  * One thing known of the document, as a row of a group.
  *
- * @property value What it is, in words; or [content] for what words alone do not say.
+ * @property value What it is, in words, or [content] for what words alone do not say.
  * @property leading What goes before it instead of [icon] on its round badge.
  * @property isWorking Whether it is still being found out, which the badge shows.
  */

@@ -15,7 +15,7 @@ sealed interface SaveCopyIntent {
     data object Confirm : SaveCopyIntent
 }
 
-/** @property isSaving The copy is under way: asking again would start a second one. */
+/** @property isSaving Whether the copy is under way, since asking again would start a second. */
 data class SaveCopyUiState(val isSaving: Boolean = false)
 
 sealed interface SaveCopyEffect {
@@ -24,12 +24,12 @@ sealed interface SaveCopyEffect {
 }
 
 /**
- * The question asked when a document being saved is already in the library: save a second copy, or
- * not. Its own ViewModel because it is its own destination, which can be left and come back to, and
- * the viewer that raised it need not be there when it is answered.
+ * The question asked when a document being saved is already in the library, whether to save a
+ * second copy. It has its own ViewModel because it is its own destination, which can be left and
+ * come back to, and the viewer that raised it need not be there when it is answered.
  *
- * What came of it is said through the app's notifications rather than this screen's: by the time
- * there is something to say, this screen is closing.
+ * What came of it is said through the app's notifications rather than this screen's, because by the
+ * time there is something to say this screen is closing.
  */
 class SaveCopyToLibraryViewModel(
     private val documentUuid: String,

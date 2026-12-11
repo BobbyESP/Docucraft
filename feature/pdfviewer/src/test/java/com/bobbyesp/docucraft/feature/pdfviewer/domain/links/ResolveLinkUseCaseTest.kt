@@ -13,8 +13,6 @@ class ResolveLinkUseCaseTest {
 
     private val resolve = ResolveLinkUseCase()
 
-    // ------------------------------------------------------------------ the web
-
     @Test
     fun `an https link opens, by its host`() {
         assertEquals(
@@ -37,7 +35,7 @@ class ResolveLinkUseCaseTest {
         assertEquals("elsewhere.com", action.host)
     }
 
-    /** The host shown must be the one a browser goes to, which reads URLs by the WHATWG rules. */
+    // The host shown must be the one a browser goes to, which reads URLs by the WHATWG rules.
     @Test
     fun `the host is read as a browser reads it`() {
         // A backslash ends the host, as a slash would.
@@ -63,7 +61,7 @@ class ResolveLinkUseCaseTest {
         // "аpple.com" with a Cyrillic "а".
         val action = external("https://аpple.com/") as LinkAction.OpenWeb
         assertEquals("xn--pple-43d.com", action.host)
-        // An honest one reads just as oddly, and that is the point: nothing passes as ASCII.
+        // An honest one reads just as oddly, which is the point, since nothing passes as ASCII.
         assertEquals("xn--bcher-kva.de", (external("https://bücher.de") as LinkAction.OpenWeb).host)
     }
 
@@ -89,8 +87,6 @@ class ResolveLinkUseCaseTest {
         )
         assertEquals(BlockReason.Malformed, (external("https://") as LinkAction.Blocked).reason)
     }
-
-    // ------------------------------------------------------------------ email and phone
 
     @Test
     fun `mailto composes an email to its address`() {
@@ -119,8 +115,6 @@ class ResolveLinkUseCaseTest {
         assertEquals(BlockReason.Malformed, (external("mailto:") as LinkAction.Blocked).reason)
         assertEquals(BlockReason.Malformed, (external("tel:call-me") as LinkAction.Blocked).reason)
     }
-
-    // ------------------------------------------------------------------ blocked
 
     @Test
     fun `only the four safe schemes are ever followed`() {
@@ -157,8 +151,6 @@ class ResolveLinkUseCaseTest {
             external("  https://example.com \n"),
         )
     }
-
-    // ------------------------------------------------------------------ inside the document
 
     @Test
     fun `an internal link goes to its page`() {

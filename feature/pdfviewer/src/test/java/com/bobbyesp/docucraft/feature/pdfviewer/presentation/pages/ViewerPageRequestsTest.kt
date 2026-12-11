@@ -16,7 +16,7 @@ class ViewerPageRequestsTest {
 
     private val requests = ViewerPageRequests()
 
-    /** Retained: a request made before anyone listens is still there when the viewer looks. */
+    // Retained, so a request made before anyone listens is still there when the viewer looks.
     @Test
     fun `a request waits for the viewer`() = runTest {
         requests.request(DOC_A, 41)
@@ -33,7 +33,7 @@ class ViewerPageRequestsTest {
         assertNull(requests.observe(DOC_A).first())
     }
 
-    /** Taking an older page must not swallow a newer request made in the meantime. */
+    // Taking an older page must not swallow a newer request made in the meantime.
     @Test
     fun `a newer request survives taking an older one`() = runTest {
         requests.request(DOC_A, 10)

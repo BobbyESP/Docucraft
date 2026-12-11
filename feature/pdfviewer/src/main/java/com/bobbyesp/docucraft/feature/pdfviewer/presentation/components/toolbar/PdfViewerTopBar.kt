@@ -53,14 +53,15 @@ import dev.chrisbanes.haze.rememberHazeState
 /**
  * The viewer's top app bar, frosted over the pages that scroll beneath it.
  *
- * As many actions as the bar's own width allows are buttons and the rest go in a menu: a phone
- * shows one and "more", a wide pane all of them. See `docs/pdf-viewer.md`.
+ * As many actions as the bar's own width allows are buttons and the rest go in a menu, so a phone
+ * shows one and "more" and a wide pane all of them. See `docs/pdf-viewer.md`.
  *
  * A `null` action is left out.
  *
  * @param hazeState Where the pages are recorded.
  * @param onSaveToLibrary For another app's document; listed first so a narrow bar shows it.
- * @param isSavingToLibrary The copy is under way; the action stays but is disabled.
+ * @param isSavingToLibrary Whether the copy is under way, in which case the action stays but is
+ *   disabled.
  * @param onSearch Always a button of its own, never in the menu.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -96,7 +97,8 @@ fun PdfViewerTopBar(
         }
     }
 
-    // Details last and apart: it is about the document, not something done with it.
+    // Details come last and apart, because they are about the document and not something done
+    // with it.
     val handOff =
         listOfNotNull(
             onSaveToLibrary?.let {
@@ -169,8 +171,8 @@ private class ViewerAction(
 
 /**
  * The first [shown] actions as buttons, the rest in a menu of frosted groups. The menu uses a
- * shadow, not a blur halo: the bar is outside the pages' recording, so a halo would draw the pages
- * over its buttons.
+ * shadow, not a blur halo, because the bar is outside the pages' recording and a halo would draw
+ * the pages over its buttons.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -256,7 +258,7 @@ private fun TopBar(
     }
 }
 
-/** Below this, one action and the menu: the Material compact width. */
+/** Below this, one action and the menu, which is the Material compact width. */
 private val WideBarWidth = 600.dp
 
 /** How many actions a narrow bar shows as buttons, beside the menu. */

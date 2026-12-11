@@ -21,8 +21,8 @@ data class PageHighlights(val others: List<NormalizedRect>, val current: List<No
 object SearchHighlights {
 
     /**
-     * Most matches lit on one page. A one-letter query on a dense page matches thousands of times;
-     * the cap bounds the cost of typing that first letter.
+     * Most matches lit on one page. A one-letter query on a dense page matches thousands of times,
+     * so the cap bounds the cost of typing that first letter.
      */
     const val MaxPerPage = 500
 

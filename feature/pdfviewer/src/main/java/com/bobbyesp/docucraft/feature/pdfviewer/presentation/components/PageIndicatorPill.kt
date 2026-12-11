@@ -27,8 +27,8 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 
 /**
- * The page number, shown for a moment when the page changes while the bars are hidden: hiding the
- * bars must not hide where the reader is.
+ * The page number, shown for a moment when the page changes while the bars are hidden, so hiding
+ * the bars never hides where the reader is.
  */
 @Composable
 fun PageIndicatorPill(

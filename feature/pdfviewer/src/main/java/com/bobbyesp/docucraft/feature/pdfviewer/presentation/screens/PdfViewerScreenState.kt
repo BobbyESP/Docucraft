@@ -52,7 +52,8 @@ internal class PdfViewerScreenState(
     private val revealMarginPx: Float,
 ) {
     /**
-     * Bars stay while searching: stepping scrolls, which would hide them, and they hold the exit.
+     * The bars stay while searching, because stepping scrolls, which would hide them, and they hold
+     * the exit.
      */
     val barsVisible: Boolean
         get() = chrome.isVisible || search.isOpen
@@ -85,7 +86,7 @@ internal class PdfViewerScreenState(
         scope.launch { pdf.animateScrollTo(page, position) }
     }
 
-    /** Brings the match into view; launched so a newer match does not wait behind this scroll. */
+    /** Brings the match into view, launched so a newer match does not wait behind this scroll. */
     fun reveal(page: Int, area: NormalizedRect) {
         scope.launch {
             pdf.reveal(page, area, bars.visibleArea(searching = search.isOpen), revealMarginPx)
@@ -225,7 +226,7 @@ private suspend fun PdfViewerState.reveal(
             right <= visible.right
     if (inView) return
 
-    // The scroll puts its point at the top of the content area: aim that far above the match.
+    // The scroll puts its point at the top of the content area, so aim that far above the match.
     val lift = (visible.bottom - visible.top) * RevealPlacement / bounds.height
     animateScrollTo(page, Offset((area.left + area.right) / 2f, area.top - lift))
 }

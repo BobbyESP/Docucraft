@@ -70,16 +70,14 @@ import kotlinx.coroutines.launch
 
 /**
  * The viewer's state holder, one per navigation entry (or per external document, in
- * `PdfViewerActivity`).
+ * `PdfViewerActivity`), for what must outlive the composition.
  *
- * It holds what must outlive the composition:
- * - the display settings (D2): remembered per document for the session, with a copy in the
- *   [SavedStateHandle] because a process death is still the same session to the user (A1);
- * - the reading position, written down for the next time; the live position stays in the
- *   composition;
- * - text selection and search: a content session opened on first need and closed with the
- *   ViewModel, the text of the pages near the screen, the selection and the search. Copying and
- *   searching read pages that are not on screen, so they happen here.
+ * - The display settings (D2) are remembered per document for the session, with a copy in the
+ *   [SavedStateHandle] because a process death is still the same session to the user.
+ * - The reading position is written down for the next time, while the live one stays in the
+ *   composition.
+ * - Text selection and search live here because copying and searching read pages that are not on
+ *   screen. A content session is opened on first need and closed with the ViewModel.
  */
 class PdfViewerViewModel(
     private val ref: ViewerDocumentRef,
@@ -108,11 +106,9 @@ class PdfViewerViewModel(
     ) {
 
     /**
-     * The uuid the catalogue knows this document by. An external document gets one by being
-     * registered (which is what shows it in Recents); `null` if that failed, and then the document
-     * is shown but nothing is recorded about it.
-     *
-     * Declared above `init`, which uses it.
+     * The uuid the catalogue knows the document by. Registering an external document gives it one,
+     * and a failure leaves `null`, so the document is shown with nothing recorded about it.
+     * Declared above `init` because `init` uses it.
      */
     private val catalogueUuid: Deferred<String?> = viewModelScope.async {
         when (ref) {
@@ -147,7 +143,8 @@ class PdfViewerViewModel(
             setState { copy(start = ViewerStart(position)) }
         }
 
-        // Observed: the document stops being another app's as soon as it is saved, from anywhere.
+        // Observed because the document stops being another app's as soon as it is saved, from
+        // anywhere.
         launch {
             val uuid = catalogueUuid.await() ?: return@launch
             observeCatalogueDocument(uuid).collect { document ->
@@ -167,48 +164,41 @@ class PdfViewerViewModel(
         }
     }
 
-    /** Opened on first need, for the document on screen. */
+    // Opened on first need, for the document on screen.
     private var contentSession: Deferred<PageContentSession>? = null
     private var loadingPages: Job? = null
 
-    /** Reasons already explained to the reader, so each is told once per document. */
+    // Reasons already explained to the reader, so each is told once per document.
     private val toldAbout = mutableSetOf<TextUnavailable>()
 
-    /** The viewer reports `DocumentLoaded` again after a rotation; this keeps it to one message. */
+    // The viewer reports `DocumentLoaded` again after a rotation, so this keeps it to one message.
     private var toldItIsInLibrary = false
 
-    /** Pages in the document once loaded; what a search has to read. */
+    // Zero until the document loads.
     private var pageCount = 0
 
-    /** A query and its starting page, received before the document's pages were counted. */
+    // A query and its starting page, received before the document's pages were counted.
     private var waitingSearch: Pair<String, Int>? = null
 
     private var searchJob: Job? = null
     private var revealJob: Job? = null
 
-    /**
-     * Each page a search has read, folded, while the search is open. Typing another letter searches
-     * these without reading again. A page that failed to read is absent, so it is retried.
-     */
+    // Each page a search has read, folded, while the search is open, so typing another letter
+    // searches these without reading again. A page that failed to read is absent and is retried.
     private val searchable = HashMap<Int, FoldedText>()
 
-    /** Pages whose text this device cannot read; why a search may find nothing. */
+    // Pages whose text this device cannot read, which is why a search may find nothing.
     private val unreadablePages = mutableSetOf<Int>()
 
-    /**
-     * Tells the catalogue whether the file could be reached. A protected or damaged document was
-     * reached, so it is still available.
-     */
+    // A protected or damaged document was reached, so it is still available.
     private fun noteAvailability(availability: DocumentAvailability) = launch {
         val uuid = catalogueUuid.await() ?: return@launch
         recordAvailability(uuid, availability)
     }
 
-    /**
-     * Describes another app's document to the catalogue (the use case ignores the app's own). If
-     * the library has the same content, offers that copy: it keeps the reader's place and does not
-     * depend on another app.
-     */
+    // Describes another app's document to the catalogue, which ignores the app's own. When the
+    // library has the same content, offers that copy because it keeps the reader's place and does
+    // not depend on another app.
     private fun describe(pageCount: Int?, isProtected: Boolean) = launch {
         val uuid = catalogueUuid.await() ?: return@launch
         val inLibrary =
@@ -262,9 +252,8 @@ class PdfViewerViewModel(
         }
     }
 
-    /**
-     * Runs in [longLived]: the last position arrives as the viewer leaves and must not be canceled.
-     */
+    // Runs in `longLived` because the last position arrives as the viewer leaves and must not be
+    // canceled.
     private fun keepPosition(position: ReadingPosition) {
         longLived.launch {
             runCatching {
@@ -297,13 +286,12 @@ class PdfViewerViewModel(
         logSettingChanged(name = "night_mode", value = chosen.nightMode.toString())
     }
 
-    /** Shown at once and remembered for the session. */
     private fun choose(display: ViewerDisplaySettings) {
         setState { copy(display = display) }
         updateDisplaySettings(ref, display)
     }
 
-    /** A1: a process death empties the session memory but not the entry's saved state. */
+    // A process death empties the session memory but not the entry's saved state.
     private fun keepAcrossProcessDeath(display: ViewerDisplaySettings) {
         savedStateHandle[KEY_FIT_MODE] = display.fitMode.name
         savedStateHandle[KEY_NIGHT_MODE] = display.nightMode
@@ -318,7 +306,7 @@ class PdfViewerViewModel(
         return ViewerDisplaySettings(fitMode = fitMode, nightMode = nightMode)
     }
 
-    /** Keeps another app's document in the library. Every outcome is reported; none closes it. */
+    // Every outcome is reported, and none closes the viewer.
     private fun saveToLibrary() {
         if (currentState.isSavingToLibrary || !currentState.canSaveToLibrary) return
         setState { copy(isSavingToLibrary = true) }
@@ -342,7 +330,7 @@ class PdfViewerViewModel(
                     sendEffect(PdfViewerEffect.ConfirmSaveCopy(checkNotNull(uuid)))
 
                 SaveToLibraryOutcome.NotReadable -> saveFailed()
-                // Saved elsewhere in the meantime; the action is already gone.
+                // Saved elsewhere in the meantime, so the action is already gone.
                 SaveToLibraryOutcome.NothingToSave -> Unit
             }
         }
@@ -383,10 +371,8 @@ class PdfViewerViewModel(
         )
     }
 
-    /**
-     * What a tap on a link does (D3): an external link is previewed by its real destination, never
-     * opened directly; an internal one is followed at once.
-     */
+    // An external link is previewed by its real destination and never opened directly (D3), while
+    // an internal one is followed at once.
     private fun tapLink(intent: PdfViewerIntent.TapLink) {
         when (val action = resolveLink(intent.link, intent.pageCount)) {
             is LinkAction.GoTo -> {
@@ -415,11 +401,9 @@ class PdfViewerViewModel(
         preview.copyable?.let { sendEffect(PdfViewerEffect.CopyText(it)) }
     }
 
-    /**
-     * Reads the text of [visible] and the page either side, visible first, and drops the rest.
-     * Pages the selection ends on are kept for its handles. A newer call cancels an older one, so a
-     * fling reads only where it stops.
-     */
+    // Reads the visible pages and the page either side, visible first, and drops the rest. The
+    // pages the selection ends on are kept for its handles. A newer call cancels an older one, so
+    // a fling reads only where it stops.
     private fun loadTextNear(visible: IntRange) {
         if (visible.isEmpty()) return
         val wanted =
@@ -440,10 +424,8 @@ class PdfViewerViewModel(
         }
     }
 
-    /**
-     * Reads [page] and keeps its text and links together: a page already kept is never read again,
-     * so keeping one without the other would lose it. `null` when there is no document.
-     */
+    // Keeps a page's text and links together, because a page already kept is never read again and
+    // keeping one without the other would lose it. Returns null when there is no document.
     private suspend fun load(page: Int): PageTextState? {
         val content = session()?.page(page) ?: return null
         val text = content.toTextState()
@@ -467,7 +449,6 @@ class PdfViewerViewModel(
         }
     }
 
-    /** Copies the selected text, reading pages that are no longer on screen if needed. */
     private fun copySelection() {
         val selection = currentState.selection ?: return
         launch {
@@ -482,22 +463,16 @@ class PdfViewerViewModel(
         (currentState.pageText[page] as? PageTextState.Text)?.selection
             ?: (session()?.page(page)?.toTextState() as? PageTextState.Text)?.selection
 
-    /** Where a search begins: the reader's page, or the match they were last on. */
+    /** Where a search begins, the reader's page or the match they were last on. */
     private data class SearchStart(val page: Int, val offset: Int)
 
-    /**
-     * Looks for [query] in the whole document, starting from [fromPage]. Reading a page costs far
-     * more than searching it, so:
-     * - pages are read from the reader's onward, then from the top, to find the first match fast;
-     * - what is read is kept folded in [searchable] and never read twice;
-     * - nothing new is read until the reader pauses typing.
-     *
-     * The query already searched changes nothing, so the screen can report the field's text on
-     * every composition.
-     */
+    // Reading a page costs far more than searching it, so pages are read from `fromPage` onward and
+    // then from the top, kept folded in `searchable`, and nothing new is read until typing pauses.
+    // The query already searched changes nothing, so the screen can report it on every composition.
     private fun search(query: String, fromPage: Int) {
         if (pageCount == 0) {
-            // The screen may report a query before the page count: it is searched once known.
+            // The screen may report a query before the pages are counted, so it waits to be
+            // searched once they are.
             waitingSearch = query to fromPage
             return
         }
@@ -522,7 +497,7 @@ class PdfViewerViewModel(
         }
 
         val previous = currentState.search
-        // Typing on stays on the current match; a first query starts at the reader's page.
+        // Typing on stays on the current match, and a first query starts at the reader's page.
         val start =
             previous?.active?.let { ref ->
                 previous.matches.spanOf(ref)?.let { SearchStart(ref.page, it.start) }
@@ -616,7 +591,7 @@ class PdfViewerViewModel(
             if (chosen != null || wasRead || scanned % PUBLISH_EVERY == 0) publish(chosen)
         }
 
-        // Nothing at or after the start: wrap to the first match.
+        // Nothing at or after the start, so wrap to the first match.
         val wrapped = if (needsActive && mayChoose()) matches.first() else null
         scanned = pageCount
         val unsearchable =
@@ -627,11 +602,9 @@ class PdfViewerViewModel(
         publish(wrapped, unsearchable)
     }
 
-    /** Search reading order: from [first] to the end, then from the top. */
     private fun readingOrder(first: Int, count: Int): Sequence<Int> =
         (first until count).asSequence() + (0 until first).asSequence()
 
-    /** Moves to the next or previous match, wrapping at either end. */
     private fun step(forward: Boolean) {
         val current = currentState.search ?: return
         val target =
@@ -648,10 +621,8 @@ class PdfViewerViewModel(
         reveal(target)
     }
 
-    /**
-     * Asks the screen to bring [match] into view. Locating it needs the page's geometry, which may
-     * have to be read first, so a newer request replaces one still waiting.
-     */
+    // Locating the match needs the page's geometry, which may have to be read first, so a newer
+    // request replaces one still waiting.
     private fun reveal(match: MatchRef) {
         revealJob?.cancel()
         revealJob = launch {
@@ -685,7 +656,6 @@ class PdfViewerViewModel(
         sendUiEvent(UiEvent.ShowMessage(stringProvider.get(message), NotificationType.Info))
     }
 
-    /** The content session on the document on screen; `null` until there is one. */
     private suspend fun session(): PageContentSession? {
         val document = openDocument() ?: return null
         val session =
@@ -700,7 +670,7 @@ class PdfViewerViewModel(
         return session.await()
     }
 
-    /** The session once open, to close with the ViewModel. */
+    // The session once open, so `onCleared` can close it.
     private var openedSession: PageContentSession? = null
 
     override fun onCleared() {

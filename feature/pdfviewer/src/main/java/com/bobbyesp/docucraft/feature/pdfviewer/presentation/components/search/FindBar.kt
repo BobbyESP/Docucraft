@@ -68,13 +68,11 @@ import dev.chrisbanes.haze.rememberHazeState
  * The search field, shown in the top bar's place as a frosted bar with a pill-shaped field. The
  * count and arrows live in [FindToolbar].
  *
- * The keyboard's search key dismisses the keyboard and keeps the matches; a hardware Enter goes to
- * the next match, Shift+Enter to the previous one.
+ * The keyboard's search key dismisses the keyboard and keeps the matches. A hardware Enter goes to
+ * the next match and Shift+Enter to the previous one.
  *
- * @param field The typed text.
  * @param focusRequests The field takes focus when this goes up; see
  *   [ViewerSearchState.focusRequests].
- * @param onClose Leaves the search.
  * @param onStep Moves to the next match (`true`) or the previous one.
  * @param hazeState Where the pages are recorded, for the frosted background.
  */

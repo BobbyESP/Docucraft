@@ -64,8 +64,8 @@ interface DocumentFactsReader {
     suspend fun read(document: ContentRef): DocumentFacts
 
     /**
-     * Only the version of PDF the file says it is, for a document whose size and pages are already
-     * known: it takes the first bytes of the file, not a renderer.
+     * Reads only the version of PDF, for a document whose size and pages are already known, so it
+     * takes the file's first bytes and no renderer.
      */
     suspend fun pdfVersion(document: ContentRef): String?
 }
@@ -74,8 +74,8 @@ data class DocumentFacts(val sizeBytes: Long?, val pageCount: Int?, val pdfVersi
 
 /**
  * The version in the header every PDF starts with (`%PDF-1.7`), or `null` when [header] has none.
- * Looked for rather than expected at the first byte: some files carry a few bytes before it, which
- * readers accept.
+ * It is searched for rather than expected at the first byte, because some files carry a few bytes
+ * before it and readers accept them.
  */
 fun pdfVersionIn(header: String): String? = PdfHeader.find(header)?.groupValues?.get(1)
 
@@ -84,14 +84,13 @@ private val PdfHeader = Regex("""%PDF-(\d\.\d)""")
 /**
  * The details of the document a viewer shows, emitting `null` once it is gone.
  *
- * A catalogued document comes from the catalogue, which already knows its size and page count; the
- * viewer used to recompute the size through the content resolver from a composable, and to take the
- * page count from the rendering engine. An external document is read from the file, once.
+ * A catalogued document comes from the catalogue, which already knows its size and page count, and
+ * an external one is read from its file once.
  *
- * What takes reading the file follows: the version of PDF comes with the first details, since it is
- * in the file's first bytes, and whether the document has text takes reading some of its pages, so
- * the details come out without it and again with it. The file is read once for as long as the
- * document stays where it is, not again each time it is renamed or tagged.
+ * The version of PDF comes with the first details because it is in the file's first bytes, and
+ * whether the document has text takes reading some pages, so the details come out without it and
+ * again with it. The file is read once while the document stays where it is, not each time it is
+ * renamed or tagged.
  *
  * @param folderOf The folder a document is in, as `FoldersRepository.observeFolderOf` says it.
  * @param tagsOf The tags a document carries, as `TagsRepository.observeTagsOf` says them.

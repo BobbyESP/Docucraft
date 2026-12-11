@@ -17,10 +17,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * Size from the provider (or the file system), page count from the platform renderer, and the
- * version of PDF from the file's first bytes. Any can fail on a file another app handed over, and
- * no such failure is worth more than a missing row in the details, so each comes back `null` rather
- * than throwing.
+ * Reads the size from the provider (or the file system), the page count from the platform renderer
+ * and the version of PDF from the file's first bytes.
+ *
+ * Any of them can fail on a file another app handed over, and a missing row in the details is
+ * better than an error, so each comes back `null` rather than throwing.
  */
 class AndroidDocumentFactsReader(private val context: Context) : DocumentFactsReader {
 
@@ -74,7 +75,7 @@ class AndroidDocumentFactsReader(private val context: Context) : DocumentFactsRe
     }
 
     private companion object {
-        /** How far into a file its header is looked for: readers accept it within the first KB. */
+        /** How far into a file its header is searched for, because readers accept the first KB. */
         const val HeaderLength = 1024
     }
 }

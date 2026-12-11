@@ -13,7 +13,7 @@ import com.bobbyesp.documentcontent.TextSelection
 sealed interface PageTextState {
     data class Text(val selection: TextSelection) : PageTextState
 
-    /** An image-only page, such as a scan: nothing to select. */
+    /** An image-only page, such as a scan, with nothing to select. */
     data object NoText : PageTextState
 
     /** This device cannot read the page's text (D1). */
@@ -49,7 +49,7 @@ sealed interface LongPressOutcome {
      */
     data class Select(val selection: DocumentSelection) : LongPressOutcome
 
-    /** The page has text, but the press is not on a word: the viewer keeps it. */
+    /** The page has text, but the press is not on a word, so the viewer keeps it. */
     data object NoWord : LongPressOutcome
 
     /** The page has no text to select, and the reader should know why. */
@@ -71,8 +71,8 @@ data class PagePoint(val page: Int, val position: NormalizedPoint)
  * and from then on the ends move character by character, whether the same finger drags on or a
  * handle is dragged later.
  *
- * Pure: the screen asks it synchronously (a long press must be claimed or not at once), and the
- * tests ask it without a device.
+ * It is pure, so the screen asks it synchronously (a long press must be claimed or not at once) and
+ * the tests ask it without a device.
  */
 object SelectionInteraction {
 
@@ -100,10 +100,10 @@ object SelectionInteraction {
         }
 
     /**
-     * [anchor] grown to the caret nearest [point]: where a dragged finger or handle is. The anchor
-     * is the word a long press chose, or the caret at the end a handle does not move. `null` when
-     * that page has no text known, or nothing would be selected, so the selection keeps its last
-     * shape rather than jumping or vanishing.
+     * Grows [anchor] to the caret nearest [point], where a dragged finger or handle is. The anchor
+     * is the word a long press chose or the caret at the end a handle does not move. Returns `null`
+     * when that page has no text known or nothing would be selected, so the selection keeps its
+     * last shape rather than jumping or vanishing.
      */
     fun extend(
         anchor: DocumentSelection,
@@ -131,7 +131,7 @@ object SelectionInteraction {
     }
 
     /**
-     * Every word on the pages the selection touches: what *Select all* means here.
+     * Selects every word on the pages the selection touches, which is what *Select all* means here.
      *
      * @param lengthOf The length of a page's text; `null` or `0` for a page without text.
      */
