@@ -26,10 +26,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/**
- * The catalogue against a real database. What a query matches, and what goes with a deleted row,
- * are decided by the device's SQLite and how it was compiled, which a JVM test cannot stand in for.
- */
+// Runs against a real database because what a query matches, and what goes with a deleted row, are
+// decided by the device's SQLite and how it was compiled, which a JVM test cannot stand in for.
 @RunWith(AndroidJUnit4::class)
 class DocumentsRepositoryImplTest {
 
@@ -49,8 +47,6 @@ class DocumentsRepositoryImplTest {
     fun closeDatabase() {
         database.close()
     }
-
-    // --- saving ---
 
     // A document without its activity would be missing from Recents, and one without its pages
     // would never have its text read.
@@ -120,8 +116,6 @@ class DocumentsRepositoryImplTest {
         assertEquals(2, db.long("SELECT COUNT(*) FROM pages"))
     }
 
-    // --- reading back ---
-
     // The catalogue keeps a relative path; what the app opens is the provider's URI for it.
     @Test
     fun aDocumentIsReadBackWithALocationThatCanBeOpened() = runBlocking {
@@ -164,7 +158,7 @@ class DocumentsRepositoryImplTest {
     }
 
     // Another app's document is known to the catalogue, and can be read by its uuid, but it is not
-    // part of the library: it is not listed and search does not find it.
+    // part of the library, so it is not listed and search does not find it.
     @Test
     fun aLinkedDocumentIsReadAsOneAndStaysOutOfTheLibrary() = runBlocking {
         save("Factura luz", capturedAt = 1)
@@ -200,9 +194,7 @@ class DocumentsRepositoryImplTest {
         assertEquals(listOf("Factura luz"), search("factura"))
     }
 
-    // --- the bin ---
-
-    // The bin keeps everything: only where the document is listed changes.
+    // The bin keeps everything, and only where the document is listed changes.
     @Test
     fun aBinnedDocumentLeavesTheLibraryAndSearchAndKeepsItsPagesAndItsActivity() = runBlocking {
         save("Factura luz", capturedAt = 1, pageCount = 2)
@@ -221,9 +213,9 @@ class DocumentsRepositoryImplTest {
         assertEquals(3, db.long("SELECT COUNT(*) FROM pages"))
         assertEquals(2, db.long("SELECT COUNT(*) FROM document_activity"))
         assertEquals(emptyList<String>(), search("factura"))
-        // To everything but the bin, it is a document that is gone.
+        // To everything but the bin, the document is gone.
         assertNull(repository.observeDocument(bill).first())
-        // Already there: asking again changes nothing, and does not move its date.
+        // Already there, so asking again changes nothing and does not move its date.
         assertFalse(repository.moveToBin(bill))
     }
 
@@ -241,7 +233,7 @@ class DocumentsRepositoryImplTest {
         assertFalse(repository.restoreFromBin(bill))
     }
 
-    // What purging rests on: the one delete nobody asked for by name only reaches the bin.
+    // What purging rests on is that the one delete nobody asked for by name only reaches the bin.
     @Test
     fun onlyADocumentOfTheBinIsDeletedFromIt() = runBlocking {
         save("Scan_1", capturedAt = 1)
@@ -273,8 +265,6 @@ class DocumentsRepositoryImplTest {
             repository.keptFiles().values.toSet(),
         )
     }
-
-    // --- deleting ---
 
     @Test
     fun aDeletedDocumentTakesItsPagesAndItsActivityAndIsNoLongerFound() = runBlocking {
@@ -359,7 +349,6 @@ class DocumentsRepositoryImplTest {
         )
     }
 
-    /** The names of the documents a search of the library finds. */
     private suspend fun search(query: String): List<String> =
         Fts4SearchIndex(database.searchDao()).search(query).map {
             it.documentUuid.removePrefix("uuid-")

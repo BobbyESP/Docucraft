@@ -22,7 +22,7 @@ internal object Bm25 {
     /** How quickly repeating a term stops adding to the score. */
     private const val K1 = 1.2
 
-    /** How much a long row is held back against a short one: 0 not at all, 1 fully. */
+    /** How much a long row is held back against a short one, from 0 (not at all) to 1 (fully). */
     private const val B = 0.75
 
     /**
@@ -50,9 +50,9 @@ internal object Bm25 {
                 if (weight == 0.0 || inThisRow == 0.0) continue
                 val rowsWithIt = matchInfo[at + 2].toDouble()
 
-                // Rarer terms tell documents apart better. The form that never goes negative:
-                // with the classic one, a term found in most rows would lower the score of the
-                // rows that have it.
+                // Rarer terms tell documents apart better. Uses the form that never goes negative,
+                // because with the classic one a term found in most rows would lower the score of
+                // the rows that have it.
                 val rarity = ln(1.0 + (rows - rowsWithIt + 0.5) / (rowsWithIt + 0.5))
 
                 val average = matchInfo[averageLengths + column].toDouble()

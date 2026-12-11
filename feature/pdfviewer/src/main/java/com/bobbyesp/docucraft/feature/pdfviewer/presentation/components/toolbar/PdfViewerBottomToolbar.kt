@@ -182,7 +182,7 @@ private fun ZoomChip(zoom: Float, onClick: () -> Unit) {
 
 /**
  * The current fit mode's icon, opening a menu of the four by name. Shadow instead of a blur halo,
- * as in the top bar's menu: the toolbar is outside the pages' recording.
+ * as in the top bar's menu, because the toolbar is outside the pages' recording.
  */
 @Composable
 private fun FitModeButton(
@@ -264,7 +264,7 @@ private fun ViewerFitMode.icon(): ImageVector =
         ViewerFitMode.PROPORTIONAL -> ImageVector.vectorResource(DesignsystemR.drawable.fit_page)
     }
 
-/** Material's medium width: from here the zoom buttons fit without crowding the rest. */
+/** Material's medium width, from which the zoom buttons fit without crowding the rest. */
 private val WideToolbarWidth = 600.dp
 
 private const val FittedTolerance = 0.02f

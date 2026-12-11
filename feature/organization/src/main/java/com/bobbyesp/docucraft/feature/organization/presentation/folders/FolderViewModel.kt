@@ -17,34 +17,28 @@ import com.bobbyesp.docucraft.library.domain.usecase.SaveFolderUseCase
 import com.bobbyesp.docucraft.library.ui.organization.NameError
 
 sealed interface FolderIntent {
-    /** Create the folder, or change it, as the form now says. */
     data class Save(val name: String, val color: LabelColor?, val icon: FolderIcon) : FolderIntent
 
-    /** The name was typed in again, so what was wrong with the last one no longer applies. */
+    /** Clears the name error, because the name was typed in again. */
     data object NameEdited : FolderIntent
 
     data class SetPinned(val pinned: Boolean) : FolderIntent
 
     /**
-     * Delete the folder. What it holds goes to the folder it was in, unless the user asked for it
-     * to go too: then the folders inside it are deleted with it, and their documents go to the bin.
+     * Deletes the folder, and its contents move to the folder it was in. With [withContents] the
+     * folders inside are deleted too, and their documents go to the bin.
      */
     data class ConfirmDelete(val withContents: Boolean) : FolderIntent
 }
 
 sealed interface FolderEffect {
-    /** The change is made and this overlay has nothing left to show. */
     data object Close : FolderEffect
 
-    /** The folder is gone, so every overlay standing on it must go too. */
+    /** The folder is gone, so every overlay standing on it closes. */
     data object CloseAll : FolderEffect
 }
 
-/**
- * @property folder The folder acted on. `null` for a folder that is being created, and for one
- *   still being read.
- * @property isNew Whether the folder does not exist yet.
- */
+/** @property folder the folder acted on, or `null` while it is created or still being read */
 data class FolderUiState(
     val folder: Folder? = null,
     val isNew: Boolean,
@@ -53,10 +47,9 @@ data class FolderUiState(
 )
 
 /**
- * What can be done to one folder, scoped to the navigation entry doing it: creating or editing it,
- * pinning it, deleting it. One per overlay, as the document's actions are.
+ * What can be done to one folder, scoped to the navigation entry doing it.
  *
- * @param folderUuid The folder, or `null` to create one in [parentUuid].
+ * @param folderUuid the folder, or `null` to create one in [parentUuid]
  */
 class FolderViewModel(
     private val folderUuid: String?,
@@ -97,7 +90,7 @@ class FolderViewModel(
             FolderChange.Done -> sendEffect(FolderEffect.Close)
             FolderChange.NameEmpty -> setState { copy(nameError = NameError.Empty) }
             FolderChange.NameTaken -> setState { copy(nameError = NameError.Taken) }
-            // Where it was going is gone, or the folder itself is: nothing here can be fixed.
+            // The destination or the folder is gone, so there is nothing to correct.
             FolderChange.NotFound,
             FolderChange.WouldContainItself -> {
                 say(R.string.folder_not_found, NotificationType.Error)
@@ -115,7 +108,7 @@ class FolderViewModel(
         )
     }
 
-    /** Closing is left to the folder disappearing, which the observer above notices. */
+    // Closing is left to the observer in init, which sees the folder disappear.
     private fun delete(withContents: Boolean) = launch {
         val folder = currentState.folder ?: return@launch
         if (withContents) {

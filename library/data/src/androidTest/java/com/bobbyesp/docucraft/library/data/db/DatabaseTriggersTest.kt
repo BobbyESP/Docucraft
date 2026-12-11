@@ -17,13 +17,9 @@ import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/**
- * Each rule the triggers keep, with a write it lets through and one it stops. They run on the
- * device's own SQLite: the oldest the app supports is far behind the one on a desk.
- *
- * The rows are written as SQL, not through Room, because the point is what the database does with a
- * write the code above it should never have made.
- */
+// Each rule the triggers keep, with a write it lets through and one it stops. Rows are written as
+// SQL, not through Room, because the point is what the database does with a write the code above
+// it should never have made.
 @RunWith(AndroidJUnit4::class)
 class DatabaseTriggersTest {
 
@@ -41,8 +37,6 @@ class DatabaseTriggersTest {
         database.close()
     }
 
-    // --- documents: columns match custody ---
-
     @Test
     fun aManagedDocumentWithItsFileItsOriginAndItsPagesIsAccepted() {
         db.insertDocument(managed("scan") + ("page_count" to 3))
@@ -53,7 +47,7 @@ class DatabaseTriggersTest {
         assertEquals(2, db.long("SELECT COUNT(*) FROM documents"))
     }
 
-    // An old scan can have been catalogued without a page count; it is filled in later.
+    // An old scan can have been catalogued without a page count, and it is filled in later.
     @Test
     fun aManagedDocumentWhosePagesAreNotKnownYetIsAccepted() {
         db.insertDocument(managed("a") + ("page_count" to null))
@@ -95,7 +89,7 @@ class DatabaseTriggersTest {
         assertEquals(2, db.long("SELECT COUNT(*) FROM documents"))
     }
 
-    // Another app's document only appears in Recents: it is not organized, kept or recognized.
+    // Another app's document only appears in Recents, so it is not organized, kept or recognized.
     @Test
     fun aLinkedDocumentWithAnythingOfTheLibraryIsRejected() {
         val folder = db.insertFolder("Invoices")
@@ -169,8 +163,6 @@ class DatabaseTriggersTest {
         }
     }
 
-    // --- document_tags: only managed documents ---
-
     @Test
     fun aManagedDocumentCanBeTaggedAndALinkedOneCannot() {
         val managed = db.insertDocument(managed("managed"))
@@ -185,10 +177,8 @@ class DatabaseTriggersTest {
         }
     }
 
-    // --- folders: names in the root, and no folder inside itself ---
-
-    // The unique index cannot see this: in the root the parent is NULL, and SQLite counts every
-    // NULL as different from every other.
+    // The unique index cannot see this because in the root the parent is NULL, and SQLite counts
+    // every NULL as different from every other.
     @Test
     fun twoFoldersInTheRootCannotShareAName() {
         db.insertFolder("Invoices")
@@ -237,8 +227,8 @@ class DatabaseTriggersTest {
         assertEquals(listOf("INVOICES|terracotta"), db.rows("SELECT name, color FROM folders"))
     }
 
-    // Deeper cycles are the use case's to catch: a trigger cannot walk the ancestors on the oldest
-    // SQLite the app runs on.
+    // Deeper cycles are the folders repository's to catch, because a trigger cannot walk the
+    // ancestors on the oldest SQLite the app runs on.
     @Test
     fun aFolderCannotBeItsOwnParent() {
         val invoices = db.insertFolder("Invoices")
@@ -247,8 +237,6 @@ class DatabaseTriggersTest {
             db.execSQL("UPDATE folders SET parent_id = $invoices WHERE id = $invoices")
         }
     }
-
-    // --- what the rows look like ---
 
     private fun managed(uuid: String): Map<String, Any?> =
         mapOf(
@@ -328,7 +316,6 @@ class DatabaseTriggersTest {
         )
     }
 
-    /** [write] is stopped by a constraint whose message contains [message]. */
     private fun assertRejected(message: String, write: () -> Unit) {
         try {
             write()

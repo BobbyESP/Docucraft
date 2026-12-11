@@ -22,11 +22,10 @@ import org.junit.Test
 /**
  * What a scene tells the destinations inside it, and what wrapping a scene must not cost.
  *
- * The answer comes from the strategy, not from counting a scene's entries, which would be wrong on
- * every tablet: a list alone on a wide window is *one* entry inside a *two*-pane scaffold, because
- * the second pane holds the list's `detailPlaceholder` and a placeholder is not an entry. The two
- * library scene types that could have answered honestly are both `internal`, so the question has to
- * be put to whoever made the layout decision.
+ * The answer comes from the strategy, not from counting a scene's entries, because a list alone on
+ * a wide window is one entry inside a two-pane scaffold, the second pane holding the list's
+ * `detailPlaceholder`. The library scene types that could answer are `internal`, so the question
+ * goes to whoever made the layout decision.
  */
 class PaneContextSceneStrategyTest {
 
@@ -43,10 +42,7 @@ class PaneContextSceneStrategyTest {
         )
     }
 
-    /**
-     * A scene holding one entry is not evidence of a sole pane: what makes it one is that no layout
-     * strategy claimed the stack at all.
-     */
+    // A sole pane means that no layout strategy claimed the stack, not that a scene has one entry.
     @Test
     fun `one entry in a shared scene is still not a sole pane`() {
         val single = FakeScene(key = "list-only", entries = listOf(entry(Home)))
@@ -56,11 +52,8 @@ class PaneContextSceneStrategyTest {
         )
     }
 
-    /**
-     * `ListDetailSceneStrategy` returns null unless two panes really fit, and that null has to
-     * survive the wrapper: it is what lets the stack fall through to the single-pane fallback,
-     * where [PaneContext]'s own default is already the right answer.
-     */
+    // `ListDetailSceneStrategy` returns null unless two panes really fit, and that null has to
+    // survive the wrapper so the stack falls through to the single-pane fallback.
     @Test
     fun `a strategy that declines still declines once wrapped`() {
         assertNull(calculateScene(sharing(scene = null)))
@@ -74,12 +67,9 @@ class PaneContextSceneStrategyTest {
         assertTrue(default.providesOwnBackAffordance)
     }
 
-    /**
-     * `NavDisplay` identifies a scene by `(its class, its key)`. Wrapping every scene in one class
-     * would make them all share it, so two scenes that differ only by type — a single pane and a
-     * list-detail pair, the most important transition in the app — would stop animating between
-     * each other. The wrapped class has to survive into the key.
-     */
+    // `NavDisplay` identifies a scene by `(its class, its key)`, so two scenes that differ only by
+    // type, such as a single pane and a list-detail pair, would stop animating between each other
+    // unless the wrapped class survives into the key.
     @Test
     fun `wrapping keeps scenes of different types distinguishable`() {
         val one = PaneAwareScene(FakeScene(key = Unit, entries = listOf(entry(Home))), shared)
@@ -103,8 +93,6 @@ class PaneContextSceneStrategyTest {
         )
     }
 
-    // ---------------- helpers ----------------
-
     private fun calculateScene(strategy: SceneStrategy<NavKey>) =
         with(strategy) {
             with(SceneStrategyScope<NavKey>()) { calculateScene(listOf(entry(Home))) }
@@ -124,7 +112,7 @@ class PaneContextSceneStrategyTest {
         override val content: @Composable () -> Unit = {}
     }
 
-    /** A second scene type, to stand in for "single pane" versus "list detail". */
+    /** A second scene type, standing in for a single pane against a list-detail pair. */
     private data class OtherFakeScene(
         override val key: Any,
         override val entries: List<NavEntry<NavKey>>,

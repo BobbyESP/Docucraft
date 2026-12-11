@@ -52,14 +52,14 @@ import com.composepdf.PdfLoadException
 
 /**
  * Why a document did not open, in the reader's terms. The engine tells the causes apart
- * ([PdfLoadException.Reason]); this decides what to say about each and what is worth offering.
+ * ([PdfLoadException.Reason]), and this decides what to say about each and what is worth offering.
  */
 enum class ViewerLoadError(
     @StringRes val title: Int,
     @StringRes val message: Int,
     /**
-     * Whether another app might manage where this one did not; not for a missing file or one this
-     * app cannot read, since it cannot hand over what it cannot reach.
+     * Whether another app might manage where this one did not. It is false for a missing file or
+     * one this app cannot read, since the app cannot hand over what it cannot reach.
      */
     val worthOpeningElsewhere: Boolean,
 ) {
@@ -91,8 +91,8 @@ enum class ViewerLoadError(
 }
 
 /**
- * Shown in place of the pages when the document cannot load: what happened and what can be done,
- * never the exception's name.
+ * Shown in place of the pages when the document cannot load. It says what happened and what can be
+ * done, never the exception's name.
  *
  * @param onOpenWith Hands the document to another app, or `null` when it cannot leave this one.
  * @param onBack Leaves the viewer, or `null` when the viewer shows no way back.

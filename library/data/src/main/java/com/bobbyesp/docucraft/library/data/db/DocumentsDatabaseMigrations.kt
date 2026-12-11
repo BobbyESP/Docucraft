@@ -9,10 +9,7 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 object DocumentsDatabaseMigrations {
-    /**
-     * Migration from version 1 to version 2. This migration renames the table from "scanned_pdfs"
-     * to "scanned_documents".
-     */
+    /** Renames `scanned_pdfs` to `scanned_documents`. */
     @RenameTable(fromTableName = "scanned_pdfs", toTableName = "scanned_documents")
     class Migration1To2 : AutoMigrationSpec
 
@@ -40,7 +37,6 @@ object DocumentsDatabaseMigrations {
     val MIGRATION_3_4 =
         object : Migration(3, 4) {
             override fun migrate(db: SupportSQLiteDatabase) {
-                // 1. Create new table
                 db.execSQL(
                     """
                     CREATE TABLE IF NOT EXISTS `scanned_documents_new` (
@@ -59,7 +55,7 @@ object DocumentsDatabaseMigrations {
                         .trimIndent()
                 )
 
-                // 2. Migrate the data. The old 'id' (TEXT) became now 'uuid'
+                // The text `id` of the old table is the `uuid` of the new one.
                 db.execSQL(
                     """
                     INSERT INTO `scanned_documents_new` (
@@ -74,11 +70,9 @@ object DocumentsDatabaseMigrations {
                         .trimIndent()
                 )
 
-                // 3. Delete the old table and rename the new one
                 db.execSQL("DROP TABLE `scanned_documents`")
                 db.execSQL("ALTER TABLE `scanned_documents_new` RENAME TO `scanned_documents`")
 
-                // 4. Recreate the FTS table with the new schema
                 db.execSQL("DROP TABLE IF EXISTS `scanned_documents_fts`")
                 db.execSQL(
                     """
@@ -88,7 +82,6 @@ object DocumentsDatabaseMigrations {
                         .trimIndent()
                 )
 
-                // 5. Populate the new FTS table with the data from the old table
                 db.execSQL(
                     """
                     INSERT INTO `scanned_documents_fts`(`docid`, `title`, `description`, `filename`)

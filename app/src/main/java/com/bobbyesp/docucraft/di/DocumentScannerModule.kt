@@ -12,7 +12,7 @@ import com.bobbyesp.scanner.mlkit.MlKitDocumentScanner
 import org.koin.dsl.module
 
 val documentScannerModule = module {
-    // The Activity lends itself here; see MainActivity.
+    // MainActivity lends its launcher through this host, so no other module sees the Activity.
     single { ActivityResultHostImpl() }
     single<ActivityResultHost> { get<ActivityResultHostImpl>() }
 

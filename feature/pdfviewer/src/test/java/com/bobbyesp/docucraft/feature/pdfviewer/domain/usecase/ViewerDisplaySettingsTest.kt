@@ -18,11 +18,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/**
- * Decision D2, case by case (`docs/pdf-viewer.md`). What a document opens with is whatever was set
- * for it in this session, otherwise the user's defaults if they turned them on, otherwise the
- * factory settings.
- */
 class ViewerDisplaySettingsTest {
 
     private val preferences = MutableStateFlow(UserPreferences())
@@ -65,7 +60,6 @@ class ViewerDisplaySettingsTest {
         assertEquals(NIGHT_PAGE, observe(DOC_B).first().settings)
     }
 
-    /** A document not touched this session follows the defaults as they change. */
     @Test
     fun `changing the defaults mid-session spares documents already adjusted`() = runTest {
         preferences.value = UserPreferences(viewerDefaults = ViewerDefaults(true, NIGHT_PAGE))
@@ -88,7 +82,7 @@ class ViewerDisplaySettingsTest {
         assertEquals(ViewerDisplaySettings.Factory, observe(DOC_B).first().settings)
     }
 
-    /** Only a choice is worth keeping across a process death; defaults are followed, not kept. */
+    // Only a choice is worth keeping across a process death, and defaults are followed, not kept.
     @Test
     fun `a choice is reported as such, and the defaults are not`() = runTest {
         update(DOC_A, HEIGHT_DAY)
@@ -97,7 +91,7 @@ class ViewerDisplaySettingsTest {
         assertEquals(false, observe(DOC_B).first().isChosen)
     }
 
-    /** External documents are known by their location, whatever the providing app calls them. */
+    // External documents are known by their location, whatever the providing app calls them.
     @Test
     fun `an external document is remembered by its location`() = runTest {
         update(ViewerDocumentRef.External(uri = EXTERNAL, displayName = "a.pdf"), HEIGHT_DAY)

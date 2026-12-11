@@ -58,7 +58,7 @@ class LinkedDocumentsRepositoryImpl(
     override suspend fun describe(uuid: String, facts: LinkedDocumentFacts) {
         val known = documentDao.getByUuid(uuid) ?: return
 
-        // What could not be learnt this time is left as it was known.
+        // Keeps what was already known for whatever could not be learnt this time.
         val sizeBytes = facts.sizeBytes ?: known.sizeBytes
         val contentHash = facts.contentHash ?: known.contentHash
         val pageCount = facts.pageCount ?: known.pageCount

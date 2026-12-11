@@ -6,8 +6,8 @@ package com.bobbyesp.docucraft.library.domain
 /**
  * How the document list is ordered.
  *
- * Carries no labels and no icons: what an ordering is called, and which arrow stands for it, are
- * presentation decisions. See `SortOptionUi` for those.
+ * Carries no labels and no icons, since what an ordering is called and which arrow stands for it
+ * are presentation decisions. See `SortOptionUi` for those.
  */
 data class SortOption(val criteria: Criteria, val order: Order) {
 

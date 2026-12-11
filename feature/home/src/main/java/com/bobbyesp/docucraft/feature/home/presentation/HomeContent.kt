@@ -140,7 +140,7 @@ import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.launch
 
-/** Which of Home's faces is showing. Its own type so a change between any two of them animates. */
+/** Which of Home's faces is showing. It is its own type so that any change between two animates. */
 private enum class HomePage {
     Loading,
     Error,
@@ -156,10 +156,7 @@ private val HomeUiState.page: HomePage
             HomeStatus.Idle -> if (hasDocuments) HomePage.Documents else HomePage.Empty
         }
 
-/**
- * Room for the last document to scroll clear of the search bar and scan button floating over it:
- * their height (56dp), the scaffold's margin under them, and the list's own gap.
- */
+/** Room for the last document to scroll clear of the floating bottom actions. */
 private val BottomActionsClearance = 88.dp
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -182,11 +179,10 @@ fun HomeContent(
     val motionScheme = MaterialTheme.motionScheme
     val layoutDirection = LocalLayoutDirection.current
 
-    // Home's content, recorded for what floats over it to frost: the app bar, the search bar and
-    // the sort menu. It fills the whole scaffold and scrolls beneath them, padded, not inset.
+    // Recorded for the app bar, search bar and sort menu to frost. It fills the whole scaffold and
+    // scrolls beneath them, so it is padded rather than inset.
     val hazeState = rememberHazeState()
 
-    // Collapsed while the user reads down the list, extended again once they head back up.
     val scanButtonExpansion = rememberFabExpansionState(listState)
 
     Scaffold(
@@ -279,10 +275,7 @@ fun HomeContent(
     }
 }
 
-/**
- * Search and scan as app bar actions, for when Home shares the window with a document. Floating at
- * the bottom of a pane that short, they covered most of what little list it showed.
- */
+/** Search and scan as app bar actions, because floating buttons would cover a short pane's list. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun TopBarDocumentActions(
@@ -312,13 +305,11 @@ private fun TopBarDocumentActions(
 }
 
 /**
- * Search and scan, side by side at the bottom where the thumb is. The scan button shrinks to its
+ * Search and scan side by side at the bottom, where the thumb is. The scan button shrinks to its
  * icon while the list is read downwards, and the search bar takes the room it leaves.
  *
- * Lifted off the list by one blur halo around the pair, not a shadow under each: two halos side by
- * side would each blur over the other's button, and one follows the pair as the scan button changes
- * width. The halo comes into focus with them rather than inside their animation, which would scale
- * it with their spring and clip it to their bounds while it ran.
+ * One blur halo lifts the pair, because two halos would each blur over the other's button. It
+ * focuses in with them rather than inside their animation, which would scale and clip it.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -377,13 +368,11 @@ private fun HomeBottomActions(
 }
 
 /**
- * Shows and hides the bottom actions as Material shows and hides a FAB: scaled from the corner they
- * sit in, and faded.
+ * Shows and hides the bottom actions as Material does a FAB, scaled from their corner and faded.
  *
- * Not `animateFloatingActionButton`, which draws a recording of its content that it only renews
- * when its own size changes. That suits a button, but this row never changes size while its
- * children do: the scan button stayed drawn where and as wide as it had been recorded, with the
- * search bar already grown underneath it.
+ * It avoids `animateFloatingActionButton`, which renews its recording of the content only when its
+ * own size changes. This row keeps its size while its children change, so the scan button would
+ * stay drawn at its old width.
  */
 @Composable
 private fun Modifier.showBottomActions(visible: Boolean): Modifier {
@@ -407,8 +396,7 @@ private fun Modifier.showBottomActions(visible: Boolean): Modifier {
         )
 
     return this
-        // Gone, not only invisible, once hidden: the scaffold skips what takes no room, and
-        // nothing is left to tap.
+        // Takes no room once hidden, so the scaffold skips it and nothing is left to tap.
         .layout { measurable, constraints ->
             if (alpha.value == 0f) {
                 layout(0, 0) {}
@@ -423,16 +411,15 @@ private fun Modifier.showBottomActions(visible: Boolean): Modifier {
             scaleX = shown
             scaleY = shown
             transformOrigin = bottomEnd
-            // Faded without a buffer of its own, which would cut the buttons' shadows to its
-            // bounds. The two never overlap, so neither shows through the other.
+            // A buffer of its own would cut the buttons' shadows to its bounds, and the two never
+            // overlap, so neither shows through the other.
             compositingStrategy = CompositingStrategy.ModulateAlpha
         }
 }
 
-/** How small the bottom actions are when they start to show, as a FAB is. */
 private const val HiddenBottomActionsScale = 0.2f
 
-/** A FAB the halo lifts instead, at rest and when pressed alike. */
+/** No elevation in any state, because the halo lifts the button. */
 private val FlatFabElevation
     @Composable
     get() =
@@ -444,10 +431,9 @@ private val FlatFabElevation
         )
 
 /**
- * Where Home sends the user to organize the library. Navigation, so none of it is an intent: Home
- * only says where the user asked to go.
+ * Where Home sends the user to organize the library. It is navigation, so none of it is an intent.
  *
- * @property onOpenFolder a folder, or the root of the library for `null`.
+ * @property onOpenFolder opens a folder, or the root of the library for `null`
  */
 @Immutable
 data class HomeOrganizationActions(
@@ -457,10 +443,7 @@ data class HomeOrganizationActions(
     val onManageTags: () -> Unit = {},
 )
 
-/**
- * Home, top to bottom: what was used last; the folders pinned here; a shelf for each tag the user
- * chose; and then every document, in the chosen order and narrowed down by the chosen filters.
- */
+/** Home's list, from the Recents carousel to every document, sorted and filtered. */
 @Composable
 private fun DocumentsPage(
     uiState: HomeUiState,
@@ -503,7 +486,7 @@ private fun DocumentsPage(
             }
         }
 
-        // Always here, pinned folders or not: it is also the way into the folders.
+        // Shown without pinned folders too, because it is also the way into the folders.
         item(key = "folders-header", contentType = "section-header") {
             SectionHeader(
                 title = stringResource(DesignsystemR.string.folders),
@@ -537,7 +520,7 @@ private fun DocumentsPage(
                         TextButton(
                             onClick = {
                                 onAction(HomeIntent.ShowOnlyTag(section.tag.uuid))
-                                // Down to the list it now narrows, which is where "all" is.
+                                // Scrolls to the list that the filter now narrows.
                                 scope.launch {
                                     listState.animateScrollToItem(libraryHeaderIndex)
                                 }
@@ -617,10 +600,7 @@ private fun DocumentsPage(
     }
 }
 
-/**
- * The folders pinned to Home, as cards in their own colors, and a way to make one at the end. With
- * none pinned, the row says what goes here instead of leaving a gap under its header.
- */
+/** The pinned folders as cards, ending with a way to make one, or a hint when none is pinned. */
 @Composable
 private fun PinnedFoldersRow(
     folders: List<Folder>,
@@ -684,10 +664,7 @@ private fun PinnedFoldersRow(
     }
 }
 
-/**
- * The documents of a tag, side by side as their first pages: a shelf, shorter than Recents so that
- * the two do not read as the same thing twice.
- */
+/** The documents of a tag as first pages, shorter than Recents so the two do not look alike. */
 @Composable
 private fun TagShelf(
     documents: List<Document.Managed>,
@@ -762,10 +739,7 @@ private fun TagShelf(
     }
 }
 
-/**
- * What the list of documents is narrowed down by: favorites, and the tags. Chips in a row that
- * scrolls, with the way to the tags themselves at its end.
- */
+/** Chips for the favorites and tag filters, scrolling, with the way to manage tags at the end. */
 @Composable
 private fun LibraryFilters(
     tags: List<Tag>,
@@ -838,7 +812,6 @@ private fun LibraryFilters(
     }
 }
 
-/** The library has documents, and none of them passes the filters. */
 @Composable
 private fun NothingMatchesFilters(onClearFilters: () -> Unit, modifier: Modifier = Modifier) {
     Column(
@@ -859,12 +832,10 @@ private fun NothingMatchesFilters(onClearFilters: () -> Unit, modifier: Modifier
 }
 
 /**
- * The documents used last as their first pages, where a thumbnail tells them apart faster than a
- * title. A multi-browse carousel: one large, the next ones shrinking, so it reads as more to swipe
- * through rather than a row that ends at the edge.
+ * The documents used last as first pages, in a multi-browse carousel with one large item and
+ * shrinking ones, so it reads as more to swipe.
  *
- * A document whose file could not be reached the last time is shown faded, so that it says so
- * before it is tapped rather than failing afterwards.
+ * A document whose file could not be reached last time is faded, so it says so before it is tapped.
  */
 @Composable
 private fun RecentDocumentsCarousel(
@@ -887,7 +858,7 @@ private fun RecentDocumentsCarousel(
         val recent = documents[index]
         val document = recent.document
         val title = document.name
-        // Only a document the app keeps has a preview: another app's file is not read to draw one.
+        // Another app's file is never read to draw a preview, so only managed documents have one.
         val thumbnail = (document as? Document.Managed)?.thumbnail
         val contentAlpha = if (recent.isReachable) 1f else UnreachableAlpha
 
@@ -900,8 +871,7 @@ private fun RecentDocumentsCarousel(
                         role = Role.Button,
                         onClickLabel = openLabel,
                         onLongClickLabel = moreOptionsLabel,
-                        // Another app's document that can no longer be reached has nothing to
-                        // show: what can be done about it is offered instead of an error.
+                        // An unreachable document of another app opens its actions, not an error.
                         onClick = {
                             if (document is Document.Linked && !recent.isReachable) {
                                 onOpenDocumentActions(document.uuid)
@@ -911,12 +881,11 @@ private fun RecentDocumentsCarousel(
                         },
                         onLongClick = { onOpenDocumentActions(document.uuid) },
                     )
-                    // The title is faded out on the narrow items, but a screen reader should still
-                    // name every one of them.
+                    // The title fades out on narrow items, but a screen reader still names them.
                     .semantics { contentDescription = title }
         ) {
-            // Outside the image, which goes out of focus towards its bottom: an icon is not a page,
-            // and blurred it reads as a rendering fault.
+            // Outside the image, which blurs towards its bottom, because a blurred icon reads as a
+            // rendering fault.
             var hasNoPreview by remember(thumbnail) { mutableStateOf(thumbnail == null) }
             if (LocalInspectionMode.current || hasNoPreview) {
                 PreviewPlaceholder(modifier = Modifier.align(Alignment.Center).alpha(contentAlpha))
@@ -930,19 +899,19 @@ private fun RecentDocumentsCarousel(
                         },
                     imageModel = thumbnail,
                     shape = RectangleShape,
-                    // A page's heading is at its top, and is what identifies it.
+                    // A page's heading is at its top and identifies it.
                     imageOptions =
                         ImageOptions(
                             alignment = Alignment.TopCenter,
                             contentDescription = null,
                         ),
-                    // A document whose preview cannot be drawn, such as one whose file is gone.
+                    // Covers a preview that cannot be drawn, such as when the file is gone.
                     failure = { SideEffect { hasNoPreview = true } },
                 )
             }
 
-            // Over a photo, not a theme surface: white on a dark scrim reads on any page, which no
-            // color-scheme role can promise.
+            // Sits over a page image, where white on a dark scrim reads on any page and no
+            // color-scheme role can promise that.
             Text(
                 text = title,
                 modifier =
@@ -964,10 +933,8 @@ private fun RecentDocumentsCarousel(
     }
 }
 
-/** How much of a recent document shows when its file could not be reached. */
 private const val UnreachableAlpha = 0.38f
 
-/** What a recent document shows where its preview would be, when there is none to show. */
 @Composable
 private fun PreviewPlaceholder(modifier: Modifier = Modifier) {
     Icon(
@@ -979,8 +946,9 @@ private fun PreviewPlaceholder(modifier: Modifier = Modifier) {
 }
 
 /**
- * How much of an item's title shows: all of it on the large item, none on the narrowest, which is
- * too narrow to read one. Read in draw and layer blocks, so it follows the carousel's scroll there.
+ * How much of an item's title shows, from all on the large item to none on the narrowest.
+ *
+ * It is read in draw and layer blocks so that it follows the carousel's scroll there.
  */
 private val CarouselItemScope.titleVisibility: Float
     get() {
@@ -989,16 +957,15 @@ private val CarouselItemScope.titleVisibility: Float
         return if (range <= 0f) 1f else ((info.size - info.minSize) / range).coerceIn(0f, 1f)
     }
 
-/** Where, from the top of a thumbnail, it starts going out of focus: just above its title. */
+/** The fraction of a thumbnail's height where the blur starts, just above its title. */
 private const val TitleBackdropStart = 0.5f
 
 /**
- * The bottom of a thumbnail out of focus under its title. A scanned page is mostly text, and a
- * title over sharp text reads as more of it; blurred, the page's lines stop competing with it. It
- * fades with the title, so the narrow items, which show none, stay sharp.
+ * Blurs the bottom of a thumbnail under its title, so the page's text lines stop competing with it.
+ * It fades with the title, so the narrow items that show none stay sharp.
  *
- * Android 13 and up, as every spatially varying blur is. Below, the page stays sharp and the dark
- * gradient under the title keeps it legible on its own, as it always did.
+ * Needs Android 13, as every spatially varying blur does. Below it the page stays sharp and the
+ * dark gradient under the title keeps it legible.
  */
 private fun titleBackdropBlur(titleVisibility: Float): BlurRadiusSpec =
     BlurRadiusSpec.verticalGradient(

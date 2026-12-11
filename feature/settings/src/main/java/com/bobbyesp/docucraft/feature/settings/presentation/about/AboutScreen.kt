@@ -70,24 +70,20 @@ import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.collections.immutable.persistentListOf
 
-/** Where the screen sends the user. None of them is the user's to change, so none is a string. */
 private object AboutLinks {
     const val BUY_ME_A_COFFEE = "https://buymeacoffee.com/bobbyesp"
     const val DEVELOPER = "https://bobbyesp.eu"
     const val SOURCE_CODE = "https://github.com/BobbyESP/Docucraft"
 }
 
-/**
- * What the app says about itself: which app and version this is, how to support it, and where its
- * author and its code are found.
- */
+/** The app's version, how to support it, and where its author and code are found. */
 @Composable
 fun AboutScreen(onBack: () -> Unit, modifier: Modifier = Modifier, showBackButton: Boolean = true) {
     val uriHandler = LocalUriHandler.current
     val notifications = LocalNotificationsService.current
     val noAppMessage = stringResource(DesignsystemR.string.link_no_app)
 
-    // A device without a browser has nothing to open these with: said, rather than thrown.
+    // A device without a browser cannot open these, so it reports that instead of throwing.
     val open = { url: String ->
         runCatching { uriHandler.openUri(url) }
             .onFailure {
@@ -121,7 +117,7 @@ fun AboutScreenContent(
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val layoutDirection = LocalLayoutDirection.current
 
-    // The list, recorded for the app bar to frost once it scrolls beneath it.
+    // Recorded for the app bar to frost once the list scrolls beneath it.
     val hazeState = rememberHazeState()
 
     Scaffold(
@@ -133,7 +129,6 @@ fun AboutScreenContent(
                 scrollBehavior = scrollBehavior,
                 hazeState = hazeState,
                 navigationIcon = {
-                    // Beside the settings list there is already a way back on screen.
                     if (showBackButton) {
                         IconButton(onClick = onBack, shapes = IconButtonDefaults.shapes()) {
                             Icon(
@@ -149,7 +144,7 @@ fun AboutScreenContent(
         LazyColumn(
             modifier = Modifier.fillMaxSize().hazeSource(hazeState),
             state = listState,
-            // Padded rather than inset, so the list scrolls beneath the app bar that frosts it.
+            // Padded rather than inset, so the list scrolls beneath the app bar.
             contentPadding =
                 PaddingValues(
                     start = paddingValues.calculateStartPadding(layoutDirection),
@@ -179,7 +174,6 @@ fun AboutScreenContent(
                         items =
                             persistentListOf(
                                 SettingsItem(
-                                    // A person's name reads the same in every language.
                                     title = DEVELOPER_NAME,
                                     supportingText = stringResource(R.string.about_developer_role),
                                     icon = Icons.Rounded.Person,
@@ -202,15 +196,12 @@ fun AboutScreenContent(
 
 private const val DEVELOPER_NAME = "Gabriel Fontán"
 
-/**
- * The app's icon, name and installed version. Nothing here is tapped, so it has no container, only
- * the icon on one of the expressive shapes the app's empty screens carry.
- */
+/** The app's icon, name and installed version, on one of the expressive empty-screen shapes. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun AppHero(modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    // The installed package says which version this is; a preview has none to ask.
+    // A preview has no installed package to ask for a version.
     val versionName =
         remember(context) {
             runCatching {
@@ -232,9 +223,8 @@ private fun AppHero(modifier: Modifier = Modifier) {
                     .background(MaterialTheme.colorScheme.primaryContainer),
             contentAlignment = Alignment.Center,
         ) {
-            // The launcher's own foreground, in the theme's colors as a themed icon is. Drawn
-            // larger than its container, as the launcher does: only the middle two thirds of an
-            // adaptive icon's layer are meant to be seen.
+            // Drawn larger than its container, as a launcher does, because only the middle two
+            // thirds of an adaptive icon's layer are meant to be seen.
             Icon(
                 painter = painterResource(R.drawable.ic_launcher_foreground),
                 contentDescription = null,
@@ -261,11 +251,7 @@ private val AppIconSize = 120.dp
 /** An adaptive icon's layer is 108dp, of which a launcher shows 72dp. */
 private const val AdaptiveIconLayerRatio = 108f / 72f
 
-/**
- * The one thing the screen asks of the user, so the one thing on it with a color of its own: the
- * tertiary container the app keeps for what it has to say, as the bin's notice is, and a button in
- * its accent rather than a row among rows.
- */
+/** The one ask of the user, so the only element with a color of its own (tertiary container). */
 @Composable
 private fun SupportCard(onSupport: () -> Unit, modifier: Modifier = Modifier) {
     val buttonHeight = ButtonDefaults.MediumContainerHeight
@@ -300,8 +286,7 @@ private fun SupportCard(onSupport: () -> Unit, modifier: Modifier = Modifier) {
                 onClick = onSupport,
                 shapes = ButtonDefaults.shapes(),
                 modifier = Modifier.fillMaxWidth().heightIn(min = buttonHeight),
-                // The card's own pair, turned around: whatever the theme makes of the tertiary
-                // tones, the button stands out from the card it is on.
+                // Inverts the card's own pair so the button stands out from the card in any theme.
                 colors =
                     ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.onTertiaryContainer,

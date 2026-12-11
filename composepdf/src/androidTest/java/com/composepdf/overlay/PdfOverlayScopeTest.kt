@@ -33,8 +33,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * E4: the overlay follows the pages in page coordinates, and moving the document redraws and
- * re-places it without recomposing it.
+ * E4 says that the overlay follows the pages in page coordinates, and that moving the document
+ * redraws and re-places it without recomposing it.
  */
 @RunWith(AndroidJUnit4::class)
 class PdfOverlayScopeTest {
@@ -66,7 +66,7 @@ class PdfOverlayScopeTest {
         assertAnchoredAt(page = 1, Offset(0.5f, 0.25f), Alignment.TopCenter)
     }
 
-    /** What selection handles rely on: touched where it is drawn, and the pages stay still. */
+    /** Selection handles rely on touch landing where it is drawn, with the pages staying still. */
     @Test
     fun anAnchoredElementIsTouchedWhereItIsShown() {
         show(anchor = Offset(0.5f, 0.25f), alignment = Alignment.Center)
@@ -177,7 +177,7 @@ class PdfOverlayScopeTest {
                     page.left + area.right * page.width,
                     page.top + area.bottom * page.height,
                 )
-            // Only the on-screen part is reported; compare the part both agree is visible.
+            // Only the on-screen part is reported, so this compares the part both agree is visible.
             val visible = expected.intersect(viewer)
             assertTrue(
                 "expected $visible, covering $bounds",

@@ -26,7 +26,7 @@ class DocumentTest {
         assertEquals("Electricity", suggested.copy(title = "Electricity").name)
     }
 
-    // The image loader caches a preview under this: the same content must ask for the same one,
+    // The image loader caches a preview under this, so the same content must ask for the same one
     // and new content for another.
     @Test
     fun `its preview is named by the document and the version of its content`() {

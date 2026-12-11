@@ -10,8 +10,6 @@ import org.junit.Test
 
 class FolderTest {
 
-    // --- names ---
-
     @Test
     fun `names that differ in case, accents or spaces are the same name`() {
         val expected = "facturas de la luz"
@@ -34,14 +32,13 @@ class FolderTest {
         assertEquals("", tidyNameOf("   "))
     }
 
-    // --- the tree ---
-
     @Test
     fun `a folder cannot go inside itself`() {
         assertTrue(FolderTree.wouldContainItself("a", pathToNewParent = listOf("a")))
     }
 
-    // The loop the database's own rules cannot see: a goes into c, which is inside b, inside a.
+    // The loop the database's own rules cannot see, where a goes into c, which is inside b,
+    // inside a.
     @Test
     fun `a folder cannot go inside a folder that is inside it`() {
         assertTrue(FolderTree.wouldContainItself("a", pathToNewParent = listOf("a", "b", "c")))
@@ -53,8 +50,6 @@ class FolderTest {
         assertFalse(FolderTree.wouldContainItself("a", pathToNewParent = emptyList()))
         assertFalse(FolderTree.wouldContainItself("a", pathToNewParent = listOf("x", "y")))
     }
-
-    // --- a name that is free ---
 
     @Test
     fun `a name nobody has is kept`() {

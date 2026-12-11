@@ -42,8 +42,6 @@ class TextIndexingUseCasesTest {
     private val queue = FakeDocumentIndexQueue()
     private val recognition = ScriptedContent(ContentOrigin.RECOGNIZED)
 
-    // --- reading a document ---
-
     @Test
     fun `the text of each page is written down, in reading order`() = runTest {
         pages.pending("doc-1", 2)
@@ -112,8 +110,6 @@ class TextIndexingUseCasesTest {
         assertTrue(content.opened.isEmpty())
     }
 
-    // --- pages that cannot be read ---
-
     @Test
     fun `a page that fails is tried again, and read if it then works`() = runTest {
         pages.pending("doc-1", 1)
@@ -152,7 +148,7 @@ class TextIndexingUseCasesTest {
         assertEquals("ok", pages.texts["doc-1" to 0]?.text)
     }
 
-    /** Being stopped is not the page's fault: it stays pending, with no failure against it. */
+    /** Being stopped is not the page's fault, so it stays pending with no failure against it. */
     @Test
     fun `being cancelled is not a failure of the page`() = runTest {
         pages.pending("doc-1", 1)
@@ -165,8 +161,6 @@ class TextIndexingUseCasesTest {
         assertEquals(0, pages.pagesOf("doc-1").single().attempts)
         assertEquals(1, content.closed)
     }
-
-    // --- text recognition ---
 
     /** The user turns it on for a document. Until then its images are not read. */
     @Test
@@ -196,7 +190,7 @@ class TextIndexingUseCasesTest {
         assertEquals(0.9f, record.confidence)
         assertEquals("test-engine", record.engine)
         assertEquals("es", record.language)
-        // Where its words are is kept with it: getting it back costs a recognition.
+        // Where its words are is kept with it, since getting it back costs a recognition.
         assertEquals(listOf("Factura", "2026"), record.layout?.single()?.words?.map { it.text })
         assertEquals(listOf(PageTextStatus.EXTRACTED), pages.statusOf("doc-1"))
     }
@@ -231,7 +225,7 @@ class TextIndexingUseCasesTest {
             assertTrue(pages.pagesToRead("doc-1").isEmpty())
         }
 
-    /** Such as the model not having arrived yet: it is tried again the next time the app starts. */
+    /** Such as the model not being downloaded yet, so it is tried again when the app starts. */
     @Test
     fun `a recognition that fails is a failure of the page`() = runTest {
         pages.pending("doc-1", 1)
@@ -274,7 +268,7 @@ class TextIndexingUseCasesTest {
                 FakeDocumentsRepository(
                     documents = listOf(testDocument(uuid = "doc-1", pageCount = 2))
                 )
-            // As the second page is read: the first was already left waiting for recognition.
+            // As the second page is read, since the first was already left waiting for recognition.
             var turnedOn = false
             content.onRead = { index ->
                 if (index == 1 && !turnedOn) {
@@ -343,8 +337,6 @@ class TextIndexingUseCasesTest {
             assertTrue(queue.queued.isEmpty())
         }
 
-    // --- documents that are not read ---
-
     @Test
     fun `a document deleted while it is read ends the reading, without error`() = runTest {
         pages.pending("doc-1", 3)
@@ -374,8 +366,6 @@ class TextIndexingUseCasesTest {
         assertEquals(listOf(PageTextStatus.PENDING), pages.statusOf("binned"))
     }
 
-    // --- documents whose pages were never counted ---
-
     /** A document from an older catalogue can come without its number of pages. */
     @Test
     fun `a document whose pages were never counted gets them counted, then read`() = runTest {
@@ -401,8 +391,6 @@ class TextIndexingUseCasesTest {
         assertTrue("doc-1" in pages.uncounted)
         assertTrue(content.opened.isEmpty())
     }
-
-    // --- picking up where it was left ---
 
     @Test
     fun `starting queues every document with something left to read`() = runTest {

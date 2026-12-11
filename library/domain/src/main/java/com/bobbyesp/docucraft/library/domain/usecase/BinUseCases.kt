@@ -13,9 +13,8 @@ import com.bobbyesp.docucraft.library.domain.storage.DocumentThumbnails
 import kotlinx.coroutines.flow.first
 
 /*
- * Deleting is reversible. A document the user deletes goes to the bin, where it keeps everything
- * and can be brought back; it is only deleted for good from there, by the user or once it has been
- * there for as long as the bin keeps things. Nothing else ever deletes a document the app keeps.
+ * A deleted document goes to the bin, keeps everything and can be brought back. Only the user, or
+ * the end of the bin's retention, deletes it for good, and nothing else deletes a document.
  */
 
 /** How long the bin keeps a document. */
@@ -29,7 +28,7 @@ object BinRetention {
 
     /**
      * The days a document sent to the bin at [binnedAtEpochMillis] still has there, counting the
-     * one that has started: never less than none.
+     * one that has started, and never less than none.
      */
     fun daysLeft(binnedAtEpochMillis: Long, nowEpochMillis: Long): Int {
         val left = binnedAtEpochMillis + MILLIS - nowEpochMillis
@@ -37,7 +36,7 @@ object BinRetention {
     }
 }
 
-/** What the user means by deleting a document: it goes to the bin. */
+/** What the user means by deleting a document, which is that it goes to the bin. */
 class MoveDocumentToBinUseCase(private val documents: DocumentsRepository) {
     /** @return Whether it went: `false` for a document that was already there, or is gone. */
     suspend operator fun invoke(documentUuid: String): Boolean = documents.moveToBin(documentUuid)
@@ -75,8 +74,8 @@ class DeleteFromBinUseCase(
         if (!documents.deleteFromBin(document.uuid)) return false
 
         runCatching {
-            // Two documents brought over from an older catalogue can share a file. It is only
-            // removed with the last of them.
+            // Two documents from an older catalogue can share a file, which is only removed with
+            // the last of them.
             if (document.filePath !in documents.keptFiles().values) {
                 storage.delete(document.filePath)
             }
@@ -96,7 +95,7 @@ class EmptyBinUseCase(
 }
 
 /**
- * Deletes for good what has been in the bin for as long as the bin keeps things.
+ * Deletes for good what has been in the bin for as long as [BinRetention] allows.
  *
  * @param now The clock, in epoch milliseconds. A parameter so that a test can hold it still.
  */
@@ -128,10 +127,10 @@ data class Reconciliation(
  *
  * - A file no document refers to is removed, once it is older than [ORPHAN_MARGIN_MILLIS]. A
  *   document is stored before it is catalogued, so a file without a row may be one that is being
- *   saved right now; an old one is what a save that died half way, or a delete that could not
+ *   saved right now, while an old one is what a save that died half way, or a delete that could not
  *   remove its file, left behind.
- * - A document whose file is not there is marked as not found, and shown so. It is never deleted:
- *   the file may come back, with a restored backup, and deleting it is the user's to decide.
+ * - A document whose file is not there is marked as not found, and shown so. It is never deleted,
+ *   because the file may come back with a restored backup and deleting is the user's decision.
  * - A document marked as not found whose file is there again stops being so.
  *
  * @param now The clock, in epoch milliseconds.
@@ -144,8 +143,8 @@ class ReconcileStorageUseCase(
     private val now: () -> Long = System::currentTimeMillis,
 ) {
     suspend operator fun invoke(): Reconciliation {
-        // Read before the files are listed: a document saved in between has its file listed and
-        // no row here, and is too new to be touched.
+        // Reads the catalogue before listing the files, so a document saved in between has its file
+        // listed and no row here, and is too new to be touched.
         val kept = documents.keptFiles()
         val referred = kept.values.toSet()
         val oldEnough = now() - ORPHAN_MARGIN_MILLIS
@@ -171,14 +170,14 @@ class ReconcileStorageUseCase(
             }
         }
 
-        // Previews are a cache: those of documents that are gone are of no use to anybody.
+        // Previews are a cache, so those of documents that are gone are of no use.
         runCatching { thumbnails.retainOnly(kept.keys) }
 
         return Reconciliation(deleted, notFound, foundAgain)
     }
 
     companion object {
-        /** How old a file nothing refers to has to be before it is removed: a day. */
+        /** How old a file nothing refers to has to be before it is removed, which is a day. */
         const val ORPHAN_MARGIN_MILLIS = 24L * 60 * 60 * 1000
     }
 }

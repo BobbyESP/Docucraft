@@ -16,9 +16,8 @@ import org.junit.Test
 /**
  * Which document the list marks as selected, read off the back stack.
  *
- * Worth pinning because the obvious reading of the stack is the wrong one. "The document that is
- * open" is not "the top of the stack": an overlay sits *above* the layout without replacing it, so
- * a sheet or a dialog leaves the viewer on screen underneath it.
+ * The open document is not the top of the stack, since an overlay sits above the layout without
+ * replacing it, so a sheet or a dialog leaves the viewer on screen underneath.
  */
 class OpenDocumentHighlightTest {
 
@@ -32,7 +31,7 @@ class OpenDocumentHighlightTest {
         assertEquals("doc-1", stack(Home, document).openDocumentId())
     }
 
-    /** The sheet is *about* that document, so the document stays highlighted. */
+    // The sheet is about that document, so the document stays highlighted.
     @Test
     fun `an overlay over the viewer does not clear the selection`() {
         val backStack = stack(Home, document, DocumentActions(documentUuid = "doc-1"))
@@ -53,10 +52,8 @@ class OpenDocumentHighlightTest {
         assertEquals("doc-1", backStack.openDocumentId())
     }
 
-    /**
-     * Settings takes the document list off screen with it, so this highlight is one nobody can see
-     * — and it has to be right again the moment the list animates back in.
-     */
+    // Settings takes the list off screen, so the highlight goes unseen, and it must be right again
+    // when the list animates back in.
     @Test
     fun `a destination that replaces the layout leaves the selection standing`() {
         assertEquals("doc-1", stack(Home, document, Settings).openDocumentId())
@@ -69,7 +66,6 @@ class OpenDocumentHighlightTest {
         assertEquals("doc-2", backStack.openDocumentId())
     }
 
-    /** Acting on a document from the list is not the same as having it open. */
     @Test
     fun `acting on a document without opening it selects nothing`() {
         assertNull(stack(Home, DocumentActions(documentUuid = "doc-1")).openDocumentId())

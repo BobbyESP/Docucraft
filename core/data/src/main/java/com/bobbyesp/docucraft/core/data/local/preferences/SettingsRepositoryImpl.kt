@@ -32,7 +32,7 @@ class SettingsRepositoryImpl(private val dataStore: DataStore<Preferences>) : Se
         val USE_DYNAMIC_COLORING = booleanPreferencesKey("dynamic_coloring")
         val THEME_COLOR = intPreferencesKey("theme_color")
         val PALETTE_STYLE = stringPreferencesKey("palette_style")
-        val FONT_CONFIG = stringPreferencesKey("font_config") // legacy key for migration
+        val FONT_CONFIG = stringPreferencesKey("font_config") // Fallback for every font role
         val DISPLAY_FONT = stringPreferencesKey("display_font")
         val TITLE_FONT = stringPreferencesKey("title_font")
         val BODY_FONT = stringPreferencesKey("body_font")
@@ -76,7 +76,7 @@ class SettingsRepositoryImpl(private val dataStore: DataStore<Preferences>) : Se
                             try {
                                 ThemeConfig.valueOf(it)
                             } catch (_: IllegalArgumentException) {
-                                // Handle old values "ON" / "OFF" if they existed
+                                // Values stored as "ON" and "OFF" map to dark and light.
                                 when (it) {
                                     "ON" -> ThemeConfig.DARK
                                     "OFF" -> ThemeConfig.LIGHT

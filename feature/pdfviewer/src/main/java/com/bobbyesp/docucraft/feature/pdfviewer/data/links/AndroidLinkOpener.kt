@@ -16,14 +16,13 @@ import com.bobbyesp.docucraft.feature.pdfviewer.domain.links.LinkLook
 import com.bobbyesp.docucraft.feature.pdfviewer.domain.links.LinkOpener
 
 /**
- * Opens links from an activity (D4), never from the application context: a Custom Tab started with
- * a new task would open outside the app, and back would no longer return to the document.
+ * Opens links from an activity (D4), never from the application context, because a Custom Tab
+ * started with a new task would open outside the app and back would not return to the document.
  *
- * - A web page opens in a Custom Tab, which stays in the app's task, shares the browser's passwords
- *   and sessions, and offers to move to the browser itself. Without a browser that supports them,
- *   it opens with `ACTION_VIEW`; without any app for the web, it reports so.
+ * - A web page opens in a Custom Tab, which stays in the app's task. Without a browser that
+ *   supports them it opens with `ACTION_VIEW`, and without any app for the web it reports so.
  * - An email opens with `ACTION_SENDTO`, and a phone number with `ACTION_DIAL`, which types the
- *   number in and leaves calling to the reader: no permission is needed.
+ *   number in and leaves calling to the reader, so no permission is needed.
  */
 class AndroidLinkOpener(private val activity: Activity) : LinkOpener {
 
@@ -37,7 +36,7 @@ class AndroidLinkOpener(private val activity: Activity) : LinkOpener {
         }
 
     private fun openWeb(uri: Uri, look: LinkLook): Boolean {
-        // The default browser if it offers Custom Tabs, else any that does; null if none.
+        // The default browser if it offers Custom Tabs, else any that does, or null.
         val provider = CustomTabsClient.getPackageName(activity, emptyList())
         if (provider != null) {
             val colors =
@@ -56,7 +55,7 @@ class AndroidLinkOpener(private val activity: Activity) : LinkOpener {
                 tab.launchUrl(activity, uri)
                 return true
             } catch (_: ActivityNotFoundException) {
-                // The provider went away between asking and opening. Fall through.
+                // The provider went away between asking and opening, so the plain intent follows.
             }
         }
         return start(Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE))

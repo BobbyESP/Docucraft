@@ -27,13 +27,13 @@ import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
 /**
- * The PDF viewer is the detail pane of the list-detail layout: side by side with Home on expanded
- * windows, full screen on compact ones (where it shows its own back button). Which of the two it
- * got is read from the scene rather than measured off the window.
+ * The PDF viewer is the detail pane of the list-detail layout, beside Home on expanded windows and
+ * full screen on compact ones, where it shows its own back button. The scene says which of the two
+ * it got, so the section never measures the window.
  *
  * The route names a document rather than carrying one, and the entry's [PdfViewerViewModel] follows
- * it in the catalogue: on expanded windows Home stays on screen next to the viewer, which means the
- * document can be renamed, or deleted, while it is open.
+ * it in the catalogue, because on expanded windows Home stays beside the viewer and the document
+ * can be renamed or deleted while it is open.
  */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 fun EntryProviderScope<NavKey>.pdfViewerSection(navigator: Navigator) {
@@ -46,8 +46,8 @@ fun EntryProviderScope<NavKey>.pdfViewerSection(navigator: Navigator) {
         val state by viewModel.state.collectAsStateWithLifecycle()
         val document = state.document
 
-        // Only ever when the catalogue has actually said the document is gone, and only ever this
-        // entry. `goBack` here would pop whatever is on top, which need not be the viewer.
+        // Removes only this entry, and only once the catalogue says the document is gone, because
+        // `goBack` would pop whatever is on top, which need not be the viewer.
         LaunchedEffect(document, route) {
             if (document is ViewerDocumentState.Gone) navigator.removeDestination(route)
         }
@@ -63,8 +63,8 @@ fun EntryProviderScope<NavKey>.pdfViewerSection(navigator: Navigator) {
                 onGoToPage = { current, count -> navigator.goTo(GoToPage(ref, current, count)) },
                 onConfirmSaveCopy = { uuid -> navigator.goTo(SaveCopyToLibrary(uuid)) },
                 onOpenInLibrary = { uuid -> navigator.goTo(PdfViewer(uuid)) },
-                // Beside the list there is already a way back on screen; filling the window there
-                // is not. The scene knows which of the two happened; this does not have to.
+                // Beside the list a way back is already on screen, and a full-window viewer has
+                // none. The pane context says which of the two applies.
                 showBackButton = LocalPaneContext.current.providesOwnBackAffordance,
                 initialSearchQuery = route.searchQuery,
             )
@@ -77,7 +77,7 @@ fun EntryProviderScope<NavKey>.pdfViewerSection(navigator: Navigator) {
 }
 
 /**
- * The root of `PdfViewerActivity`'s own back stack: a document another app handed over. It leaves
+ * The root of `PdfViewerActivity`'s own back stack, a document another app handed over. It leaves
  * through [onClose], since at the root there is nothing to go back to inside the app.
  */
 fun EntryProviderScope<NavKey>.externalPdfViewerSection(
@@ -104,9 +104,9 @@ fun EntryProviderScope<NavKey>.externalPdfViewerSection(
         }
     }
 
-    // The document of the library with the same content as the one-handed over, when the reader
-    // asks for it: on top of that one, so that back returns to it. There is no list here to sit
-    // beside, so it is a plain destination.
+    // The library's copy of the document handed over, opened on top of it when the reader asks, so
+    // back returns to the one handed over. There is no list here to sit beside, so it is a plain
+    // destination.
     entry<PdfViewer> { route ->
         val ref = ViewerDocumentRef.Catalogued(route.documentUuid)
         val viewModel: PdfViewerViewModel =

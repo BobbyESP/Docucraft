@@ -10,8 +10,8 @@ import kotlin.math.sqrt
 /**
  * A rectangle in normalized page coordinates: `[0, 1] × [0, 1]` over the page as it is displayed
  * (crop box and rotation applied), origin at the top left. Every provider speaks this space, so the
- * viewer can place content without knowing where it came from: page points for the PDF's own text,
- * bitmap pixels for OCR.
+ * viewer can place content without knowing where it came from, such as page points for the PDF's
+ * own text or bitmap pixels for OCR.
  */
 data class NormalizedRect(val left: Float, val top: Float, val right: Float, val bottom: Float) {
     val width: Float

@@ -7,8 +7,8 @@ package com.bobbyesp.docucraft.library.domain.search
  * Finds the documents of the library that a text is about, in what they are called and described
  * as, and in what their pages say.
  *
- * A port, so that how the search is done is one binding: today SQLite's FTS4 with Room; substring
- * or CJK search would be another implementation, with nothing above it changing.
+ * A port, so that how the search is done is one binding. Today it is SQLite's FTS4 with Room, and
+ * substring or CJK search would be another implementation with nothing above it changing.
  *
  * What every implementation promises:
  * - **Only the library.** Not the bin, and not other apps' documents.
@@ -22,7 +22,7 @@ interface SearchIndex {
     /**
      * @param query Free text, as the user typed it. Nothing in it is an operator.
      * @return The matching documents, best first. Empty when nothing matches, and when [query] has
-     *   nothing to search for: no letter and no digit.
+     *   nothing to search for, meaning no letter and no digit.
      */
     suspend fun search(query: String): List<SearchHit>
 }
@@ -46,5 +46,5 @@ data class SearchHit(val documentUuid: String, val score: Double, val passage: S
  */
 data class SearchPassage(val pageIndex: Int, val text: String, val highlights: List<TextRange>)
 
-/** A stretch of a text: from [start], up to but not including [end]. */
+/** A stretch of a text, from [start] up to but not including [end]. */
 data class TextRange(val start: Int, val end: Int)

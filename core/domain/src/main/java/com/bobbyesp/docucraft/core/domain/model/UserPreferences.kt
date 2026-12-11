@@ -24,12 +24,12 @@ data class UserPreferences(
     val rememberReadingPosition: Boolean = true,
     /**
      * Whether a document saved from now on has the text of its image-only pages recognized. Off
-     * until the user chooses: recognition takes time and battery.
+     * until the user chooses, because recognition takes time and battery.
      */
     val recognizeTextInNewDocuments: Boolean = false,
     /**
      * Whether a scan is shown to the user as soon as it is saved, to be named and organized. On
-     * until the user turns it off; without it a scan is saved as it comes, as it always was.
+     * until the user turns it off.
      */
     val reviewNewScans: Boolean = true,
     /** What a document does with the search it was found by. */

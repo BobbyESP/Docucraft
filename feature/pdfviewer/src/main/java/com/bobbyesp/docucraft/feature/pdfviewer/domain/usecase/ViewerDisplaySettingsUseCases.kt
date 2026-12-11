@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 /**
- * What a document is shown with (decision D2): whatever was set for it in this session, otherwise
+ * What a document is shown with (D2), which is whatever was set for it in this session, otherwise
  * the user's defaults if they turned them on, otherwise the factory settings.
  *
  * A flow rather than a read, so a document not yet touched in this session follows the defaults as
@@ -35,7 +35,7 @@ class ObserveViewerDisplaySettingsUseCase(
 /**
  * @property settings What the document is shown with.
  * @property isChosen Whether the user set them for this document during the session, rather than
- *   them coming from the defaults. Only a choice needs keeping across a process death: a document
+ *   them coming from the defaults. Only a choice is kept across a process death, because a document
  *   left alone should go on following the defaults.
  */
 data class ResolvedViewerDisplay(val settings: ViewerDisplaySettings, val isChosen: Boolean)

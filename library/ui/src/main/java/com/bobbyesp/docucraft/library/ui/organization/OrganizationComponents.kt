@@ -73,7 +73,7 @@ import com.bobbyesp.docucraft.library.ui.R
 
 /**
  * A folder's icon on a shape of its color. The shape is what tells a folder from a document at a
- * glance: a document is always a page.
+ * glance, since a document is always a page.
  *
  * @param inverted The strong tones, for a badge that sits on the folder's own container color.
  */
@@ -273,8 +273,8 @@ fun TagFilterChip(
                     modifier = Modifier.size(FilterChipDefaults.IconSize),
                 )
             } else {
-                // In the room an icon would take, so that the name starts where it does once the
-                // check replaces the dot.
+                // Takes the room an icon would, so the name starts in the same place once the check
+                // replaces the dot.
                 Box(
                     modifier = Modifier.size(FilterChipDefaults.IconSize),
                     contentAlignment = Alignment.Center,
@@ -287,8 +287,9 @@ fun TagFilterChip(
 }
 
 /**
- * The palette, as a row of swatches to pick one from: the theme's own color first, which is what no
- * color means. The chosen swatch turns from a circle into a rounded square and shows a check.
+ * The palette, as a row of swatches to pick one from, with the theme's own color first, which is
+ * what no color means. The chosen swatch turns from a circle into a rounded square and shows a
+ * check.
  */
 @Composable
 fun LabelColorPicker(

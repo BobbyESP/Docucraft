@@ -9,8 +9,8 @@ import com.bobbyesp.docucraft.library.domain.model.Document
 
 /**
  * What the library's list shows of its documents: the ones that pass the filters, in the order the
- * user chose. Searching is not part of it: a search has an order of its own, by relevance, and
- * lives in [SearchDocumentsUseCase].
+ * user chose. Searching is not part of it, because a search has an order of its own, by relevance,
+ * and lives in [SearchDocumentsUseCase].
  */
 class ProcessDocumentsUseCase {
 
@@ -43,7 +43,7 @@ class ProcessDocumentsUseCase {
         )
     }
 
-    // Tags are not filtered here: which documents carry a tag is the catalogue's to answer.
+    // Tags are not filtered here, since which documents carry a tag is the catalogue's to answer.
     private fun List<Document.Managed>.filterByFavorite(filter: FilterOptions) =
         if (filter.favoritesOnly) filter { it.isFavorite } else this
 

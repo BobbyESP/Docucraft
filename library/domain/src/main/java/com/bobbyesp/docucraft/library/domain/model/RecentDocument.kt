@@ -6,7 +6,7 @@ package com.bobbyesp.docucraft.library.domain.model
 /**
  * A document as Recents shows it: the document, and what is known of the last time it was used.
  *
- * @property lastOpenedAtEpochMillis `null` for a document that was saved and never opened: it is
+ * @property lastOpenedAtEpochMillis `null` for a document that was saved and never opened, which is
  *   recent because it is new.
  * @property availability Whether its file could be reached the last time it was looked for. Shown
  *   on the shelf, so that a document that cannot be opened says so before it is tapped.

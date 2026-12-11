@@ -40,11 +40,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-/**
- * The review of a saved scan, and the suggestions it is ready to show. No build makes suggestions
- * yet, so a suggester that says what it is told stands in for one: what is tested is everything
- * around it, which is what a real one will be dropped into.
- */
+// No build makes suggestions, so a suggester that answers as told stands in for one and the tests
+// cover everything around it.
 @OptIn(ExperimentalCoroutinesApi::class)
 class ScanReviewTest {
 
@@ -58,7 +55,6 @@ class ScanReviewTest {
             override fun enqueue(documentUuid: String) = Unit
         }
 
-    /** What the stand-in suggester was asked, in order. */
     private val asked = mutableListOf<SuggestionRequest>()
 
     @Before
@@ -115,8 +111,6 @@ class ScanReviewTest {
         return effects
     }
 
-    // ---------------- suggestions ----------------
-
     @Test
     fun `a build without a suggester has nothing to say`() = runTest {
         val documents = FakeDocumentsRepository(listOf(document()))
@@ -124,7 +118,7 @@ class ScanReviewTest {
         assertEquals(SuggestionOutcome.NotAvailable, suggest(documents, suggester = null)("scan"))
     }
 
-    // What the user is told instead of a suggestion: a scan has no text until it is recognized.
+    // A scan has no text until it is recognized, so the user is told that instead.
     @Test
     fun `a scan without text recognition gets no suggestions, and the suggester is not asked`() =
         runTest {
@@ -167,8 +161,6 @@ class ScanReviewTest {
 
         assertEquals(SuggestionOutcome.Failed, outcome)
     }
-
-    // ---------------- the review ----------------
 
     @Test
     fun `the review shows the scan and says nothing of suggestions where there are none`() =

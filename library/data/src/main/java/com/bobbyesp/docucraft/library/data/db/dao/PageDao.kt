@@ -27,7 +27,7 @@ data class PageRow(
 )
 
 /**
- * The layout of a recognized page as it is stored. Not a data class: it holds an array.
+ * The layout of a recognized page as it is stored. Not a data class because it holds an array.
  *
  * @property formatVersion The version of the binary format of [data].
  */
@@ -43,7 +43,7 @@ class StoredLayoutRow(
  * `pages` and the text that hangs from them. A page is found by its document's uuid and its index,
  * which is all that travels above the data layer.
  *
- * Each write is one transaction over one page: its text and its state change together.
+ * Each write is one transaction over one page, so its text and its state change together.
  */
 @Dao
 abstract class PageDao {
@@ -61,7 +61,7 @@ abstract class PageDao {
     )
     abstract suspend fun textOf(documentUuid: String): List<String>
 
-    /** No row, and so `null`, for a document without pages: the view groups the pages there are. */
+    /** Emits `null` for a document without pages, because the view groups the pages there are. */
     @Query(
         "SELECT s.* FROM document_text_status s JOIN documents d ON d.id = s.document_id " +
             "WHERE d.uuid = :documentUuid"
@@ -76,7 +76,7 @@ abstract class PageDao {
 
     /**
      * The documents of the library that have a pending page, or whose pages were never counted. The
-     * bin is left out: nothing in it is searched.
+     * bin is left out because nothing in it is searched.
      */
     @Query(
         """SELECT d.uuid FROM library_documents d
@@ -88,7 +88,7 @@ abstract class PageDao {
     abstract suspend fun documentsWithPagesToRead(): List<String>
 
     /**
-     * Counts the pages of a document that came without a count, and gives it a row for each.
+     * Records the page count of a document that came without one and gives it a pending page each.
      *
      * @return Whether there was such a document.
      */
@@ -101,8 +101,9 @@ abstract class PageDao {
     }
 
     /**
-     * The text first removed and then added, never replaced: replacing a row does not run the
-     * triggers that keep the full-text index in step, and would leave the old words findable.
+     * Removes the old text and adds the new one instead of replacing it, because replacing a row
+     * runs none of the triggers that keep the full-text index in step and would leave the old words
+     * findable.
      *
      * @return Whether the page was there.
      */
@@ -155,10 +156,7 @@ abstract class PageDao {
         return true
     }
 
-    /**
-     * Where the words of a recognized page are, as they were written down, with how sure the
-     * recognition was.
-     */
+    /** The stored layout of a recognized page, with how sure the recognition was. */
     @Query(
         """SELECT l.format_version, l.data, p.confidence, p.engine, p.language
         FROM page_layouts l
@@ -169,12 +167,12 @@ abstract class PageDao {
     abstract suspend fun layoutOf(documentUuid: String, pageIndex: Int): StoredLayoutRow?
 
     /**
-     * Turns text recognition on or off for a document the app keeps, and puts its pages where that
+     * Turns text recognition on or off for a document the app keeps and puts its pages where that
      * leaves them, all at once.
      *
-     * On: the pages that were waiting for it are to be read again. Off: what was recognized is
-     * forgotten, text and layout, and those pages wait for it once more. The text a PDF has of its
-     * own is never touched: it was not recognition that read it.
+     * Turning it on requeues the pages waiting for it. Turning it off forgets what was recognized,
+     * text and layout, and those pages wait again. The PDF's own text is never touched, because
+     * recognition did not read it.
      *
      * @return Whether there was such a document.
      */
@@ -204,7 +202,7 @@ abstract class PageDao {
     )
     protected abstract suspend fun requeueWaitingForRecognition(documentId: Long)
 
-    /** A plain delete, so that the full-text index forgets the words too. */
+    /** A plain delete, so the full-text index forgets the words too. */
     @Query(
         "DELETE FROM page_texts WHERE page_id IN (" +
             "SELECT id FROM pages WHERE document_id = :documentId AND text_origin = 'RECOGNIZED')"
@@ -218,8 +216,8 @@ abstract class PageDao {
     protected abstract suspend fun deleteRecognizedLayouts(documentId: Long)
 
     /**
-     * Pages recognition read, and pages it found nothing on: neither is known any more. A page that
-     * failed is left to be tried again, since it may be the document's own text that failed.
+     * Forgets the pages recognition read and the ones it found nothing on. A failed page is left
+     * alone, since it may be the document's own text that failed, and `requeue` tries it again.
      */
     @Query(
         """UPDATE pages
@@ -243,11 +241,11 @@ abstract class PageDao {
     }
 
     /**
-     * A page left waiting for text recognition in a document that has it on is one that was read
-     * just as it was being turned on, and is read again.
+     * Requeues failed pages, pages read by an older extractor, and pages left waiting for
+     * recognition in a document that has it on, because it was turned on as they were read.
      *
-     * A page read by an older extractor keeps its text until it is read again. One that was never
-     * read has no version, and `NULL < :extractorVersion` leaves it alone.
+     * A page read by an older extractor keeps its text until it is read again. A page never read
+     * has no version, and `NULL < :extractorVersion` leaves it alone.
      */
     @Query(
         """UPDATE pages SET text_status = 'PENDING', attempts = 0

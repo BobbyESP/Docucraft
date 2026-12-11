@@ -6,10 +6,10 @@ package com.bobbyesp.docucraft.library.data.db
 /**
  * The schema of version 5, as SQL: what the migration from version 4 creates.
  *
- * It is a copy of what Room exported to `app/schemas/.../5.json`, statement for statement, and it
- * is frozen. A migration to version 5 must keep creating version 5 whatever the entities become
- * later, so it cannot be derived from them. `SchemaParityTest` compares a migrated database with a
- * new one, which is what fails if a statement here does not match the export.
+ * It is a copy of what Room exported to `library/data/schemas/.../5.json`, statement for statement,
+ * and it is frozen. A migration to version 5 must keep creating version 5 whatever the entities
+ * become later, so it cannot be derived from them. `SchemaParityTest` compares a migrated database
+ * with a new one and fails if a statement here does not match the export.
  */
 internal object SchemaVersion5 {
 
@@ -104,7 +104,7 @@ internal object SchemaVersion5 {
             "CREATE INDEX IF NOT EXISTS `index_pages_text_status` ON `pages` (`text_status`)",
         )
 
-    /** The full-text indexes, which hold no text: they point at `documents` and `page_texts`. */
+    /** The full-text indexes, which point at `documents` and `page_texts` and hold no text. */
     val SEARCH_INDEXES: List<String> =
         listOf(
             "CREATE VIRTUAL TABLE IF NOT EXISTS `documents_fts` USING FTS4(`title` TEXT, " +
@@ -116,7 +116,7 @@ internal object SchemaVersion5 {
                 "tokenize=unicode61, content=`page_texts`)",
         )
 
-    /** The triggers Room keeps each full-text index in step with its table with. */
+    /** The triggers that keep each full-text index in step with its table. */
     val SEARCH_INDEX_SYNC: List<String> =
         listOf(
             "CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_documents_fts_BEFORE_UPDATE " +

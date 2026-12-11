@@ -13,7 +13,7 @@ interface PageContentProvider {
 
     /**
      * Opens [document] for reading. The caller closes the session. A document that cannot be read
-     * does not throw here: every page of its session comes back [PageContentResult.Failed].
+     * does not throw here, and every page of its session comes back [PageContentResult.Failed].
      */
     suspend fun open(document: DocumentSource): PageContentSession
 }

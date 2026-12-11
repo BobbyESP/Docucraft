@@ -13,18 +13,18 @@ import com.bobbyesp.docucraft.feature.widgets.R
 import com.bobbyesp.docucraft.feature.widgets.domain.WidgetDocument
 
 /**
- * What the recent-documents widget sends the launcher for the documents it has room for.
+ * The views the recent-documents widget sends the launcher for the documents it has room for.
  *
- * Apart from [RecentDocumentsWidgetRenderer], which reads the library, so that it can be inflated
- * in a test as a launcher would with nothing but a list of documents.
+ * It is apart from [RecentDocumentsWidgetRenderer] so a test can inflate it as a launcher would
+ * from a plain list of documents.
  */
 internal class RecentDocumentsWidgetViews(private val context: Context) {
 
-    /** @param previews The first page of each document that has one ready, by its uuid. */
+    /** @param previews the first page of each document that has one ready, by its uuid */
     fun of(documents: List<WidgetDocument>, previews: Map<String, Bitmap>): RemoteViews =
         RemoteViews(context.packageName, R.layout.widget_recents).apply {
-            // Said from here, and not left to the layout: the launcher reads a layout's strings in
-            // the language of the system, and the rows are written in the app's.
+            // Set from here because the launcher reads a layout's strings in the system language
+            // and the rows are written in the app's.
             setTextViewText(
                 R.id.widget_recents_title,
                 context.getString(DesignsystemR.string.recents),
@@ -50,8 +50,8 @@ internal class RecentDocumentsWidgetViews(private val context: Context) {
             setViewVisibility(R.id.widget_recents_empty, if (empty) View.VISIBLE else View.GONE)
             setViewVisibility(R.id.widget_recents_rows, if (empty) View.GONE else View.VISIBLE)
 
-            // The launcher applies these views over the ones it already has, so the rows of the
-            // last time are taken out before this time's are added.
+            // The launcher applies these views over the ones it already has, so the previous rows
+            // are removed before the new ones are added.
             removeAllViews(R.id.widget_recents_rows)
             documents.forEach { document ->
                 addView(R.id.widget_recents_rows, row(document, previews[document.uuid]))
@@ -70,9 +70,8 @@ internal class RecentDocumentsWidgetViews(private val context: Context) {
         }
 
     /**
-     * How long the document is and the day it was last used. A date, not "2 hours ago": the widget
-     * is drawn when the library changes, and words that depend on the time would go on saying what
-     * was true then.
+     * The document's length and the day it was last used. It is a date, not "2 hours ago", because
+     * the widget is drawn only when the library changes and relative words would go stale.
      */
     private fun subtitleOf(document: WidgetDocument): String {
         val date =

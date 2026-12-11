@@ -14,10 +14,10 @@ import kotlinx.coroutines.flow.update
 /**
  * Pages asked for by *Go to page*, waiting for the viewer showing that document to scroll to them.
  *
- * *Go to page* is a destination of its own, so it cannot reach the viewer's scroll state; it leaves
- * the request here instead. Retained until the viewer takes it, rather than broadcast, which is the
- * lesson of `ScanRequestBus` in the navigation phase: a request made while nobody is listening must
- * wait, not vanish. Keyed by document, so two viewers never take each other's.
+ * *Go to page* is a destination of its own and cannot reach the viewer's scroll state, so it leaves
+ * the request here. A request is retained until the viewer takes it rather than broadcast, because
+ * one made while nobody is listening must wait and not vanish. It is keyed by document, so two
+ * viewers never take each other's.
  */
 class ViewerPageRequests {
 

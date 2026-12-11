@@ -27,10 +27,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/**
- * A catalogued document's details come from the catalogue, and only what the catalogue does not
- * keep is read from its file; an external one's are all read from its file.
- */
 class ViewerDocumentDetailsTest {
 
     private val catalogue = MutableStateFlow<Document?>(scanned())
@@ -167,7 +163,7 @@ class ViewerDocumentDetailsTest {
         assertEquals(listOf(ContentRef(EXTERNAL)), readLocations)
     }
 
-    /** Looking for text reads pages, so the details come out first without it, then with it. */
+    // Looking for text reads pages, so the details come out first without it and then with it.
     @Test
     fun `whether the document has text follows the rest of the details`() = runTest {
         val emitted = observeDetails(ViewerDocumentRef.Catalogued(UUID)).take(2).toList()
@@ -176,7 +172,6 @@ class ViewerDocumentDetailsTest {
         assertEquals(listOf(DocumentSource(scanned().location.value)), detected)
     }
 
-    /** Renaming or tagging a document changes its details, not its file. */
     @Test
     fun `the file is not read again when the document is renamed`() = runTest {
         val emitted = mutableListOf<ViewerDocumentDetails?>()

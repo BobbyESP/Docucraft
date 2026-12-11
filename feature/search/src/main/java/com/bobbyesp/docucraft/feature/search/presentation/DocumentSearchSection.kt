@@ -15,10 +15,9 @@ import com.bobbyesp.docucraft.core.navigation.motion.SharedElementMotion
 import com.bobbyesp.docucraft.library.ui.pane.NoDocumentOpenPane
 
 /**
- * Search is a list like Home, and on wide windows takes Home's place beside the open document, so a
- * result opens next to the results rather than over them.
+ * Search is a list like Home, and on wide windows takes Home's place beside the open document.
  *
- * It arrives through Home's search bar, hence [SharedElementMotion] instead of the door slide.
+ * It arrives through Home's search bar, so it uses [SharedElementMotion].
  */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 fun EntryProviderScope<NavKey>.documentSearchSection(
@@ -33,8 +32,8 @@ fun EntryProviderScope<NavKey>.documentSearchSection(
         DocumentSearchScreen(
             onBack = navigator::goBack,
             onOpenDocument = { uuid, query ->
-                // As from Home, a result replaces the document open beside the list. Only
-                // viewers go, though: search itself stays, so back returns to the results.
+                // Replaces the document open beside the list. Only viewers are popped, so back
+                // returns to the results.
                 navigator.goBackWhile { it is PdfViewer }
                 navigator.goTo(PdfViewer(uuid, searchQuery = query))
             },

@@ -134,7 +134,7 @@ private fun LinkPreviewCard(
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         shadowElevation = 6.dp,
-        // Taps on the card are the card's: they must not reach the page and close it.
+        // Taps on the card are the card's, so they must not reach the page and close it.
         modifier =
             modifier
                 .widthIn(max = 360.dp)

@@ -30,11 +30,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/**
- * The documents of other apps against a real database: one document for a location, a limit that is
- * kept in the same transaction that goes over it, and statements that cannot reach a document the
- * app keeps.
- */
+// Runs against a real database because it checks one document per location, a limit kept in the
+// same transaction that goes over it, and statements that cannot reach a document the app keeps.
 @RunWith(AndroidJUnit4::class)
 class LinkedDocumentsRepositoryImplTest {
 
@@ -45,7 +42,6 @@ class LinkedDocumentsRepositoryImplTest {
             .build()
     private val locations = DocumentLocations(context)
 
-    /** The clock of every repository here, moved by hand. */
     private var now = 1_000L
     private var uuids = 0
 
@@ -68,9 +64,7 @@ class LinkedDocumentsRepositoryImplTest {
         database.close()
     }
 
-    // --- registering ---
-
-    // It has activity, like any document, and no pages: its text is not read.
+    // It has activity, like any document, and no pages because its text is not read.
     @Test
     fun aLinkedDocumentIsARowWithItsActivityAndNoPages() = runBlocking {
         val registration = link("content://other.app/1", "Contract", at = 2_000)
@@ -101,7 +95,7 @@ class LinkedDocumentsRepositoryImplTest {
         assertTrue(document.hasPersistedPermission)
     }
 
-    // Not in the library: it is in no folder, has no tags and is not searched.
+    // Not in the library, so it is in no folder, has no tags and is not searched.
     @Test
     fun itIsNotInTheLibrary() = runBlocking {
         link("content://other.app/1", "Contract", at = 2_000)
@@ -129,14 +123,12 @@ class LinkedDocumentsRepositoryImplTest {
         assertEquals(listOf("1"), db.rows("SELECT has_persisted_permission FROM documents"))
     }
 
-    // --- the limit ---
-
     @Test
     fun goingOverTheLimitForgetsTheOnesUsedLongestAgo() = runBlocking {
         link("content://other.app/1", "first", at = 1_000)
         link("content://other.app/2", "second", at = 2_000)
         link("content://other.app/3", "third", at = 3_000)
-        // The oldest was opened since: it is now the one used last.
+        // The oldest was opened since, so it is the one used last.
         now = 4_000
         activity.recordOpened("linked-1")
 
@@ -189,8 +181,6 @@ class LinkedDocumentsRepositoryImplTest {
         )
     }
 
-    // --- forgetting ---
-
     @Test
     fun forgettingALinkedDocumentRemovesTheReferenceAndSaysWhereItWas() = runBlocking {
         link("content://other.app/1", "Contract", at = 2_000)
@@ -212,8 +202,6 @@ class LinkedDocumentsRepositoryImplTest {
 
         assertEquals(1, documents.observeDocuments().first().size)
     }
-
-    // --- describing ---
 
     @Test
     fun whatALinkedDocumentTurnedOutToBeIsNoted() = runBlocking {
@@ -238,7 +226,7 @@ class LinkedDocumentsRepositoryImplTest {
         assertEquals(listOf("4096|abc|12|1|4000|3000"), factRows())
     }
 
-    // Asked on every opening of a file that almost never changes: a write here is heard by every
+    // Asked on every opening of a file that almost never changes, so a write here is heard by every
     // list of the library.
     @Test
     fun describingItTheSameWayAgainWritesNothing() = runBlocking {
@@ -275,9 +263,7 @@ class LinkedDocumentsRepositoryImplTest {
         assertEquals(listOf("1|hash-scan|1|0|1000|1000"), factRows())
     }
 
-    // --- keeping it in the library ---
-
-    // It is the same document: what was noted about it is about the one the app now keeps.
+    // It is the same document, so what was noted about it is about the one the app keeps.
     @Test
     fun aSavedDocumentIsTheSameRowWithAnotherCustody() = runBlocking {
         link("content://other.app/1", "Contract", at = 2_000, held = true)
@@ -380,8 +366,6 @@ class LinkedDocumentsRepositoryImplTest {
         assertEquals(1L, db.long("SELECT COUNT(*) FROM pages"))
     }
 
-    // --- already in the library ---
-
     @Test
     fun aDocumentOfTheLibraryIsFoundByItsContent() = runBlocking {
         save("first", at = 1_000)
@@ -402,7 +386,7 @@ class LinkedDocumentsRepositoryImplTest {
     }
 
     // What is in the bin is not in the library, and a reference to another app's file is not a
-    // copy of it: neither makes saving a duplicate.
+    // copy of it, so neither makes saving a duplicate.
     @Test
     fun theBinAndOtherAppsDocumentsDoNotCount() = runBlocking {
         save("binned", at = 1_000)

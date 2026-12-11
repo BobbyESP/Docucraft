@@ -20,8 +20,8 @@ import org.junit.Test
 
 /**
  * The bin and the reconciliation, over a catalogue and a storage held in memory. What they must
- * never do is as much the subject as what they do: no document of the library is deleted by any of
- * them.
+ * never do is as much the subject as what they do, since no document of the library is deleted by
+ * any of them.
  */
 class BinUseCasesTest {
 
@@ -48,8 +48,6 @@ class BinUseCasesTest {
 
     private fun deleteFromBin(documents: FakeDocumentsRepository) =
         DeleteFromBinUseCase(documents, storage, thumbnails)
-
-    // ---------------- the bin ----------------
 
     @Test
     fun `a deleted document leaves the library and keeps its file`() = runTest {
@@ -93,7 +91,7 @@ class BinUseCasesTest {
         assertEquals(listOf("a"), thumbnails.discarded)
     }
 
-    // The rule everything here answers to: only the bin's documents are ever deleted.
+    // Only the bin's documents are ever deleted, which is the rule everything here answers to.
     @Test
     fun `a document of the library is never deleted for good`() = runTest {
         val kept = document("a")
@@ -164,8 +162,6 @@ class BinUseCasesTest {
         assertEquals(0, BinRetention.daysLeft(0, nowEpochMillis = 40 * day))
     }
 
-    // ---------------- reconciliation ----------------
-
     private fun reconcile(documents: FakeDocumentsRepository, now: Long) =
         ReconcileStorageUseCase(documents, activity, storage, thumbnails, now = { now })
 
@@ -176,7 +172,7 @@ class BinUseCasesTest {
         storage.files += listOf("documents/orphan.pdf", "documents/saving.pdf.tmp")
         storage.lastModified["documents/a.pdf"] = 0
         storage.lastModified["documents/orphan.pdf"] = now - day
-        // Being written right now: the document it belongs to is not catalogued yet.
+        // Being written right now, so the document it belongs to is not catalogued yet.
         storage.lastModified["documents/saving.pdf.tmp"] = now - 1
 
         val result = reconcile(documents, now)()

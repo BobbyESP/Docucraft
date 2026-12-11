@@ -28,7 +28,6 @@ internal class DocumentThumbnailFetcher(
     private val thumbnails: DocumentThumbnails,
 ) : Fetcher {
 
-    /** `null` when there is no preview to show, which the screen shows as a failed image. */
     override suspend fun fetch(): FetchResult? {
         val location = thumbnails.get(thumbnail) ?: return null
         return SourceResult(
@@ -51,7 +50,7 @@ internal class DocumentThumbnailFetcher(
     }
 }
 
-/** The loader keeps a decoded preview in memory under this, so each version is decoded once. */
+/** The key the loader keeps a decoded preview under in memory, so each version is decoded once. */
 internal class DocumentThumbnailKeyer : Keyer<DocumentThumbnail> {
     override fun key(data: DocumentThumbnail, options: Options): String =
         "document-thumbnail:${data.documentUuid}:${data.contentVersion}"

@@ -17,7 +17,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** A long press selects a word; the ends of the selection then move by character. */
 class SelectionInteractionTest {
 
     // Monospaced, 0.02 a character. Page 0: "one two"; page 1: a scan; page 2: "three".
@@ -161,7 +160,7 @@ class SelectionInteractionTest {
                 )
         )
 
-    /** Words from x 0.10, 0.02 a character, a character's width apart, on y 0.10..0.14. */
+    // Words from x 0.10, 0.02 a character, a character's width apart, on y 0.10..0.14.
     private fun page(vararg words: String): TextSelection {
         var left = 0.10f
         return TextSelection(

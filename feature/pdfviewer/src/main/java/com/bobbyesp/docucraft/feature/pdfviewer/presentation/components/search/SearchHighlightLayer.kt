@@ -26,12 +26,12 @@ import com.composepdf.PdfPageDrawScope
 /**
  * The matches of a search, lit on the pages.
  *
- * Every match is tinted; the active one is stronger, underlined, and rings out once when it comes
- * into view. Drawn in the engine's overlay during the draw phase, so panning, zooming and the ring
- * never recompose it. Box positions come from [SearchHighlights].
+ * Every match is tinted, and the active one is stronger, underlined, and rings out once when it
+ * comes into view. Drawn in the engine's overlay during the draw phase, so panning, zooming and the
+ * ring never recompose it. Box positions come from [SearchHighlights].
  *
- * @param pages The text of the pages near the screen; a match is lit once its page's geometry is
- *   known.
+ * @param pages The text of the pages near the screen, since a match is lit once its page's geometry
+ *   is known.
  * @param nightMode Whether the pages are drawn inverted, which needs lighter colors.
  */
 @Composable
@@ -96,15 +96,15 @@ fun PdfOverlayScope.SearchHighlightLayer(
 @Immutable private class HighlightLook(val match: Color, val current: Color, val edge: Color)
 
 /**
- * Theme colors distinct from the selection's: matches take the tertiary accent, the active match
- * the primary one.
+ * Theme colors distinct from the selection's, where matches take the tertiary accent and the active
+ * match the primary one.
  */
 @Composable
 private fun highlightLook(nightMode: Boolean): HighlightLook {
     val scheme = MaterialTheme.colorScheme
     return remember(scheme.tertiary, scheme.primary, scheme.inversePrimary, nightMode) {
         if (nightMode) {
-            // Inverted pages are dark: a light tint reads over them.
+            // Inverted pages are dark, so a light tint reads over them.
             HighlightLook(
                 match = scheme.inversePrimary.copy(alpha = NightMatchAlpha),
                 current = scheme.inversePrimary.copy(alpha = NightCurrentAlpha),

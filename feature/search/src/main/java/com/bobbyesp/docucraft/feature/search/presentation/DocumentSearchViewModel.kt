@@ -27,11 +27,10 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.withContext
 
 /**
- * Searches the catalogue as the user types, and keeps up with it while they do: a document scanned,
- * renamed or deleted meanwhile changes the results without the query being typed again.
+ * Searches the catalogue as the user types and follows it, so a document scanned, renamed or
+ * deleted meanwhile changes the results without retyping.
  *
- * The query is kept in [savedStateHandle], so a search the system killed the process under comes
- * back as the user left it.
+ * The query is kept in [savedStateHandle] so it survives process death.
  */
 class DocumentSearchViewModel(
     private val savedStateHandle: SavedStateHandle,
@@ -84,10 +83,7 @@ class DocumentSearchViewModel(
         setState { copy(query = query) }
     }
 
-    /**
-     * An empty query answers with nothing rather than with the whole catalogue: that is Home's job,
-     * and the screen shows what can be searched for instead.
-     */
+    // An empty query answers with nothing because listing everything is Home's job.
     @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
     private fun observeResults() = launch {
         combine(

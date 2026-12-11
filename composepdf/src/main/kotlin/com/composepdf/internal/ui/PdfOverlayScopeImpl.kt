@@ -24,8 +24,8 @@ import kotlin.math.roundToInt
 
 /**
  * The overlay's scope. Pages are located through [PdfViewerState.pageRectInViewer], which reads pan
- * and zoom: read inside a draw or placement block, that is what makes those blocks, and only them,
- * run again when the document moves.
+ * and zoom, so when it is read inside a draw or placement block, those blocks and only they run
+ * again when the document moves.
  */
 internal class PdfOverlayScopeImpl(box: BoxScope, private val state: PdfViewerState) :
     PdfOverlayScope, BoxScope by box {
@@ -52,8 +52,8 @@ internal class PdfOverlayScopeImpl(box: BoxScope, private val state: PdfViewerSt
     ): Modifier =
         align(Alignment.TopStart).layout { measurable, constraints ->
             val placeable = measurable.measure(constraints)
-            // The viewer's size, from the engine: not from these constraints, which are the
-            // element's own if a size modifier comes before this one in the chain.
+            // Takes the viewer's size from the engine and not from these constraints, which are
+            // the element's own when a size modifier comes before this one in the chain.
             val room =
                 state.controller?.let {
                     IntSize(it.viewportWidth.roundToInt(), it.viewportHeight.roundToInt())
@@ -66,7 +66,7 @@ internal class PdfOverlayScopeImpl(box: BoxScope, private val state: PdfViewerSt
                         (page.top + position.y * page.height).roundToInt(),
                     )
                 // Aligning the element in no space at all gives minus the offset of its alignment
-                // point: exactly what puts that point on the anchor.
+                // point, which is exactly what puts that point on the anchor.
                 val lead =
                     alignment.align(
                         IntSize(placeable.width, placeable.height),
@@ -88,8 +88,8 @@ internal class PdfOverlayScopeImpl(box: BoxScope, private val state: PdfViewerSt
         }
 
     /**
-     * Measured, not only placed, from the page: its size changes with the zoom. Reading the page's
-     * bounds while measuring makes it measure again as the document moves, and never recompose.
+     * Measured as well as placed from the page, because its size changes with the zoom. Reading the
+     * page's bounds while measuring makes it measure again as the document moves, never recompose.
      */
     override fun Modifier.coverArea(pageIndex: Int, area: Rect): Modifier =
         align(Alignment.TopStart).layout { measurable, _ ->

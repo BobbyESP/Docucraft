@@ -13,7 +13,7 @@ enum class DocumentAvailability {
     /** Another app's file whose read permission has lapsed. */
     NO_PERMISSION,
 
-    /** The file is not where the catalogue says. The entry stays: nothing removes it by itself. */
+    /** The file is not where the catalogue says. The entry stays because nothing removes it. */
     NOT_FOUND,
 
     /** Not looked for yet. */

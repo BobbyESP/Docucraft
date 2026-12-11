@@ -4,7 +4,7 @@
 package com.bobbyesp.docucraft.library.domain.model
 
 /**
- * Which preview to show for a document: the one of this version of its content.
+ * Which preview to show for a document, the one of this version of its content.
  *
  * A preview is not a fact about a document that the catalogue keeps. It is a picture of its first
  * page that can be drawn again at any time, so it is named by what it is drawn from and looked for

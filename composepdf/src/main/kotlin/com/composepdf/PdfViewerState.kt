@@ -21,16 +21,14 @@ import com.composepdf.internal.logic.ViewerController
 import kotlin.math.abs
 
 /**
- * A hoistable state object exposing the viewer's interaction state and a programmatic navigation
- * API.
+ * The viewer's interaction state, and the commands that navigate it.
  *
- * Configuration (layout, zoom limits, style) is owned by the [PdfViewer] call site and flows down
- * through recomposition; this object only holds what changes through interaction. All animation
- * commands share one interruption domain with gestures — starting any of them cancels ongoing
- * motion, and a touch cancels them.
+ * Configuration belongs to the [PdfViewer] call site, so this object only holds what changes
+ * through interaction. Animation commands and gestures share one interruption domain, so starting a
+ * command cancels ongoing motion and a touch cancels the command.
  *
- * @param initialPosition Where to open the document, to the point on the page. When given, it is
- *   used instead of [initialPage]: a host that kept a [readingPosition] hands it back here.
+ * @param initialPosition where to open the document, to the point on the page. It replaces
+ *   [initialPage], so a host that kept a [readingPosition] hands it back here.
  */
 @Stable
 class PdfViewerState(
@@ -87,10 +85,9 @@ class PdfViewerState(
     internal var controller: ViewerController? = null
 
     /**
-     * A position to take up once the document is laid out: the one restored by [saver], or the one
-     * asked for through the constructor. Loading a document starts from zero, so without this both
-     * were overwritten before they could be shown. Consumed by the first load that can apply it; a
-     * later load (a different document) starts from the top as before.
+     * A position to take up once the document is laid out, restored by [saver] or asked for through
+     * the constructor. Loading starts from zero, so both would be overwritten before they showed.
+     * The first load that can apply it consumes it, and a later load starts from the top.
      */
     internal var pendingPosition: PendingPosition? =
         when {
@@ -98,8 +95,8 @@ class PdfViewerState(
                 PendingPosition(
                     PageAnchor(
                         pageIndex = initialPosition.pageIndex.coerceAtLeast(0),
-                        // Whatever a host kept: a fraction that is not a number would become a pan
-                        // that is not one either.
+                        // A host may have kept anything, and a fraction that is not a number would
+                        // become a pan that is not one either.
                         fraction =
                             initialPosition.fraction.takeUnless { it.isNaN() }?.coerceIn(0f, 1f)
                                 ?: 0f,
@@ -114,14 +111,12 @@ class PdfViewerState(
         }
 
     /**
-     * Where the reader is: the point of the document at the centre of the content area, as a page
-     * and a fraction along it. It does not depend on the viewport, so a host can keep it and start
-     * a viewer there later, on a screen of another shape (`initialPosition`).
+     * Where the reader is, as the page and fraction at the centre of the content area. It does not
+     * depend on the viewport, so a host can keep it and start a viewer there on another screen.
      *
-     * Reading it observes pan and zoom: it changes on every frame of a scroll, so a host that
-     * stores it waits for it to settle. Until a document is laid out it is the position the state
-     * was created or restored with, which is not yet where anything is on screen: [isLoaded] tells
-     * the two apart.
+     * It changes on every frame of a scroll, so a host that stores it waits for it to settle. Until
+     * a document is laid out it is the position the state was created or restored with, and
+     * [isLoaded] tells the two apart.
      */
     val readingPosition: PdfReadingPosition
         get() = positionToSave().anchor.let { PdfReadingPosition(it.pageIndex, it.fraction) }
@@ -134,16 +129,13 @@ class PdfViewerState(
     val maxZoom: Float
         get() = controller?.config?.maxZoom ?: 8f
 
-    // ------------------------------------------------------------------ geometry queries
-
     /** Indices of the pages currently intersecting the viewport. */
     val visiblePages: IntRange
         get() = controller?.visiblePageIndices() ?: IntRange.EMPTY
 
     /**
-     * The on-screen bounds of [pageIndex] in viewer coordinates, or `null` when unknown. Reading
-     * this inside a composable keeps custom overlays (highlights, scrubbers, thumbnails) in sync
-     * with panning and zooming.
+     * The on-screen bounds of [pageIndex] in viewer coordinates, or `null` when unknown. Reading it
+     * inside a composable keeps a custom overlay in sync with panning and zooming.
      */
     fun pageRectInViewer(pageIndex: Int): Rect? {
         val ctrl = controller ?: return null
@@ -160,15 +152,13 @@ class PdfViewerState(
     }
 
     /**
-     * Resolves [position], in viewer pixels, against the document as a tap there would be: the page
-     * under it and where on that page. For a finger that stays still while the document moves under
-     * it, such as a selection handle held near an edge while the document scrolls.
+     * Resolves [position], in viewer pixels, as a tap there would be, to the page under it and the
+     * point on that page. It serves a finger that stays still while the document moves under it,
+     * such as a selection handle held near an edge while the document scrolls.
      */
     fun hitTest(position: Offset): PdfTapEvent =
         controller?.tapEventAt(position)
             ?: PdfTapEvent(position, pageIndex = null, pagePosition = null)
-
-    // ------------------------------------------------------------------ document lifecycle
 
     internal fun beginDocumentLoad() {
         pageCount = 0
@@ -202,8 +192,6 @@ class PdfViewerState(
         beginDocumentLoad()
     }
 
-    // ------------------------------------------------------------------ commands
-
     /** Stops any running scroll, zoom or fling animation at its current value. */
     fun stopAnimations() {
         controller?.stopAnimations()
@@ -220,10 +208,10 @@ class PdfViewerState(
     }
 
     /**
-     * Moves the document by [delta] pixels at once, as a finger dragging it would: a positive `y`
-     * moves it down, bringing earlier content into view. Stays within the document's bounds, and
-     * returns how far it actually moved. For scrolling while the caller owns the gesture, such as a
-     * selection dragged to an edge.
+     * Moves the document by [delta] pixels at once, as a finger dragging it would, so a positive
+     * `y` brings earlier content into view. It stays within the document's bounds and returns how
+     * far it moved, for scrolling while the caller owns the gesture, such as a selection dragged to
+     * an edge.
      */
     fun panBy(delta: Offset): Offset {
         val ctrl = controller ?: return Offset.Zero
@@ -246,8 +234,8 @@ class PdfViewerState(
 
     /**
      * Smoothly scrolls to [position] on [pageIndex], normalized to the page, bringing it to the
-     * start of the content area: where a reader expects the target of a link to appear. The zoom
-     * stays as it is. Without a position, the page's start is brought there instead, which unlike
+     * start of the content area, where a reader expects a link's target to appear. The zoom stays
+     * as it is. Without a position, the page's start is brought there, which unlike
      * [animateScrollToPage] shows its first lines even when the page is taller than the screen.
      */
     suspend fun animateScrollTo(
@@ -299,8 +287,8 @@ class PdfViewerState(
     }
 
     /**
-     * What [saver] keeps: a position not yet taken up is kept as it is, since nothing has moved;
-     * otherwise the one on screen, as an anchor, because raw pan values are meaningless for the
+     * What [saver] keeps. A position not yet taken up is kept as it is, since nothing has moved,
+     * and otherwise the one on screen as an anchor, because raw pan values mean nothing for the
      * viewport a rotation brings.
      */
     internal fun positionToSave(): PendingPosition {
@@ -315,9 +303,9 @@ class PdfViewerState(
 
     companion object {
         /**
-         * Creates a [Saver] restoring the reading position and zoom across recreation. The position
-         * is stored as a point on a page, not as pan, so it lands on the same line even when the
-         * viewport comes back a different shape.
+         * Creates a [Saver] that restores the reading position and zoom across recreation. The
+         * position is stored as a point on a page and not as pan, so it lands on the same line when
+         * the viewport comes back a different shape.
          */
         fun saver(bitmapPool: BitmapPool): Saver<PdfViewerState, *> =
             listSaver(

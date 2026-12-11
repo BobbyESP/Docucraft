@@ -23,26 +23,23 @@ import kotlin.math.min
 import kotlinx.coroutines.delay
 
 /**
- * A [Modifier] that draws a border around elements that are recomposing. The border increases in
- * size and interpolates from red to green as more recompositions occur before a timeout.
+ * A [Modifier] that draws a border around elements that are recomposing. The border grows, and its
+ * color moves from blue through green to red, as more recompositions occur before a timeout.
  */
 @Stable fun Modifier.recomposeHighlighter(): Modifier = this.then(recomposeModifier)
 
-// Use a single instance + @Stable to ensure that recompositions can enable skipping optimizations
-// Modifier.composed will still remember unique data per call site.
+// One shared instance marked @Stable lets recompositions skip, while `Modifier.composed` still
+// remembers separate data per call site.
 private val recomposeModifier =
     Modifier.composed(inspectorInfo = debugInspectorInfo { name = "recomposeHighlighter" }) {
-        // The total number of compositions that have occurred. We're not using a State<> here be
-        // able to read/write the value without invalidating (which would cause infinite
-        // recomposition).
+        // Counts compositions. It is not a State because reading and writing it must not
+        // invalidate, which would recompose forever.
         val totalCompositions = remember { arrayOf(0L) }
         totalCompositions[0]++
 
-        // The value of totalCompositions at the last timeout.
         val totalCompositionsAtLastTimeout = remember { mutableLongStateOf(0L) }
 
-        // Start the timeout, and reset everytime there's a recomposition. (Using totalCompositions
-        // as the key is really just to cause the timer to restart every composition).
+        // Restarts the timeout on every composition, which the count as the key causes.
         LaunchedEffect(totalCompositions[0]) {
             delay(3000)
             totalCompositionsAtLastTimeout.longValue = totalCompositions[0]
@@ -50,11 +47,9 @@ private val recomposeModifier =
 
         Modifier.drawWithCache {
             onDrawWithContent {
-                // Draw actual content.
                 drawContent()
 
-                // Below is to draw the highlight, if necessary. A lot of the logic is copied from
-                // Modifier.border
+                // The highlight follows the logic of `Modifier.border`.
                 val numCompositionsSinceTimeout =
                     totalCompositions[0] - totalCompositionsAtLastTimeout.longValue
 
@@ -65,13 +60,12 @@ private val recomposeModifier =
 
                 val (color, strokeWidthPx) =
                     when (numCompositionsSinceTimeout) {
-                        // We need at least one composition to draw, so draw the smallest border
-                        // color in blue.
+                        // One composition draws the smallest border, in blue.
                         1L -> Color.Blue to 1f
-                        // 2 compositions is _probably_ okay.
+                        // Two compositions are probably fine.
                         2L -> Color.Green to 2.dp.toPx()
-                        // 3 or more compositions before timeout may indicate an issue. lerp the
-                        // color from yellow to red, and continually increase the border size.
+                        // Three or more compositions before the timeout may indicate an issue, so
+                        // the color moves from yellow to red and the border keeps growing.
                         else -> {
                             lerp(
                                 Color.Yellow.copy(alpha = 0.8f),

@@ -97,11 +97,9 @@ import com.bobbyesp.docucraft.library.ui.organization.TagFilterChip
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 
-// ---------------- The tags of one document ----------------
-
 /**
- * The tags of a document: every tag as a chip, the document's own checked. Typing finds a tag among
- * many, and names a new one when none is called that. Nothing to confirm: each tap is the change.
+ * The tags of a document as chips, with the document's own checked. Typing filters the tags or
+ * names a new one, and each tap is written at once, so there is nothing to confirm.
  */
 @Composable
 fun DocumentTagsForm(
@@ -190,8 +188,6 @@ fun DocumentTagsForm(
 
 private const val TagNameMaxLength = 40
 
-// ---------------- Every tag ----------------
-
 private enum class TagsPage {
     Loading,
     Empty,
@@ -199,8 +195,8 @@ private enum class TagsPage {
 }
 
 /**
- * Every tag, in two groups: those with a section of their own in Home, in Home's order and with the
- * arrows that change it, and the rest. The switch on each moves it from one group to the other.
+ * Every tag in two groups, those with a Home section (in Home's order, with arrows) and the rest.
+ * The switch on each moves it between the groups.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -412,8 +408,8 @@ fun ManageTagsScreen(
 }
 
 /**
- * @param onMoveUp Moves the tag's section one place up in Home. `null` where it cannot go: for the
- *   first one, and for a tag without a section. The same goes for [onMoveDown].
+ * @param onMoveUp moves the tag's section up in Home, or `null` for the first section and for a tag
+ *   without one, as with [onMoveDown]
  */
 @Composable
 private fun TagListItem(
@@ -485,9 +481,7 @@ private fun TagListItem(
     }
 }
 
-// ---------------- One tag ----------------
-
-/** A tag's name and color, and for one that exists the way to delete it. */
+/** Edits a tag's name and color, and offers deleting it when it exists. */
 @Composable
 fun TagEditorForm(
     isNew: Boolean,

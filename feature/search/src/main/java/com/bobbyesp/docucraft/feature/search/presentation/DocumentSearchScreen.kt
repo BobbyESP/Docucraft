@@ -112,11 +112,10 @@ fun DocumentSearchScreen(
 }
 
 /**
- * Results above, the field at the bottom: the field stays where Home's button was, just above the
- * keyboard, so the thumb that opened search types in it without reaching.
+ * Results above and the field at the bottom, where Home's button was, so the thumb that opened
+ * search types without reaching.
  *
- * The field floats, frosted, over the results rather than below them, as Home's button floats over
- * the list: they scroll beneath it, and the room it takes is added to their padding.
+ * The field floats frosted over the results, which scroll beneath it with its height as padding.
  */
 @Composable
 fun DocumentSearchContent(
@@ -133,7 +132,7 @@ fun DocumentSearchContent(
     val density = LocalDensity.current
     val hazeState = rememberHazeState()
 
-    // The field's height with the keyboard and its margins: everything the results must clear.
+    // The field's height with the keyboard and margins, which the results must clear.
     var fieldHeight by remember { mutableStateOf(0.dp) }
 
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
@@ -220,12 +219,11 @@ private fun SearchField(
     val focusManager = LocalFocusManager.current
     val focusRequester = remember { FocusRequester() }
     val motionScheme = MaterialTheme.motionScheme
-    // The frost is the container; the field's own stays clear so it does not cover it.
+    // The frost is the container, so the field's own stays clear to avoid covering it.
     val containerColor = Color.Transparent
 
-    // The keyboard comes up once the bar has landed, not while it is still growing: both at once
-    // made the field chase its own target. Only the first time, too: coming back from a document
-    // to the results is not asking to type again.
+    // Focuses once the bar has landed, because both at once makes the field chase its target. It
+    // does so only the first time, since coming back from a document is not asking to type.
     val settled = isDestinationSettled()
     var hasFocusedOnce by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(settled) {
@@ -241,8 +239,8 @@ private fun SearchField(
         modifier =
             modifier
                 .fillMaxWidth()
-                // Outside the shared bounds: the halo stays behind with this screen while the
-                // field flies back to Home, instead of being cut to the field's shape in flight.
+                // Outside the shared bounds, so the halo stays with this screen while the field
+                // flies back to Home instead of being cut to the field's shape.
                 .blurHalo(state = hazeState, shape = SearchBarElement.Shape)
                 .sharedBoundsAcrossDestinations(SearchBarElement.KEY, SearchBarElement.Shape)
                 .frosted(
@@ -348,7 +346,6 @@ private fun SearchResults(
     }
 }
 
-/** What an empty query is for, in place of a list of everything, which Home already shows. */
 @Composable
 private fun SearchHint(modifier: Modifier = Modifier) {
     Column(

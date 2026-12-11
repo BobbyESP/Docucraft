@@ -14,8 +14,9 @@ data class DateRange(val fromEpochMillis: Long, val toEpochMillis: Long) {
         epochMillis in fromEpochMillis..toEpochMillis
 }
 
-/** Which documents the list shows, and in what order. */
 /**
+ * Which documents the list shows, and in what order.
+ *
  * @property favoritesOnly Only the documents marked as favorites.
  * @property tagUuids Only the documents that carry every one of these tags. Empty for no filter.
  */

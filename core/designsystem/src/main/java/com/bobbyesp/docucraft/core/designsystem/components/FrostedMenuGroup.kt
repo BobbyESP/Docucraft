@@ -24,9 +24,9 @@ import dev.chrisbanes.haze.HazeState
  * The frost goes around the group, because the group's own modifier lands inside its container. It
  * keeps one shape, hovered or not, so that the frost, clipped to it, always matches.
  *
- * @param shadowElevation The shadow that lifts the group. None where the menu has a blur halo to do
- *   that, which is the default; a menu without one passes Material's. It is cast from outside the
- *   frost, which is clipped to the group and would cut a shadow of the group's own.
+ * @param shadowElevation The shadow that lifts the group, none by default because the menu's blur
+ *   halo does that. A menu without a halo passes Material's. It is cast from outside the frost,
+ *   which is clipped to the group and would cut a shadow of its own.
  */
 @Composable
 fun FrostedMenuGroup(

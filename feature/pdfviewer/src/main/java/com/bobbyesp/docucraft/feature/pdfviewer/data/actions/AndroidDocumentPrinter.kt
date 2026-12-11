@@ -11,8 +11,8 @@ import com.bobbyesp.docucraft.feature.pdfviewer.domain.actions.DocumentPrinter
 import com.bobbyesp.scanner.ContentRef
 
 /**
- * Prints through [PrintManager], which only prints from an activity: hence [activity] rather than a
- * context, and a new instance per screen rather than a singleton.
+ * Prints through [PrintManager], which only prints from an activity, so it takes the [activity] and
+ * one instance is built per screen.
  */
 class AndroidDocumentPrinter(private val activity: Activity) : DocumentPrinter {
 

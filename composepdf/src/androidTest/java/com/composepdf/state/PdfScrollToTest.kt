@@ -27,8 +27,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * E5: scrolling to a point on a page, as an internal link will. The point lands at the start of the
- * content area, below the top padding a bar would take.
+ * E5 says that scrolling to a point on a page, as an internal link does, lands the point at the
+ * start of the content area, below the top padding a bar would take.
  */
 @RunWith(AndroidJUnit4::class)
 class PdfScrollToTest {
@@ -64,7 +64,7 @@ class PdfScrollToTest {
         scrollTo(319, Offset(0.5f, 0.9f))
 
         rule.runOnIdle {
-            // It cannot reach the top: the document ends first. It gets as far as it can.
+            // The document ends before the point can reach the top, so it gets as far as it can.
             val before = state.panY
             state.panBy(Offset(0f, -500f))
             assertEquals(before, state.panY, 0.5f)

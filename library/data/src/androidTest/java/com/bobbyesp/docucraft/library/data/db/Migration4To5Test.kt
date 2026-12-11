@@ -11,11 +11,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/**
- * The migration from the table of scans to the catalogue, on rows built from the exported schema of
- * version 4. People already have documents in that version, so what matters is that every one of
- * them arrives, and arrives usable.
- */
+// Migrates rows built from the exported schema of version 4. People already have documents in that
+// version, so what matters is that every one arrives, and arrives usable.
 @RunWith(AndroidJUnit4::class)
 class Migration4To5Test {
 
@@ -158,8 +155,8 @@ class Migration4To5Test {
     }
 
     // A scanner that did not report its pages was recorded as 0. Kept as 0, the document could
-    // never be renamed or moved again: a managed document with no pages is what the trigger
-    // rejects.
+    // never be renamed or moved again, because a managed document with no pages is what the
+    // trigger rejects.
     @Test
     fun aDocumentRecordedWithoutPagesHasAnUnknownPageCountAndCanStillBeChanged() {
         val db = migrate { insertVersion4Scan(uuid = "a", filename = "Scan_1", pageCount = 0) }
@@ -289,7 +286,6 @@ class Migration4To5Test {
         )
     }
 
-    /** The uuids of the documents the full-text index finds for [match], in the order saved. */
     private fun SupportSQLiteDatabase.search(match: String): List<String?> =
         query(
                 "SELECT d.uuid FROM documents_fts JOIN documents d ON d.id = documents_fts.rowid " +

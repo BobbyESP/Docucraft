@@ -18,16 +18,14 @@ import kotlinx.coroutines.sync.withLock
 /**
  * Recognized text for the viewer, as far as the user asked for it.
  *
- * Text recognition is something the user turns on for a document. So the viewer does not recognize
- * whatever page happens to be on screen: it shows what was already recognized and written down, and
- * only recognizes a page itself when its document has recognition on and the page has not been
- * reached yet by the reading that runs in the background.
+ * Text recognition is the user's choice per document, so the viewer does not recognize whatever
+ * page is on screen. It shows what was already recognized and stored, and recognizes a page itself
+ * only when the document has recognition on and the background reading has not reached the page.
  *
- * A document that is not in the library, another app's or one in the bin, has no recognized text:
- * every page answers [PageContentResult.Unsupported], which leaves the document's own answer
- * standing.
+ * A document that is not in the library, another app's or one in the bin, has no recognized text,
+ * so every page answers [PageContentResult.Unsupported] and the document's own answer stands.
  *
- * @param recognition The engine, for the pages that have not been written down yet.
+ * @param recognition The engine, for the pages that have not been stored yet.
  */
 class CatalogueRecognizedTextProvider(
     private val documents: DocumentsRepository,
@@ -38,7 +36,7 @@ class CatalogueRecognizedTextProvider(
     override val origin: ContentOrigin = ContentOrigin.RECOGNIZED
 
     override suspend fun open(document: DocumentSource): PageContentSession {
-        // By where it is: that is all a viewer says of the document it shows.
+        // Matches by location because that is all a viewer says of the document it shows.
         val managed =
             runCatching {
                 documents.observeDocuments().first().firstOrNull {
@@ -71,7 +69,8 @@ class CatalogueRecognizedTextProvider(
                     live
                         ?: recognition.open(source).also { session ->
                             live = session
-                            // Closed while it was opening: nobody else will close it.
+                            // close() may have run while this opened, and then nobody else closes
+                            // the session.
                             if (closed) session.close()
                         }
                 }

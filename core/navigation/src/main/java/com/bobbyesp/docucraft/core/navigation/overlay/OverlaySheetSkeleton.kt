@@ -42,6 +42,7 @@ import com.bobbyesp.docucraft.core.designsystem.theme.DocucraftElevationDefaults
 import com.bobbyesp.docucraft.core.designsystem.theme.DocucraftShapeDefaults
 import com.bobbyesp.docucraft.core.designsystem.theme.DocucraftTheme
 
+/** The body of a sheet overlay, with a header and content on elevated surfaces and a footer. */
 @Composable
 fun OverlaySheetSkeleton(
     modifier: Modifier = Modifier,
@@ -55,7 +56,6 @@ fun OverlaySheetSkeleton(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        // Header container
         Surface(
             modifier = Modifier.fillMaxWidth(),
             tonalElevation = elevation,
@@ -64,7 +64,6 @@ fun OverlaySheetSkeleton(
             header()
         }
 
-        // Main content container
         Surface(
             modifier = Modifier.fillMaxWidth(),
             tonalElevation = elevation,
@@ -73,11 +72,12 @@ fun OverlaySheetSkeleton(
             content()
         }
 
-        // Footer is kept outside the elevated surfaces
+        // The footer sits outside the elevated surfaces.
         footer()
     }
 }
 
+/** An [OverlaySheetSkeleton] whose header is an optional icon, a title and a description. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun OverlaySheetSkeleton(

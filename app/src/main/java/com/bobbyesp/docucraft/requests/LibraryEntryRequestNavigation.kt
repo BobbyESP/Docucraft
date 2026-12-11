@@ -20,12 +20,11 @@ import kotlinx.coroutines.flow.first
 import org.koin.compose.koinInject
 
 /**
- * Takes the user where something outside the UI asked to go: a document, or the search.
+ * Takes the user where something outside the UI asked to go, which is a document or the search.
  *
- * Hosted by the shell and drawing nothing, as [ScanRequestNavigation] is, because where a request
- * lands is a question about the back stack. A document is looked up before it is opened: a widget
- * shows the library as it was when it was last drawn, so what it names may since have gone to the
- * bin, and opening a viewer only for it to close itself would say nothing about why.
+ * Hosted by the shell and draws nothing, since where a request lands is a question about the back
+ * stack. A document is looked up before it opens, because a widget shows the library as it was when
+ * last drawn, so the document may have gone to the bin since.
  */
 @Composable
 fun LibraryEntryRequestNavigation(navigator: Navigator) {
@@ -54,8 +53,8 @@ fun LibraryEntryRequestNavigation(navigator: Navigator) {
 }
 
 /**
- * Goes to [key] as if from Home, whatever was open: back from a document opened by a widget leads
- * to the library, not to a sheet about some other document the user had left open days ago.
+ * Goes to [key] as if from Home, whatever was open, so that back from a document opened by a widget
+ * leads to the library, not to a sheet about some other document the user left open days ago.
  */
 internal fun Navigator.enterFromHome(key: NavKey) {
     goBackWhile { it != Home }

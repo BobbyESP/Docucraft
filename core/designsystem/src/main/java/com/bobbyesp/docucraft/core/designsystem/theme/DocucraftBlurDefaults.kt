@@ -28,32 +28,26 @@ import dev.chrisbanes.haze.blur.material3.Material3
 
 /**
  * Where Docucraft blurs, and how much. Material has no blur tokens, so these stand in for elevation
- * where a surface floats over content that moves beneath it: frosting what is behind the surface
- * tells the two apart better than a shadow, and keeps the content's colors in view. The surface
- * keeps its Material color role, only translucent.
+ * where a surface floats over content that moves beneath it, because frosting tells the two apart
+ * better than a shadow and keeps the content's colors in view. The surface keeps its Material color
+ * role, translucent.
  *
- * Three kinds of blur, for three jobs:
- * - **Frosted surfaces** ([surfaceStyle] and [frosted], on Haze): a bar, a search field or a menu,
- *   over content recorded with `Modifier.hazeSource`.
- * - **Halos** ([blurHalo], on Haze): the content around a floating element out of focus, where a
- *   shadow would darken it.
- * - **Content out of focus** (`Modifier.blur` with a `BlurRadiusSpec`): the screen behind a sheet
- *   or a dialog, or a thumbnail behind its title.
- *
- * Below Android 12 neither blurs: a frosted surface falls back to its container color, nearly
- * opaque, and content that would go out of focus stays sharp. Both look as they did before blur.
+ * The three kinds are frosted surfaces ([surfaceStyle] and [frosted]), halos ([blurHalo]) and
+ * content out of focus (`Modifier.blur` with a `BlurRadiusSpec`). Below Android 12 nothing blurs, a
+ * frosted surface falls back to a nearly opaque container color and content stays sharp. See
+ * docs/blur.md.
  */
 object DocucraftBlurDefaults {
 
     /**
-     * Behind a frosted surface: enough that text beneath cannot be read, not so much that its
-     * colors turn to mud.
+     * The radius behind a frosted surface, enough that text beneath cannot be read without turning
+     * its colors muddy.
      */
     val SurfaceRadius: Dp = 24.dp
 
     /**
-     * The screen behind a sheet or a dialog: out of focus but still recognizable, so it is clear
-     * what the overlay was opened from.
+     * The screen behind a sheet or a dialog, out of focus but still recognizable so that it is
+     * clear what the overlay was opened from.
      */
     val BehindOverlayRadius: Dp = 12.dp
 
@@ -61,28 +55,26 @@ object DocucraftBlurDefaults {
     val BehindTitleRadius: Dp = 16.dp
 
     /**
-     * How far a [blurHalo] reaches past its element. Wider than the shadow it replaces: a shadow
-     * shows over any background, a blur only over detail, so it needs the room to be seen.
+     * How far a [blurHalo] reaches past its element. Wider than the shadow it replaces, because a
+     * shadow shows over any background and a blur only over detail, so it needs room to be seen.
      */
     val HaloSpread: Dp = 32.dp
 
     /**
-     * A menu's halo: wider than [HaloSpread], because a menu opens over more of the content, and
-     * its halo is all that separates the two.
+     * A menu's halo, wider than [HaloSpread] because a menu opens over more of the content and its
+     * halo is all that separates the two.
      */
     val MenuHaloSpread: Dp = 36.dp
 
     /**
      * The halo's blur at the element's edge, easing to none at the end of its spread. Enough to
-     * soften what is beside the element, not to smear it: past this the halo stops reading as depth
-     * and starts reading as an effect.
+     * soften what is beside the element without smearing it, since past this the halo reads as an
+     * effect rather than as depth.
      */
     val HaloRadius: Dp = 12.dp
 
-    /**
-     * How much further below its element the halo reaches than above it, as a fraction of its
-     * spread: Material's key light casts its shadows downwards, and the halo keeps that direction.
-     */
+    // How much further below its element the halo reaches than above it, as a fraction of its
+    // spread, because Material's key light casts shadows downwards.
     private const val HaloDropFraction = 0.25f
 
     /** How far down a halo of [spread] is moved; see [HaloDropFraction]. */
@@ -92,41 +84,37 @@ object DocucraftBlurDefaults {
     fun haloMargin(spread: Dp = HaloSpread): Dp = spread + haloDrop(spread)
 
     /**
-     * A breath of the surface color over the halo's blur, fading with it: over a flat area, where
-     * blur alone changes nothing, the element still has a faint rim around it. Kept low, or the rim
-     * reads as a band with an edge of its own.
+     * A faint veil of the surface color over the halo's blur, fading with it, so a flat area, where
+     * blur alone changes nothing, still shows a rim around the element. Kept low because a stronger
+     * rim reads as a band with an edge of its own.
      */
     internal const val HaloVeilOpacity = 0.18f
 
-    /** The halo's grain: the same reason as [NoiseFactor], over a narrower blur. */
+    /** The halo's grain, for the same reason as [NoiseFactor], over a narrower blur. */
     internal const val HaloNoiseFactor = 0.04f
 
     /**
-     * Whether [blurHalo] draws: its radius varies with distance, which Haze does from Android 13.
-     * Where it does not, an element keeps the shadow the halo replaces.
+     * Whether [blurHalo] draws, which needs a radius that varies with distance, as Haze does from
+     * Android 13. Where it does not, an element keeps the shadow the halo replaces.
      */
     val isHaloSupported: Boolean =
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             HazeBlurDefaults.isBlurEnabledByDefault()
 
-    /**
-     * How much of the container color covers the blur. Enough for the content colors on it to keep
-     * their contrast whatever scrolls beneath; a dark container needs more, because light content
-     * shows through it more.
-     */
+    // How much of the container color covers the blur, enough for the content on it to keep its
+    // contrast whatever scrolls beneath. A dark container needs more because light content shows
+    // through it more.
     private const val LightContainerOpacity = 0.76f
     private const val DarkContainerOpacity = 0.82f
 
-    /**
-     * A little grain, which keeps a wide blur of flat colors from banding. Less than Haze's
-     * default: Material surfaces are flat, and more reads as texture.
-     */
+    // A little grain keeps a wide blur of flat colors from banding. It is below Haze's default
+    // because Material surfaces are flat and more reads as texture.
     private const val NoiseFactor = 0.06f
 
     /**
-     * A frosted [containerColor]: what is behind the surface, blurred, under the container color at
-     * [LightContainerOpacity] or [DarkContainerOpacity]. Pass the role the surface would have used
-     * as a solid color, so the frosted one sits at the same place in the color scheme.
+     * A frosted [containerColor], which is what is behind the surface, blurred, under the container
+     * color at a light or dark opacity. Pass the role the surface would have used as a solid color,
+     * so that the frosted one sits at the same place in the color scheme.
      */
     @Composable
     @ReadOnlyComposable
@@ -149,12 +137,11 @@ object DocucraftBlurDefaults {
 }
 
 /**
- * Frosts this surface with [style], blurring what [state] records beneath it. The surface's own
- * container must then be transparent, and its shadow gone: the frost is what sets it apart.
+ * Frosts this surface with [style], blurring what [state] records beneath it.
  *
- * [HazeInput.Sources] rather than the backdrop, because it also reaches across windows: a menu is a
- * popup of its own, and still frosts the list it opened over. Clipped to [shape], the surface's
- * own, because the blur is drawn to the rectangle of the layout.
+ * The surface's own container must be transparent and its shadow gone. [HazeInput.Sources] reaches
+ * across windows, so a menu popup still frosts the list it opened over, and the blur is clipped to
+ * [shape] because it is drawn to the layout's rectangle.
  */
 fun Modifier.frosted(
     state: HazeState,

@@ -15,9 +15,9 @@ sealed interface LinkAction {
     /**
      * A web page.
      *
-     * @param host Where it really goes: without any `user@` in front, without the port, and in
-     *   ASCII (punycode for an internationalized name), so a look-alike shows as what it is. This
-     *   is what the reader is shown before it opens (D3).
+     * @param host Where it really goes, without any `user@` in front, without the port, and in
+     *   ASCII (punycode for an internationalized name), so a look-alike shows as what it is. The
+     *   reader is shown it before the link opens (D3).
      * @param secure `false` for plain `http`.
      */
     data class OpenWeb(val url: String, val host: String, val secure: Boolean) : LinkAction
@@ -47,13 +47,13 @@ enum class BlockReason {
 }
 
 /**
- * Decides what a link does. It is a security rule, so it lives here, with tests, rather than in a
- * tap handler: only `http`, `https`, `mailto` and `tel` are ever followed, and the web ones are
- * shown by their real host.
+ * Decides what a link does, so that only `http`, `https`, `mailto` and `tel` are ever followed and
+ * web links are shown by their real host.
  *
- * A PDF link's visible text need not match where it goes ("mybank.com" can lead anywhere), and a
- * URL can dress one host up as another (`https://mybank.com@elsewhere.com` goes to
- * `elsewhere.com`). What the reader is shown is worked out here, from the target itself.
+ * It is a security rule, so it lives here with tests rather than in a tap handler. A PDF link's
+ * visible text need not match where it goes, and a URL can dress one host up as another
+ * (`https://mybank.com@elsewhere.com` goes to `elsewhere.com`), so what the reader is shown comes
+ * from the target itself.
  */
 class ResolveLinkUseCase {
 
@@ -66,8 +66,8 @@ class ResolveLinkUseCase {
                 } else {
                     LinkAction.Blocked("page ${link.pageIndex + 1}", BlockReason.OutsideDocument)
                 }
-            // Browsers drop tabs and line breaks anywhere in a URL (WHATWG): so does this, or the
-            // host shown could differ from the one opened.
+            // Drops tabs and line breaks anywhere in the URL as browsers do (WHATWG), or the host
+            // shown could differ from the one opened.
             is PageLink.External -> external(link.uri.trim().filterNot { it in "\t\n\r" })
         }
 
@@ -75,7 +75,7 @@ class ResolveLinkUseCase {
         val colon = target.indexOf(':')
         val scheme = target.substring(0, colon.coerceAtLeast(0)).lowercase()
         return when {
-            // A bare address, as some documents store them: taken as the secure web.
+            // Some documents store a bare address, which is taken as the secure web.
             colon < 0 && target.startsWith("www.", ignoreCase = true) -> web("https://$target")
             !scheme.isValidScheme() -> LinkAction.Blocked(target, BlockReason.Malformed)
             scheme == "http" || scheme == "https" -> web(target)
@@ -95,12 +95,12 @@ class ResolveLinkUseCase {
     }
 
     /**
-     * The host, read by hand rather than by a URI parser: those reject an internationalized name
-     * outright, and it is exactly the case to show.
+     * Reads the host by hand because URI parsers reject an internationalized name outright, which
+     * is exactly the case to show.
      */
     private fun hostOf(url: String): String? {
         val afterScheme = url.substringAfter("://", missingDelimiterValue = "")
-        // A backslash ends the host as a slash does: browsers read it so for the web (WHATWG), and
+        // A backslash ends the host as a slash does in browsers (WHATWG), so
         // "https://mybank.com\@elsewhere.com" goes to mybank.com.
         val authority = afterScheme.takeWhile { it !in "/\\?#" }
         // Everything up to the last "@" is who, not where.
@@ -129,20 +129,20 @@ class ResolveLinkUseCase {
     }
 
     private fun dial(uri: String, rest: String): LinkAction {
-        // "tel:+34 600 000 000;ext=1" — the number, without parameters.
+        // Drops the parameters, so "tel:+34 600 000 000;ext=1" gives the number alone.
         val number = decode(rest.substringBefore(';')).trim()
         return if (number.any { it.isDigit() }) LinkAction.Dial(uri, number)
         else LinkAction.Blocked(uri, BlockReason.Malformed)
     }
 
-    // By the charset's name: the overload taking a `Charset` is only on Android 13 and later, and
-    // this one, on every version, decodes the same.
+    // Passes the charset by name because the overload taking a `Charset` needs Android 13, and
+    // this one decodes the same on every version.
     private fun decode(text: String): String = runCatching {
         URLDecoder.decode(text.replace("+", "%2B"), StandardCharsets.UTF_8.name())
     }
         .getOrDefault(text)
 
-    /** RFC 3986: a letter, then letters, digits, `+`, `-` or `.`. */
+    /** Whether this is an RFC 3986 scheme, a letter then letters, digits, `+`, `-` or `.`. */
     private fun String.isValidScheme(): Boolean =
         isNotEmpty() && first().isLetter() && all { it.isLetterOrDigit() || it in "+-." }
 }

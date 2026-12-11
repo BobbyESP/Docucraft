@@ -16,14 +16,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 /**
- * Reads documents with WorkManager, which is what lets the reading outlive the screen that asked
- * for it and the process itself: a document saved a moment before the app is closed is still read.
+ * Reads documents with WorkManager, so the reading outlives the screen that asked for it and the
+ * process, and a document saved a moment before the app is closed is still read.
  *
  * One piece of work per document, named after it. A document already waiting or being read keeps
- * the work it has: that work reads whatever is pending when it runs.
+ * its work, which reads whatever is pending when it runs.
  *
- * Where WorkManager is not available (see [WorkManagerGateway]) the document is read in the app, on
- * [fallbackScope], one reading per document at a time. It then lasts only as long as the process;
+ * Without WorkManager (see [WorkManagerGateway]) the document is read in the app on
+ * [fallbackScope], one reading per document at a time. That lasts only as long as the process, and
  * what is left unread is found again from the pages when the app starts.
  */
 class WorkManagerDocumentIndexQueue(

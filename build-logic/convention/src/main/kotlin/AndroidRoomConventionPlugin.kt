@@ -14,7 +14,7 @@ import java.io.File
  * Room, for the module that holds a database.
  *
  * Its schemas are exported to the module's `schemas/` folder, which is committed, and handed to the
- * instrumented tests as assets: the migration tests build each old version of the database from
+ * instrumented tests as assets, so the migration tests build each old version of the database from
  * them.
  */
 class AndroidRoomConventionPlugin : Plugin<Project> {

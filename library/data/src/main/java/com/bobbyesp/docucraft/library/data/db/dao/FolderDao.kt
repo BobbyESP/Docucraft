@@ -13,10 +13,8 @@ import com.bobbyesp.docucraft.library.data.db.entity.DocumentEntity
 import com.bobbyesp.docucraft.library.data.db.entity.FolderEntity
 import kotlinx.coroutines.flow.Flow
 
-/**
- * A folder with the uuid of its parent, which is how the rest of the app refers to it, and how much
- * is directly inside it. The bin's documents are not counted: they are not shown in it either.
- */
+// A folder row carries its parent's uuid, which is how the rest of the app refers to it, and what
+// is directly inside it. The bin's documents are not counted because the folder does not show them.
 private const val FOLDER_ROWS =
     "SELECT f.*, p.uuid AS parent_uuid, " +
         "(SELECT COUNT(*) FROM library_documents d WHERE d.folder_id = f.id) AS document_count, " +
@@ -31,8 +29,8 @@ class FolderRow(
 )
 
 /**
- * `parent_id IS :parentId` rather than `=` throughout: the root is a `NULL` parent, and `IS` is the
- * comparison that is true for two `NULL`s.
+ * Queries compare `parent_id IS :parentId` rather than `=` because the root is a `NULL` parent and
+ * only `IS` is true for two `NULL`s.
  */
 @Dao
 interface FolderDao {
@@ -84,18 +82,17 @@ interface FolderDao {
     )
     fun observeDocumentsIn(folderUuid: String): Flow<List<DocumentEntity>>
 
-    /** Every document of a folder, the bin's too: none may be left pointing at a deleted folder. */
+    /** Every document of a folder, the bin's too, so none is left pointing at a deleted folder. */
     @Query("UPDATE documents SET folder_id = :to WHERE folder_id = :from")
     suspend fun moveDocumentsOut(from: Long, to: Long?)
 
-    /** Sends to the bin the library's documents directly in the folder [folderId]. */
     @Query(
         "UPDATE documents SET trashed_at = :at, updated_at = :at " +
             "WHERE folder_id = :folderId AND custody = 'MANAGED' AND trashed_at IS NULL"
     )
     suspend fun binDocumentsOf(folderId: Long, at: Long)
 
-    /** Only documents the app keeps: another app's document is in no folder. */
+    /** Only documents the app keeps, since another app's document is in no folder. */
     @Query(
         "UPDATE documents SET folder_id = :folderId, updated_at = :updatedAt " +
             "WHERE uuid IN (:documentUuids) AND custody = 'MANAGED'"

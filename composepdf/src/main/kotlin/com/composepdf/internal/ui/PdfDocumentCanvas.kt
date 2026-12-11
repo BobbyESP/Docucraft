@@ -34,14 +34,14 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
- * Draws the whole document — page shadows, paper, base bitmaps, tiles and the scroll indicator — in
- * a single draw node.
+ * Draws the whole document, with page shadows, paper, base bitmaps, tiles and the scroll indicator,
+ * in a single draw node.
  *
- * Pan, zoom and newly published bitmaps are read *inside* the draw block, so interaction and
- * rendering invalidate only drawing: no recomposition, no relayout, no allocation per frame. Tiles
- * from other zoom levels stay visible scaled by `zoom / levelScale` until the current level covers
- * them, which is what makes pinching feel continuous. Tile edges are computed from grid coordinates
- * with a single rounding rule, so adjacent tiles never show seams.
+ * Pan, zoom and newly published bitmaps are read inside the draw block, so interaction and
+ * rendering invalidate only drawing and never recompose, relayout or allocate per frame. Tiles from
+ * other zoom levels stay visible, scaled by `zoom / levelScale`, until the current level covers
+ * them, which keeps pinching continuous. Tile edges come from grid coordinates with one rounding
+ * rule, so adjacent tiles never show seams.
  */
 @Composable
 internal fun PdfDocumentCanvas(
@@ -147,7 +147,7 @@ private fun DrawScope.drawPage(
     val height = layout.pageHeightPx(page) * zoom
     if (width < 1f || height < 1f) return
 
-    // Soft two-layer drop shadow: a wide faint halo plus a tighter offset core.
+    // The shadow has two layers, a wide faint halo and a tighter offset core.
     if (shadowColor.alpha > 0f) {
         drawRoundRect(
             color = shadowColor.copy(alpha = shadowColor.alpha * 0.35f),
@@ -257,7 +257,7 @@ private fun DrawScope.drawScrollIndicator(
 
 private fun Color.inverted(): Color = Color(1f - red, 1f - green, 1f - blue, alpha)
 
-/** Color inversion matrix used for night mode. */
+/** The color inversion matrix of night mode. */
 private val NIGHT_MATRIX =
     floatArrayOf(
         -1f,

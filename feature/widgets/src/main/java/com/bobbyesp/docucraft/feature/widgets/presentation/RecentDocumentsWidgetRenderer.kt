@@ -22,10 +22,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * Draws the recent-documents widget: reads what it lists, and sends the launcher the views.
+ * Reads what the recent-documents widget lists and sends the launcher its views.
  *
- * Apart from its receiver so that the receiver stays what the system needs of it, a class with no
- * arguments, and this can be given what it reads with.
+ * It is apart from the receiver, which the system needs as a class with no arguments, so it can be
+ * given what it reads with.
  */
 class RecentDocumentsWidgetRenderer(
     private val context: Context,
@@ -58,10 +58,9 @@ class RecentDocumentsWidgetRenderer(
         RecentWidgetLayout.rowsFor(size.height, most = KeepWidgetsCurrentUseCase.WIDGET_DOCUMENTS)
 
     /**
-     * The first page of each document, small and already rounded, since the launcher draws a bitmap
-     * as it is given. One that is not ready in time is left out, and its row shows the placeholder:
-     * a preview may have to be drawn from the document first, and the system gives a receiver only
-     * a few seconds.
+     * The first page of each document, small and already rounded because the launcher draws a
+     * bitmap as given. A preview not ready in time is left out and its row shows the placeholder,
+     * since it may need drawing first and the system gives a receiver only a few seconds.
      */
     private suspend fun previewsOf(documents: List<WidgetDocument>): Map<String, Bitmap> {
         val density = context.resources.displayMetrics.density
@@ -78,8 +77,7 @@ class RecentDocumentsWidgetRenderer(
                         .size(width, height)
                         .scale(Scale.FILL)
                         .transformations(RoundedCornersTransformation(PREVIEW_CORNER_DP * density))
-                        // A bitmap that lives in the graphics memory of this process cannot be sent
-                        // to another.
+                        // A bitmap in this process's graphics memory cannot be sent to another.
                         .allowHardware(false)
                         .build()
                 imageLoader.execute(request).drawable?.toBitmap()?.let {
@@ -91,7 +89,7 @@ class RecentDocumentsWidgetRenderer(
     }
 
     private companion object {
-        /** Four cells by two, which is how the widget is placed. */
+        // Four cells by two, which is how the widget is placed.
         val PLACED_SIZE = SizeF(300f, 180f)
 
         const val PREVIEW_WIDTH_DP = 30

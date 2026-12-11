@@ -28,7 +28,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** What is read of a document's pages, through the view that counts them. */
 @RunWith(AndroidJUnit4::class)
 class PagesRepositoryImplTest {
 
@@ -110,8 +109,6 @@ class PagesRepositoryImplTest {
         assertEquals(5, pages.observeTextStatus("b").first()?.pages)
     }
 
-    // --- reading ---
-
     @Test
     fun aPageWhoseTextIsWrittenDownIsReadAndItsDocumentIsFoundByIt() = runBlocking {
         document("a", pageCount = 2)
@@ -190,8 +187,6 @@ class PagesRepositoryImplTest {
 
         assertEquals(0, pages.pagesOf("a").single().attempts)
     }
-
-    // --- recognized text ---
 
     @Test
     fun recognizedTextIsKeptWithWhereItsWordsAreAndComesBackAsItWas() = runBlocking {
@@ -309,8 +304,6 @@ class PagesRepositoryImplTest {
         assertEquals(emptyList<Int>(), pages.pagesToRead("off"))
     }
 
-    // --- picking up where it was left ---
-
     @Test
     fun failedPagesAndPagesReadByAnOlderExtractorBecomePendingAgain() = runBlocking {
         document("a", pageCount = 4)
@@ -337,8 +330,6 @@ class PagesRepositoryImplTest {
 
         assertEquals(listOf("unread"), pages.documentsToRead())
     }
-
-    // --- pages that were never counted ---
 
     // A document from an older catalogue that did not say how many pages it had.
     @Test

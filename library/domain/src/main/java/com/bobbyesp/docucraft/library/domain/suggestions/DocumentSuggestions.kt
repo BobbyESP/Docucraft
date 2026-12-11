@@ -10,11 +10,11 @@ import kotlinx.coroutines.flow.first
 
 /**
  * What can be proposed for a document from what it says: how to call it, how to describe it, and
- * where to put it. Each part is there or not on its own; a proposal is never applied by itself, the
- * user takes the parts they want.
+ * where to put it. Each part is there or not on its own, and a proposal is never applied by itself,
+ * so the user takes the parts they want.
  *
  * @property folderUuid A folder the library already has.
- * @property tagNames Names of tags, existing or not: a tag is found or created by its name.
+ * @property tagNames Names of tags, existing or not, since a tag is found or created by its name.
  */
 data class DocumentSuggestions(
     val title: String? = null,
@@ -38,10 +38,10 @@ data class SuggestionRequest(
 )
 
 /**
- * Whatever proposes details for a document from its text. No build has one yet: this is where one
- * goes, bound in `ScannedDocumentModule`, and everything around it is already in place.
+ * Whatever proposes details for a document from its text. No build binds one yet. An implementation
+ * is bound in `ScannedDocumentModule`.
  *
- * It only ever sees text the document's pages gave, so it runs after they are read, and never for a
+ * It only sees text the document's pages gave, so it runs after they are read and never for a
  * document without text.
  */
 fun interface DocumentSuggester {
@@ -54,15 +54,15 @@ sealed interface SuggestionOutcome {
     data object NotAvailable : SuggestionOutcome
 
     /**
-     * The document has no text, and never will while text recognition is off for it: a scan is
-     * images, and its text only comes from recognizing them. Turning it on is the user's choice.
+     * The document has no text, and never will while text recognition is off for it, since a scan
+     * is images and its text only comes from recognizing them. Turning it on is the user's choice.
      */
     data object TextRecognitionOff : SuggestionOutcome
 
     /** Its pages were read and say nothing. */
     data object NoText : SuggestionOutcome
 
-    /** Possibly an empty proposal: the text was there, and nothing came of it. */
+    /** Possibly an empty proposal, since the text was there and nothing came of it. */
     data class Suggested(val suggestions: DocumentSuggestions) : SuggestionOutcome
 
     data object Failed : SuggestionOutcome
@@ -71,9 +71,8 @@ sealed interface SuggestionOutcome {
 /**
  * Proposes details for a document of the library.
  *
- * The order is the rule: the text first. It waits for the document's pages to be read, which the
- * background reading does, recognition included when the document has it on; only then is there
- * anything to propose from.
+ * It waits for the document's pages to be read, which the background reading does (recognition
+ * included when the document has it on), because only then is there anything to propose from.
  *
  * @param suggester What makes the proposals, or `null` on a build that has none.
  */
@@ -92,8 +91,8 @@ class SuggestDocumentDetailsUseCase(
             runCatching { documents.getDocument(documentUuid) }.getOrNull() as? Document.Managed
                 ?: return SuggestionOutcome.NotAvailable
 
-        // Until nothing is left to read. A document whose pages were never counted has no status,
-        // and nothing to wait for.
+        // Waits until nothing is left to read. A document whose pages were never counted has no
+        // status and nothing to wait for.
         pages.observeTextStatus(documentUuid).first { it == null || it.isRead }
 
         val text = pages.textOf(documentUuid).filter { it.isNotBlank() }

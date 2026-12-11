@@ -12,12 +12,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/**
- * What happens to a scan once it is saved: whether it is reviewed, and whether its text is read.
- */
 class ScanningSettingsViewModel(private val settingsRepository: SettingsRepository) : ViewModel() {
 
-    /** `null` until the stored preferences have been read. */
+    // `null` until the stored preferences have been read.
     val state: StateFlow<ScanningSettingsState?> =
         settingsRepository.settings
             .map {

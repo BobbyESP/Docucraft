@@ -58,7 +58,7 @@ class DocumentActivityRepositoryImpl(
     }
 
     override suspend fun rememberReadingPosition(uuid: String, position: ReadingPosition) {
-        // Checked on the way in as well: whatever is kept is a position, whoever reads it.
+        // Checks on the way in as well, so whatever is kept is a position whoever reads it.
         val kept = position.within(pageCount = null)
         activityDao.setReadingPosition(uuid, page = kept.pageIndex, offset = kept.offset)
     }

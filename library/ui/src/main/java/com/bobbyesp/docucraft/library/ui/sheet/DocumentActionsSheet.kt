@@ -80,8 +80,8 @@ internal enum class ActionImportance {
 }
 
 /**
- * @property fullWidth Takes a row to itself. For an action whose name does not fit in a cell of the
- *   grid, where it would be cut short.
+ * @property fullWidth Takes a row to itself, for an action whose name does not fit in a cell of the
+ *   grid and would be cut short.
  */
 @Immutable
 internal data class DocumentAction(
@@ -94,8 +94,8 @@ internal data class DocumentAction(
 
 /**
  * @param stacked whether there is room to put the header above the actions rather than beside them.
- *   Decided by whoever owns the container — this used to read the device's orientation, which is a
- *   different question and only happens to give the same answer on a phone.
+ *   Decided by whoever owns the container, because the device's orientation answers a different
+ *   question.
  */
 @Composable
 fun DocumentActionsContent(
@@ -165,7 +165,7 @@ fun DocumentActionsContent(
 
 /**
  * The actions for a document of another app. It is only referred to, so the one thing to do to it
- * is to stop: nothing here reaches its file.
+ * is to stop, and nothing here reaches its file.
  *
  * @param stacked as in [DocumentActionsContent].
  */
@@ -221,7 +221,7 @@ fun LinkedDocumentActionsContent(
     }
 }
 
-/** No preview: another app's file is not read to draw one. Its name, and whose it is. */
+/** No preview, since another app's file is not read to draw one. Its name, and whose it is. */
 @Composable
 private fun LinkedDocumentHeader(document: Document.Linked, modifier: Modifier = Modifier) {
     Column(
@@ -278,8 +278,7 @@ private fun rememberDocumentActions(
                 importance = ActionImportance.SECONDARY,
                 action = onModifyFields,
             ),
-            // What organizes the document, in a row of its own kind. The star is filled once
-            // the document is a favorite.
+            // What organizes the document, in a row of its own kind.
             DocumentAction(
                 icon = if (isFavorite) Icons.Rounded.Star else Icons.Rounded.StarBorder,
                 title = DesignsystemR.string.favorite,

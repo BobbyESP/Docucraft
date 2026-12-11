@@ -44,8 +44,8 @@ object DocucraftShapeDefaults {
      * The resting shape for the item at [index] of [count] in a grouped list, with the list's
      * pressed, selected, focused and hovered shapes on top.
      *
-     * Not [ListItemDefaults.segmentedShapes]: its outer corners are the list token's, a step
-     * smaller than the ones above, which every grouped surface in the app shares.
+     * It differs from [ListItemDefaults.segmentedShapes], whose outer corners are the list token's
+     * and a step smaller than the ones above, which every grouped surface in the app shares.
      */
     @Composable
     fun segmentedListItemShapes(index: Int, count: Int): ListItemShapes =

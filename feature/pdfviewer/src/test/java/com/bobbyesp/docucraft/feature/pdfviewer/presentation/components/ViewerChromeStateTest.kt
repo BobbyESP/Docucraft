@@ -29,7 +29,7 @@ class ViewerChromeStateTest {
         assertTrue(chrome.isVisible)
     }
 
-    /** A small wobble back and forth must not make the bars flicker. */
+    // A small wobble back and forth must not make the bars flicker.
     @Test
     fun `changing direction starts the count again`() {
         chrome.onScrolled(-50f)

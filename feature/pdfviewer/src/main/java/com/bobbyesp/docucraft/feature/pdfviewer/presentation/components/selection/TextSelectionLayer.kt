@@ -62,9 +62,9 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 /**
- * A selection being dragged by a long press or a handle: one end (the anchor) stays and the other
- * follows a point on screen. Near the content area's top or bottom the document scrolls under that
- * point, so the selection reaches pages not on screen even while the finger holds still.
+ * A selection being dragged by a long press or a handle, where one end (the anchor) stays and the
+ * other follows a point on screen. Near the content area's top or bottom the document scrolls under
+ * that point, so the selection reaches pages not on screen even while the finger holds still.
  */
 @Stable
 class SelectionDrag
@@ -73,7 +73,7 @@ internal constructor(
     private val scope: CoroutineScope,
     private val haptics: HapticFeedback,
 ) {
-    /** Whether a drag is under way; the toolbar keeps out of the way meanwhile. */
+    /** Whether a drag is under way, in which case the toolbar keeps out of the way. */
     var isActive by mutableStateOf(false)
         private set
 
@@ -93,7 +93,7 @@ internal constructor(
 
     /**
      * Starts growing [anchor] towards [at] (viewer pixels) from [current]. The anchor stays
-     * selected: the long-pressed word, or the end a handle does not move.
+     * selected, being the long-pressed word or the end a handle does not move.
      */
     fun start(anchor: DocumentSelection, current: DocumentSelection, at: Offset) {
         this.anchor = anchor
@@ -145,10 +145,8 @@ internal constructor(
         }
     }
 
-    /**
-     * Pixels per second to scroll by, faster the deeper into an edge zone: down near the top, up
-     * near the bottom.
-     */
+    // Pixels per second to scroll by, faster the deeper into an edge zone, with the document
+    // moving down near the top and up near the bottom.
     private fun edgeSpeed(y: Float): Float {
         if (edgeZone <= 0f || contentBottom <= contentTop) return 0f
         val intoTop = (contentTop + edgeZone - y) / edgeZone
@@ -175,7 +173,8 @@ fun rememberSelectionDrag(state: PdfViewerState): SelectionDrag {
  *
  * @param contentTop Where the content area starts, below the top bar.
  * @param contentBottomInset How much of the viewer's bottom the bottom bar covers.
- * @param nightMode Whether the pages are drawn inverted; the usual selection color hardly shows.
+ * @param nightMode Whether the pages are drawn inverted, where the usual selection color hardly
+ *   shows.
  */
 @Composable
 fun PdfOverlayScope.TextSelectionLayer(
@@ -206,7 +205,8 @@ fun PdfOverlayScope.TextSelectionLayer(
         }
     }
 
-    // The viewer's own coordinates: where handles report the finger and the toolbar is placed from.
+    // The viewer's own coordinates, where handles report the finger and the toolbar is placed
+    // from.
     Spacer(
         Modifier.matchParentSize().onPlaced {
             viewer = it
@@ -276,7 +276,7 @@ fun PdfOverlayScope.TextSelectionLayer(
 }
 
 /**
- * A selection handle: a drop whose point sits on the text, in a 48 dp touch target. Dragging
+ * A selection handle, a drop whose point sits on the text, in a 48 dp touch target. Dragging
  * reports the finger in viewer coordinates and keeps the finger-to-text offset, so the text point
  * does not jump to the finger.
  */
@@ -316,8 +316,8 @@ private fun PdfOverlayScope.SelectionHandle(
                         return viewerCoordinates.localPositionOf(handle, local)
                     }
                     awaitEachGesture {
-                        // Taken at once, with no slop: a handle exists to be dragged, and the
-                        // viewer yields a touch whose down was consumed (E2).
+                        // Taken at once with no slop, because a handle exists to be dragged and
+                        // the viewer yields a touch whose down was consumed (E2).
                         val down = awaitFirstDown(requireUnconsumed = false)
                         down.consume()
                         val finger = inViewer(down.position) ?: return@awaitEachGesture
@@ -443,11 +443,11 @@ private fun selectionInRoot(
  */
 private fun tipFraction(isStart: Boolean) = if (isStart) 0.75f else 0.25f
 
-/** The alignment point matching [tipFraction], at the top: where a handle meets its text. */
+/** The alignment point matching [tipFraction], at the top, where a handle meets its text. */
 private val StartHandlePoint = BiasAlignment(horizontalBias = 0.5f, verticalBias = -1f)
 private val EndHandlePoint = BiasAlignment(horizontalBias = -0.5f, verticalBias = -1f)
 
-/** A selection of nothing at [at]: what a handle grows from, the end it does not move. */
+/** An empty selection at [at], standing for the end a handle does not move. */
 private fun caret(at: TextCaret) = DocumentSelection(at, at)
 
 private const val NightHighlightAlpha = 0.45f

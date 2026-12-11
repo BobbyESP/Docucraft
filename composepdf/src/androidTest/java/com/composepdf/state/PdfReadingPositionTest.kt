@@ -25,9 +25,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * The reading position a host can keep: read from the state, and handed back to open a document
- * where it was left (`docs/pdf-engine.md`). The engine keeps it across a recreation by itself; this
- * is the same position for a host that wants to keep it for longer.
+ * The reading position a host can keep, read from the state and handed back to open a document
+ * where it was left (`docs/pdf-engine.md`). The engine keeps it across a recreation by itself, and
+ * this is the same position for a host that wants to keep it for longer.
  */
 @RunWith(AndroidJUnit4::class)
 class PdfReadingPositionTest {
@@ -54,7 +54,7 @@ class PdfReadingPositionTest {
         rule.runOnIdle { assertPosition(PdfReadingPosition(12, 0.5f), state.readingPosition) }
     }
 
-    // What a host does: read where the reader is, and open the document there another day.
+    // A host reads where the reader is and opens the document there another day.
     @Test
     fun aPositionReadFromOneViewerOpensAnotherOnTheSameLine() {
         val first = open()

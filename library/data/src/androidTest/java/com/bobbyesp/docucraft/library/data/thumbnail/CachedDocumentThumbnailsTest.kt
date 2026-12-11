@@ -36,10 +36,8 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/**
- * The cache of previews against real files and the platform's renderer: whether a preview is drawn,
- * where it ends up, and that it is a picture the image loader can show.
- */
+// Runs against real files and the platform's renderer to check whether a preview is drawn, where
+// it ends up, and that it is a picture the image loader can show.
 @RunWith(AndroidJUnit4::class)
 class CachedDocumentThumbnailsTest {
 
@@ -96,7 +94,7 @@ class CachedDocumentThumbnailsTest {
         assertTrue("Previews belong in the cache directory", location.value.startsWith(cache.path))
     }
 
-    // A PDF page has no background of its own unless it paints one: left as it is rendered, the
+    // A PDF page has no background of its own unless it paints one, so left as it is rendered the
     // paper is transparent and takes the colour of whatever is behind the preview.
     @Test
     fun aPageIsDrawnOnWhitePaper() = runBlocking {
@@ -130,7 +128,7 @@ class CachedDocumentThumbnailsTest {
         assertEquals(1, renderer.pagesDrawn)
     }
 
-    // The old one shows content the document no longer has, and nothing will ask for it again.
+    // The old one shows content the document does not have, and nothing will ask for it again.
     @Test
     fun aPreviewOfNewContentReplacesTheOneOfTheOldContent() = runBlocking {
         val old = checkNotNull(thumbnails.get(DocumentThumbnail(uuid, contentVersion = 1)))
@@ -142,7 +140,7 @@ class CachedDocumentThumbnailsTest {
         assertEquals(1, cache.listFiles()?.size)
     }
 
-    // That a preview is missing is never an error: there is just nothing to show.
+    // A missing preview is never an error, because there is just nothing to show.
     @Test
     fun aDocumentWhoseFileIsGoneHasNoPreview() = runBlocking {
         documentFile.delete()
@@ -166,7 +164,7 @@ class CachedDocumentThumbnailsTest {
         assertEquals(listOf(other), cache.listFiles().orEmpty().toList())
     }
 
-    // What a screen does: it hands the loader the document's own model.
+    // What a screen does is hand the loader the document's own model.
     @Test
     fun theImageLoaderShowsAPreviewGivenTheDocumentsModel() = runBlocking {
         val loader = loaderWithPreviews()
@@ -186,7 +184,7 @@ class CachedDocumentThumbnailsTest {
     private fun request(thumbnail: DocumentThumbnail): ImageRequest =
         ImageRequest.Builder(context).data(thumbnail).build()
 
-    /** The real renderer, counting how many pages it was asked to draw. */
+    // The real renderer, counting how many pages it was asked to draw.
     private class CountingRenderer(private val renderer: DocumentOperationsService) :
         DocumentOperationsService {
         @Volatile var pagesDrawn = 0

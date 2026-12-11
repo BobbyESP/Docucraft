@@ -12,15 +12,13 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
 /**
- * One run of the upkeep. What is purged and what is reconciled are the use cases'; this only gives
- * them somewhere to run.
+ * One run of the library's upkeep, the bin's purge and the reconciliation, under WorkManager.
  *
- * Each part runs whether or not the other failed, and the work ends well either way: it runs again
- * tomorrow, and neither part depends on what the last run got done.
+ * Each part runs whether or not the other failed, and the run succeeds either way because the work
+ * comes again the next day and neither part depends on what the last run got done.
  *
- * WorkManager stores this class's name with the scheduled work, and runs nothing it cannot find by
- * it: the work is kept on its schedule (`KEEP`), so a new name would leave the upkeep failing every
- * day. It keeps its name and package, which are not this module's.
+ * WorkManager stores this class's name with the scheduled work and runs nothing it cannot find by
+ * it, and the work is kept on its schedule (`KEEP`), so the class keeps its name and package.
  */
 class LibraryMaintenanceWorker(context: Context, parameters: WorkerParameters) :
     CoroutineWorker(context, parameters), KoinComponent {

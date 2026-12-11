@@ -141,7 +141,7 @@ class FakeFoldersRepository(
 
     override suspend fun delete(uuid: String) {
         val folder = getFolder(uuid) ?: return
-        // A local: Folder is another module's, so its property is not smart-cast.
+        // A local, because Folder is another module's and its property is not smart-cast.
         val parent = folder.parentUuid
         folders.update { all ->
             all.filterNot { it.uuid == uuid }

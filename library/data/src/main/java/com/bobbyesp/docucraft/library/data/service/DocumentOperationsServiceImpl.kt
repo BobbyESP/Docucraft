@@ -20,7 +20,7 @@ import java.io.FileOutputStream
 class DocumentOperationsServiceImpl(private val context: Context) : DocumentOperationsService {
 
     override fun pageCount(document: File): Int? {
-        // Asked of the file before the renderer is: one that is plainly not a PDF is answered
+        // Checks the file before opening a renderer so that one plainly not a PDF is answered
         // without opening anything.
         if (!document.startsAsAPdf()) return null
 
@@ -34,7 +34,6 @@ class DocumentOperationsServiceImpl(private val context: Context) : DocumentOper
         }
     }
 
-    /** A PDF says so near its beginning: `%PDF-`, within its first kilobyte. */
     private fun File.startsAsAPdf(): Boolean =
         try {
             inputStream().use { input ->
@@ -94,8 +93,8 @@ class DocumentOperationsServiceImpl(private val context: Context) : DocumentOper
         format: Bitmap.CompressFormat,
         quality: Int,
     ): Boolean {
-        // Only the drawing is done with the renderer: nothing else in the app draws a page until
-        // it is given back, on the versions that cannot draw two at once.
+        // Holds the renderer only for the drawing, because on the versions that cannot draw two at
+        // once nothing else in the app draws a page until it is released.
         val bitmap =
             PdfRenderers.use(context, descriptor) { renderer ->
                 if (pageIndex !in 0 until renderer.pageCount) {
@@ -108,9 +107,9 @@ class DocumentOperationsServiceImpl(private val context: Context) : DocumentOper
 
                 renderer.openPage(pageIndex).use { page ->
                     createBitmap(page.width, page.height).also { bitmap ->
-                        // The paper. A page paints only what is printed on it, so without this it
-                        // comes out transparent and takes the colour of whatever the image is
-                        // shown over.
+                        // Fills the paper first because a page paints only what is printed on it,
+                        // so it would come out transparent and take the colour of whatever the
+                        // image is shown over.
                         bitmap.eraseColor(Color.WHITE)
                         page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
                     }

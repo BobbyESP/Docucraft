@@ -21,14 +21,15 @@ class AndroidExternalDocumentAccess(context: Context) : ExternalDocumentAccess {
 
     override fun keep(document: ContentRef): Boolean {
         val uri = document.value.toUri()
-        // A file path is not lent: there is nothing to keep.
+        // A file path is not lent, so there is nothing to keep.
         if (uri.scheme != ContentResolver.SCHEME_CONTENT) return false
 
         // A provider that does not offer it says so by throwing.
         runCatching {
             resolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        // Asked, not assumed from the call above: what counts is whether the grant is held.
+        // Asks for the grant rather than assuming it from the call above, since what counts is
+        // whether it is held.
         return resolver.persistedUriPermissions.any { it.uri == uri && it.isReadPermission }
     }
 

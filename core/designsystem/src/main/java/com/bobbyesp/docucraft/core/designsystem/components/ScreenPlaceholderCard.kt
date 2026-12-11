@@ -48,8 +48,8 @@ import com.bobbyesp.docucraft.core.designsystem.theme.DocucraftTheme
 /**
  * What a screen shows instead of its content: nothing there yet, nothing matching, or an error.
  *
- * A tonal container and no border or shadow: it sits on the page like any other grouped surface,
- * and the slowly turning shape behind the icon is what draws the eye, not chrome around it.
+ * It is a tonal container with no border or shadow, so it sits on the page like any other grouped
+ * surface and the slowly turning shape behind the icon draws the eye.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -65,8 +65,8 @@ fun ScreenPlaceholderCard(
 ) {
     val colorScheme = MaterialTheme.colorScheme
 
-    // Container and content roles in their pairs, so the icon stays legible under dynamic color
-    // and the higher contrast levels.
+    // Uses container and content roles in pairs so the icon stays legible under dynamic color and
+    // the higher contrast levels.
     val shapeColor = if (isError) colorScheme.errorContainer else colorScheme.primaryContainer
     val onShapeColor = if (isError) colorScheme.onErrorContainer else colorScheme.onPrimaryContainer
 

@@ -53,7 +53,6 @@ class SaveAndDeleteScanTest {
     private val searchIndex: SearchIndex = koin.get()
     private val database: DocumentsDatabase = koin.get()
 
-    /** Where the scanner would leave its PDF. */
     private val scanned = File(context.cacheDir, "save-test-scan.pdf")
     private val saved = mutableListOf<String>()
 
@@ -76,7 +75,7 @@ class SaveAndDeleteScanTest {
         assertEquals(scanned.length(), document.sizeBytes)
         assertEquals(3, document.pageCount)
 
-        // What the viewer and other apps are given: the provider's URI, which has to open.
+        // The viewer and other apps are given the provider's URI, which has to open.
         val location = document.location.value.toUri()
         assertArrayEquals(
             scanned.readBytes(),
@@ -94,7 +93,7 @@ class SaveAndDeleteScanTest {
         val document = save(reportedPages = 3)
 
         assertEquals(
-            // How many of them are still to be read is not asked: reading starts at once.
+            // How many of them are still to be read is not asked, since reading starts at once.
             listOf("SCAN|3|AVAILABLE|3"),
             rows(
                 "SELECT d.origin, d.page_count, a.availability, s.pages " +
@@ -106,7 +105,7 @@ class SaveAndDeleteScanTest {
         )
     }
 
-    // A scanner that does not say how many pages it captured: they are counted in the file.
+    // A scanner that does not say how many pages it captured, so the pages are counted in the file.
     @Test
     fun theAppCountsThePagesWhenTheScannerDoesNot() = runBlocking {
         val document = save(reportedPages = 0)
@@ -139,15 +138,15 @@ class SaveAndDeleteScanTest {
             // Typed without its accent, as the index folds them.
             assertTrue(searchIndex.search("pinguino").any { it.documentUuid == document.uuid })
         } else {
-            // The platform cannot read a PDF's text here: the pages wait for text recognition.
+            // The platform cannot read a PDF's text here, so the pages wait for text recognition.
             assertEquals(List(3) { "OCR_DISABLED" }, statuses)
             assertFalse(searchIndex.search("pinguino").any { it.documentUuid == document.uuid })
         }
     }
 
     // The real recognizer over a real PDF, through the app's own graph. What it reads depends on
-    // the device: where the platform reads the PDF's text, only the image-only page is left to
-    // recognition, and it holds no words; where it does not, every page is recognized.
+    // the device. Where the platform reads the PDF's text, only the image-only page is left to
+    // recognition, and it holds no words. Where it does not, every page is recognized.
     @Test
     fun withRecognitionOnThePagesThePlatformCannotReadAreReadFromTheirImage() = runBlocking {
         val document = save(reportedPages = 3, fixture = "mixed-text-and-scanned.pdf")
@@ -181,14 +180,14 @@ class SaveAndDeleteScanTest {
         assertTrue(searchIndex.search("texto real").any { it.documentUuid == document.uuid })
     }
 
-    // Deleting is two steps now. The first keeps everything, the file too; only deleting it from
-    // the bin takes it all.
+    // Deleting takes two steps. Moving to the bin keeps everything, the file too; only deleting
+    // from the bin takes it all.
     @Test
     fun deletingSendsToTheBinAndDeletingFromTheBinTakesTheFileAndEverythingKept() = runBlocking {
         val document = save(reportedPages = 3)
         val file = File(context.filesDir, document.filePath)
 
-        // Not in the bin yet: it cannot be deleted for good.
+        // It is not in the bin yet, so it cannot be deleted for good.
         assertFalse(deleteFromBin(document))
         assertTrue(moveToBin(document.uuid))
         assertTrue(file.exists())

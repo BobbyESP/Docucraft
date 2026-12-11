@@ -42,15 +42,10 @@ import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
 /**
- * Acting on one document: the grid of actions, and editing or deleting from it.
+ * The grid of actions on one document, and editing and deleting from it, as overlay destinations.
  *
- * All three are overlays over whatever the catalogue is showing, so they are declared as ordinary
- * destinations and left to [OverlaySceneStrategy] to place. Nothing here knows how wide the window
- * is; the strategy decides between a sheet and a dialog and says which it chose, and the only
- * difference that makes is which body a destination renders.
- *
- * The actions grid asks for a sheet whatever the window, which is what it was before: a row of
- * choices reads as a sheet on any size, and turning it into a dialog would only shrink it.
+ * [OverlaySceneStrategy] chooses between a sheet and a dialog. The actions grid always asks for a
+ * sheet because a row of choices reads as a sheet at any size.
  */
 fun EntryProviderScope<NavKey>.documentActionsSection(navigator: Navigator) {
     entry<DocumentActions>(
@@ -92,9 +87,8 @@ fun EntryProviderScope<NavKey>.documentActionsSection(navigator: Navigator) {
         val state by viewModel.state.collectAsStateWithLifecycle()
         val document = state.document ?: return@entry
 
-        // Held here rather than in the ViewModel because it is what has been typed, not what the
-        // document is; `rememberSaveable` carries it through process death and through the sheet
-        // becoming a dialog when the window changes shape mid-edit.
+        // Held here because it is what has been typed, not what the document is.
+        // rememberSaveable keeps it across process death and a sheet becoming a dialog mid-edit.
         var title by rememberSaveable(key.documentUuid) { mutableStateOf(document.title.orEmpty()) }
         var description by
             rememberSaveable(key.documentUuid) { mutableStateOf(document.description.orEmpty()) }
@@ -152,10 +146,7 @@ fun EntryProviderScope<NavKey>.documentActionsSection(navigator: Navigator) {
     }
 }
 
-/**
- * One ViewModel per navigation entry, courtesy of the entry-scoped `ViewModelStoreOwner`: each
- * overlay follows its own document and is cleared when it is popped.
- */
+/** One ViewModel per navigation entry, so each overlay is cleared when it is popped. */
 @Composable
 private fun documentActionsViewModel(
     entry: NavKey,
@@ -182,12 +173,12 @@ private fun HandleDocumentActionsEffects(
     LaunchedEffect(viewModel) {
         viewModel.effects.collectLatest { effect ->
             when (effect) {
-                // This overlay, not whatever is on top of the stack. They are the same thing
-                // right up until they are not, and `goBack` cannot tell the difference.
+                // Removes this overlay rather than the top of the stack, which `goBack` cannot tell
+                // apart while another destination is opening.
                 DocumentActionsEffect.Close -> currentNavigator.removeDestination(entry)
 
-                // The document is gone, so every overlay standing on it goes with it — the delete
-                // confirmation and, underneath it, the actions grid.
+                // The document is gone, so the delete confirmation and the actions grid beneath it
+                // close with it.
                 DocumentActionsEffect.CloseAll ->
                     currentNavigator.goBackWhile { it.isDocumentOverlay }
             }

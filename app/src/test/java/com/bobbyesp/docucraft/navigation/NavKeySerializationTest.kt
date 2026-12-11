@@ -28,15 +28,11 @@ import org.junit.Assert.assertNotNull
 import org.junit.Test
 
 /**
- * Guards the one thing about navigation keys that nothing else would catch: they are restored by
- * reflection, not by code anyone can read.
+ * Guards what nothing else catches about navigation keys, which are restored by reflection.
  *
- * `rememberNavBackStack` saves the back stack through `NavKeySerializer`, which writes a key's
- * fully qualified class name and reads it back with `Class.forName(name).kotlin.serializer()`. A
- * key that R8 renames, or that quietly loses its `@Serializable`, keeps compiling and keeps working
- * right up until the process is killed with that key on the stack — in release builds only.
- *
- * This performs exactly that lookup, so the break surfaces here instead of on someone's device.
+ * `NavKeySerializer` writes a key's class name and reads it back with
+ * `Class.forName(name).kotlin.serializer()`. A key that R8 renames, or loses its `@Serializable`,
+ * still compiles, and fails only when a release build is killed with that key on the stack.
  */
 class NavKeySerializationTest {
 
@@ -57,10 +53,8 @@ class NavKeySerializationTest {
         allKeys.forEach { key -> assertEquals("Round trip changed $key", key, roundTrip(key)) }
     }
 
-    /**
-     * Data objects and data classes come back by different routes — one by `INSTANCE`, the other
-     * through a generated serializer — and only the second can lose its arguments on the way.
-     */
+    // Data objects come back through INSTANCE, data classes through a generated serializer, and
+    // only the second can lose its arguments.
     @Test
     fun `a key carrying an argument restores that argument`() {
         val restored = roundTrip(PdfViewer(documentUuid = "a-document-uuid"))
@@ -82,16 +76,12 @@ class NavKeySerializationTest {
         return Json.decodeFromString(serializer, Json.encodeToString(serializer, key))
     }
 
-    /** The same lookup that `NavKeySerializer.deserialize` performs. */
     @OptIn(InternalSerializationApi::class)
     private fun serializerForClassName(className: String): KSerializer<out Any> =
         Class.forName(className).kotlin.serializer()
 
     private companion object {
-        /**
-         * Listed by hand rather than found by scanning the classpath: a key nobody remembered to
-         * add here is a key nobody thought about, and that is worth catching in review.
-         */
+        // Listed by hand, so that a key nobody added here is caught in review.
         val allKeys: List<NavKey> =
             listOf(
                 Home,

@@ -22,21 +22,11 @@ import kotlinx.coroutines.withContext
  * Process-scoped [ActivityResultHost] that the current Activity lends itself to.
  *
  * The Activity calls [attach] once it has registered a launcher, [deliver] when a result arrives,
- * and [detach] on the way out. Callers that arrive while no Activity is attached — a request made
- * during a configuration change, say — suspend until one is, instead of failing.
+ * and [detach] on the way out. A caller that arrives while none is attached suspends until one is.
  *
- * ### Surviving the process
- *
- * Whatever was launched runs in another process, so the system is free to kill this one while it is
- * in the background. `registerForActivityResult` handles its half: the registry stores pending
- * requests in the Activity's saved state and re-delivers once the Activity is recreated. What it
- * cannot do is find the coroutine that was waiting, because that died with the process.
- *
- * So a result that arrives with nobody waiting is **buffered** rather than dropped, and whoever
- * comes back looking for it calls [awaitPendingResult]. [hasPendingLaunch] is what tells a caller
- * apart from one asking about a session that never existed; the Activity is expected to carry it
- * through its own saved state, which is the same mechanism that preserves the registry's pending
- * request. The two therefore survive, or fail to, together.
+ * The scan runs in another process, so the system may kill this one meanwhile. The registry
+ * re-delivers the result, but the coroutine that waited is gone, so a result that arrives with
+ * nobody waiting is buffered for [awaitPendingResult]. See docs/scanning.md.
  */
 class ActivityResultHostImpl : ActivityResultHost {
 
@@ -51,7 +41,6 @@ class ActivityResultHostImpl : ActivityResultHost {
     private val oneAtATime = Mutex()
     private val waiting = AtomicReference<CompletableDeferred<ActivityResult>?>(null)
 
-    /** A result that arrived with nobody waiting for it. */
     private val orphaned = AtomicReference<ActivityResult?>(null)
 
     private val launchOutstanding = AtomicBoolean(false)
@@ -77,8 +66,8 @@ class ActivityResultHostImpl : ActivityResultHost {
     /**
      * Tells a rebuilt host that a launch was outstanding when the process went away.
      *
-     * Ignored once a result is already in hand: the registry re-delivers during the Activity's
-     * `onCreate`, which can happen before the Activity gets around to restoring this.
+     * Ignored once a result is already in hand, because the registry re-delivers during the
+     * Activity's `onCreate`, which can happen before the Activity restores this.
      */
     fun restorePendingLaunch(pending: Boolean) {
         if (pending && orphaned.get() == null) launchOutstanding.set(true)
@@ -98,8 +87,8 @@ class ActivityResultHostImpl : ActivityResultHost {
         oneAtATime.withLock {
             val launcher = awaitBinding().launcher
 
-            // Anything left over belongs to a session nobody claimed; it must not be mistaken for
-            // the answer to this one.
+            // Anything left over belongs to a session nobody claimed, so it must not be mistaken
+            // for the answer to this one.
             orphaned.set(null)
 
             val result = CompletableDeferred<ActivityResult>()

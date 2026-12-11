@@ -37,13 +37,11 @@ import kotlinx.coroutines.withContext
  * A PDF's own text layer and links, read through the platform's `PdfRenderer` (API 35+). Below API
  * 35 every page is [PageContentResult.Unsupported] and the document is not even opened (D1).
  *
- * It opens its own renderer rather than borrowing the viewer's: content can then be read without a
- * screen, and never competes with drawing for the engine's renderers.
- *
- * `getTextContents()` gives a page's text as one block without geometry, so each word is measured
- * by selecting it by character index (`selectContent`). That costs about 0.1 ms a word, so a page
- * is read once, off the main thread, and kept in a small cache for the session. What the platform
- * was found to report is summarized in `docs/text-and-links.md`.
+ * It opens its own renderer rather than borrowing the viewer's, so content can be read without a
+ * screen and never competes with drawing. `getTextContents()` gives a page's text as one block
+ * without geometry, so each character is measured by selecting it by index (`selectContent`). That
+ * costs about 0.1 ms a character, so a page is read once, off the main thread, and cached for the
+ * session. See docs/text-and-links.md.
  *
  * @param sdkInt The platform version, for tests of the fallback.
  */
@@ -87,8 +85,8 @@ class PlatformPageContentProvider(
     }
 
     /**
-     * The file again, for [DocumentLinks]: a descriptor of its own, so reading it never moves the
-     * renderer's. Without it the document still shows, only without its internal links.
+     * Opens the file again for [DocumentLinks], on a descriptor of its own so that reading it never
+     * moves the renderer's. Without it the document still shows, only without internal links.
      */
     private fun openLinks(document: DocumentSource): DocumentLinks? =
         try {
@@ -164,8 +162,8 @@ private class PlatformSession(
     }
 
     /**
-     * Closes now if no page is being read, otherwise as soon as it is: [page] checks after letting
-     * go of the lock, and whoever gets the lock last closes.
+     * Closes now if no page is being read, otherwise as soon as it is finished. [page] checks after
+     * letting go of the lock, and whoever gets the lock last closes.
      */
     override fun close() {
         closeRequested = true
@@ -198,8 +196,8 @@ private class PlatformSession(
         }
 
     /**
-     * @param internalLinks Read from the file: the platform's `getGotoLinks()` reports none, for
-     *   any form of internal link (see `PlatformContentTest`), so it is not asked.
+     * @param internalLinks Read from the file because the platform's `getGotoLinks()` reports none
+     *   for any form of internal link (see `PlatformContentTest`).
      */
     private fun PdfRenderer.Page.content(
         internalLinks: List<PageLink.Internal>
@@ -256,14 +254,14 @@ private class PlatformSession(
             ?.reduceOrNull { union, rect -> RectF(union).apply { union(rect) } }
 }
 
-/** Below API 35 (D1). */
+/** Answers every page as unsupported below API 35 (D1). */
 private object UnsupportedSession : PageContentSession {
     override suspend fun page(index: Int): PageContentResult = PageContentResult.Unsupported
 
     override fun close() = Unit
 }
 
-/** A document that could not be opened: every page says why. */
+/** A document that could not be opened, so every page says why. */
 private class FailedSession(private val cause: Throwable) : PageContentSession {
     override suspend fun page(index: Int): PageContentResult = PageContentResult.Failed(cause)
 

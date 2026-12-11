@@ -96,17 +96,13 @@ import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 
 /**
- * What the user sees as the scanner closes: a screen of its own, risen over Home, with the page
- * they just scanned and the few things worth saying about it while they still know what it is.
+ * The review shown as the scanner closes, built from Home's app bar, section headers, grouped lists
+ * and floating bottom actions. It holds the scan card, title and description, suggestions where any
+ * are made, and its folder, tags and text recognition.
  *
- * Built from what Home is built from, so that it reads as the same app: its app bar, its section
- * headers, its grouped lists and its actions floating at the bottom. Top to bottom: the scan as a
- * card; its title and description, typed in the same fields that edit a document later; what was
- * suggested for it, where anything makes suggestions; and where it goes, the tags it carries and
- * whether its text is recognized. Leaving and saving float at the bottom, where the thumb is.
- * Leaving is always there and costs nothing: the scan is already saved.
+ * Skipping is always available and costs nothing because the scan is already saved.
  *
- * @param fields What has been typed, with what is wrong with it.
+ * @param fields what has been typed, with what is wrong with it
  */
 @Composable
 fun ScanReviewScreen(
@@ -128,8 +124,7 @@ fun ScanReviewScreen(
     val scrollState = rememberScrollState()
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
-    // The review's content, recorded for what floats over it: the app bar frosts it, and the
-    // actions at the bottom are lifted off it by their halo.
+    // Recorded for the app bar to frost and for the bottom actions' halo.
     val hazeState = rememberHazeState()
 
     Scaffold(
@@ -169,18 +164,17 @@ fun ScanReviewScreen(
                     .padding(vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            // A form as wide as a tablet is hard to read across, so it keeps to a column.
+            // Keeps the form to a column, because a tablet-wide form is hard to read across.
             Column(modifier = Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()) {
                 val context = LocalContext.current
                 DocumentHeroCard(
-                    // Named as it is typed, so that the card shows what the document will be.
+                    // Follows the typed title so the card shows what the document will be.
                     name = fields.title.trim().ifBlank { document.originalName },
                     thumbnail = document.thumbnail,
                     modifier = Modifier.padding(horizontal = 16.dp),
-                    // Marked as saved, which it already is.
                     badge = Icons.Rounded.Check,
                 ) {
-                    // What is not known of the scan is left out, rather than shown as zero.
+                    // An unknown page count is left out rather than shown as zero.
                     document.pageCount?.let { pages ->
                         DocumentHeroFact(
                             icon = Icons.Rounded.FileCopy,
@@ -242,15 +236,13 @@ fun ScanReviewScreen(
     }
 }
 
-/** How wide the review grows on a large window. */
 private val ContentMaxWidth = 640.dp
 
 /**
- * Leaving the scan as it came, or keeping what was typed: floating over the review as Home's search
- * and scan float over its list, and lifted off it by the same halo. Above the keyboard when it is
- * up, so that a title is typed and saved without closing it first.
+ * Skip and save, floating over the review like Home's actions and above the keyboard, so a title is
+ * typed and saved without closing it first.
  *
- * @param hazeState Where the content they float over is recorded.
+ * @param hazeState where the content they float over is recorded
  */
 @Composable
 private fun ReviewActions(
@@ -281,7 +273,7 @@ private fun ReviewActions(
                 onClick = onSkip,
                 shapes = ButtonDefaults.shapes(),
                 modifier = Modifier.heightIn(min = height),
-                // The shadow they keep where there is no halo to lift them.
+                // Keeps the shadow where there is no halo to lift the buttons.
                 elevation =
                     if (haloSupported) null
                     else
@@ -301,8 +293,7 @@ private fun ReviewActions(
                 shapes = ButtonDefaults.shapes(),
                 enabled = canSave,
                 modifier = Modifier.weight(1f).heightIn(min = height),
-                // Material's disabled container is see-through, and this one has the form
-                // scrolling beneath it.
+                // Material's disabled container is see-through, and the form scrolls beneath it.
                 colors =
                     ButtonDefaults.buttonColors(
                         disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest
@@ -334,9 +325,8 @@ private fun ReviewActions(
 private val FallbackElevation = 6.dp
 
 /**
- * Where the scan goes, the tags it carries and whether its text is recognized: one grouped list, as
- * the documents of Home are. The folder is shown by its own badge, in its own color, and the tags
- * by their dots, so that both are recognized here as they are there.
+ * The scan's folder, tags and text recognition as one grouped list. The folder and tags use the
+ * same badge and dots as elsewhere, so they are recognized here.
  */
 @Composable
 private fun Organization(
@@ -433,10 +423,7 @@ private fun Organization(
 
 private val BadgeSize = 40.dp
 
-/**
- * An icon on a round badge, the size of the folder's beside it. Round, because the folder's shape
- * is what says it is a folder.
- */
+/** An icon on a round badge, whose shape differs from the folder's so it is not read as one. */
 @Composable
 private fun IconBadge(icon: ImageVector) {
     Box(
@@ -455,7 +442,6 @@ private fun IconBadge(icon: ImageVector) {
     }
 }
 
-/** Says that a row opens something over the review, rather than changing where it is. */
 @Composable
 private fun OpensIndicator() {
     Icon(
@@ -466,11 +452,10 @@ private fun OpensIndicator() {
 }
 
 /**
- * What was proposed for the document, each part taken with a tap, or why nothing was. Nothing at
- * all where nothing makes suggestions.
+ * What was proposed for the document, each part taken with a tap, or why nothing was. It shows
+ * nothing where nothing makes suggestions.
  *
- * @param currentTags The tags the document has, so that a suggested one it already carries is not
- *   offered again.
+ * @param currentTags the document's tags, so that a suggested one it carries is not offered again
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable

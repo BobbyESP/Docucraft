@@ -21,7 +21,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Tags against a real database, where the cascades and the unique names are. */
+// Runs against a real database because the cascades and the unique names are there.
 @RunWith(AndroidJUnit4::class)
 class TagsRepositoryImplTest {
 
@@ -41,8 +41,6 @@ class TagsRepositoryImplTest {
     fun closeDatabase() {
         database.close()
     }
-
-    // --- names ---
 
     // Typing "facturas " when "Facturas" exists is asking for that tag, not for a second one.
     @Test
@@ -82,8 +80,6 @@ class TagsRepositoryImplTest {
 
         assertEquals("terracotta", tags.observeTags().first().single().color)
     }
-
-    // --- tagging ---
 
     @Test
     fun aDocumentCanHaveSeveralTagsAndATagSeveralDocuments() = runBlocking {
@@ -135,8 +131,6 @@ class TagsRepositoryImplTest {
         assertEquals(0, db.long("SELECT COUNT(*) FROM document_tags"))
     }
 
-    // --- finding by tags ---
-
     @Test
     fun documentsAreFoundByHavingEveryOneOfTheTagsAskedFor() = runBlocking {
         document("both")
@@ -169,8 +163,6 @@ class TagsRepositoryImplTest {
         assertEquals(listOf("Facturas"), tagsOf("binned"))
     }
 
-    // --- deleting ---
-
     @Test
     fun deletingATagTakesItOffItsDocumentsAndLeavesThem() = runBlocking {
         document("one")
@@ -197,9 +189,7 @@ class TagsRepositoryImplTest {
         assertEquals(listOf("Facturas"), tags.observeTags().first().map { it.name })
     }
 
-    // --- sections in Home ---
-
-    // Written at once: no two tags are ever left with the same place.
+    // Written at once, so no two tags are ever left with the same place.
     @Test
     fun theTagsChosenForHomeHaveTheOrderTheyWereGivenAndTheRestHaveNone() = runBlocking {
         tags.getOrCreate("a", "A")

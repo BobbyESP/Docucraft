@@ -26,9 +26,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * What Android 7's renderer does not survive when it is used directly, done through [PdfRenderers].
+ * What Android 7's renderer does not survive when used directly, done through [PdfRenderers].
  * Either fault kills the process in native code, so these tests do what provokes it and pass by
- * being still alive at the end.
+ * being alive at the end.
  * - **A document that cannot be opened.** A renderer that fails to open closes a document it never
  *   had when it is finalized, and the platform's PDF library, which counts its users, ends up shut
  *   down under the documents that are open or never started for the next one.
@@ -57,7 +57,7 @@ class PdfRenderersTest {
         open("text-and-links.pdf").use { renderer -> assertEquals(3, renderer.pageCount) }
     }
 
-    // The viewer tells the two apart by the exception: a password, or a damaged file.
+    // The viewer tells a password from a damaged file by the exception.
     @Test
     fun aDocumentThatCannotBeOpenedFailsAsThePlatformFails() {
         assertThrows(SecurityException::class.java) { open("password-protected.pdf") }
@@ -100,8 +100,7 @@ class PdfRenderersTest {
         assertTrue(renderFirstPage(open("text-and-links.pdf")))
     }
 
-    // What Home does with its previews: one renderer each, opened, drawn and closed, several at a
-    // time.
+    // Home's previews each open, draw and close one renderer, several at a time.
     @Test
     fun documentsUsedAtOnceDoNotBreakThePlatform() {
         val document = copyOf(TEXT_ON_EVERY_PAGE)
@@ -122,15 +121,15 @@ class PdfRenderersTest {
         assertEquals(List(THREADS) { ROUNDS * PAGES }, drawn)
     }
 
-    // What the viewer does: the engine keeps two renderers over the document and draws with both.
+    // The viewer's engine keeps two renderers over the document and draws with both.
     @Test
     fun theEnginesRenderersDrawAtOnce() {
         val documents = PdfDocumentManager(context)
         val pages = PageRenderer(BitmapPool())
         val source = PdfSource.File(copyOf(TEXT_ON_EVERY_PAGE))
 
-        // Opened again every round: the threads collide while the fonts of a document that has
-        // just been opened are drawn for the first time.
+        // Opens again every round, because the threads collide while the fonts of a document that
+        // has just been opened are drawn for the first time.
         repeat(ROUNDS) {
             runBlocking { documents.open(source) }
 
@@ -224,7 +223,7 @@ class PdfRenderersTest {
         }
 
     private companion object {
-        // Text in the same font on each of its pages: the cache the threads fight over.
+        // Every page has text in the same font, which is the cache the threads fight over.
         const val TEXT_ON_EVERY_PAGE = "rotated-mixed-sizes.pdf"
         const val PAGES = 5
         const val THREADS = 2

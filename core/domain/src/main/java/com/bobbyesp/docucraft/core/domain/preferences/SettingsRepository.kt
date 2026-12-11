@@ -11,6 +11,7 @@ import com.bobbyesp.docucraft.core.domain.model.UserPreferences
 import com.bobbyesp.docucraft.core.domain.model.ViewerFitMode
 import kotlinx.coroutines.flow.Flow
 
+/** The user's preferences, kept on the device. */
 interface SettingsRepository {
     val settings: Flow<UserPreferences>
 
@@ -46,14 +47,14 @@ interface SettingsRepository {
     suspend fun setViewerDefaultNightMode(enabled: Boolean)
 
     /**
-     * Whether documents open where they were left. This only keeps the choice: forgetting what was
-     * already remembered is `SetReadingPositionMemoryUseCase`'s job, which is what to call.
+     * Whether documents open where they were left. This only stores the choice, so forgetting what
+     * was already remembered goes through `SetReadingPositionMemoryUseCase`.
      */
     suspend fun setRememberReadingPosition(enabled: Boolean)
 
     /**
      * Whether documents saved from now on have their text recognized. It changes nothing about the
-     * documents there already are: each one keeps what was chosen for it.
+     * documents there already are, since each one keeps what was chosen for it.
      */
     suspend fun setRecognizeTextInNewDocuments(enabled: Boolean)
 

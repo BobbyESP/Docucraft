@@ -23,7 +23,7 @@ import kotlinx.coroutines.withContext
  * `documents/<uuid>.pdf`.
  *
  * Documents saved before files were named this way are in `scans/pdf/`, under the name their scan
- * had. They stay there: the catalogue says where each document is, so nothing needs them moved.
+ * had. They stay there because the catalogue says where each document is.
  */
 class DocumentStorageImpl(
     private val context: Context,
@@ -34,8 +34,8 @@ class DocumentStorageImpl(
         withContext(Dispatchers.IO) {
             val directory = File(context.filesDir, DIRECTORY)
             val file = File(directory, "$documentUuid.$EXTENSION")
-            // Written under another name first. A file with its final name is a whole document,
-            // even if the process dies half way through a copy.
+            // Writes under another name first so that a file with its final name is a whole
+            // document, even if the process dies half way through a copy.
             val unfinished = File(directory, "${file.name}.tmp")
 
             try {
@@ -82,8 +82,8 @@ class DocumentStorageImpl(
     override suspend fun delete(filePath: String) {
         withContext(Dispatchers.IO) {
             val file = File(context.filesDir, filePath)
-            // The path comes from the catalogue. Nothing outside the files directory is this
-            // storage's to remove, whatever a path says.
+            // The path comes from the catalogue, but nothing outside the files directory is this
+            // storage's to remove.
             if (file.canonicalPath.startsWith(context.filesDir.canonicalPath + File.separator)) {
                 file.delete()
             } else {
@@ -92,7 +92,7 @@ class DocumentStorageImpl(
         }
     }
 
-    /** Copies while hashing, so the bytes are read once. */
+    // Hashes while copying so the bytes are read once.
     private fun copy(from: Uri, to: File): Copied {
         val digest = MessageDigest.getInstance("SHA-256")
         var size = 0L
@@ -126,14 +126,13 @@ class DocumentStorageImpl(
 
         /**
          * The folder documents are saved in. `filepathsprovider.xml` serves it under the same name,
-         * which is how a file here is told apart from an older one in a provider URI.
+         * which tells a file here from an older one in a provider URI.
          */
         const val DIRECTORY = "documents"
 
-        /** Where documents were saved before files were named by uuid. Never written to now. */
+        // Holds documents saved before files were named by uuid, and nothing is written to it.
         private const val LEGACY_DIRECTORY = "scans/pdf"
 
-        /** Every place a document's file can be. */
         private val DIRECTORIES = listOf(DIRECTORY, LEGACY_DIRECTORY)
     }
 }

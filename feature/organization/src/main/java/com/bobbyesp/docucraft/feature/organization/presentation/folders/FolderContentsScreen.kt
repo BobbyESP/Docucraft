@@ -75,7 +75,7 @@ import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.flow.collectLatest
 
-/** Where a folder's screen sends the user. Navigation, so none of it is an intent. */
+/** Where a folder's screen sends the user. It is navigation, so none of it is an intent. */
 data class FolderContentsNavigation(
     val onBack: () -> Unit = {},
     val onOpenDocument: (String) -> Unit = {},
@@ -84,7 +84,6 @@ data class FolderContentsNavigation(
     val onOpenFolderActions: (String) -> Unit = {},
     val onCreateFolder: () -> Unit = {},
     val onOpenBin: () -> Unit = {},
-    /** The folder was deleted while its screen was open. */
     val onFolderGone: () -> Unit = {},
 )
 
@@ -106,9 +105,7 @@ fun FolderContentsScreen(
         }
     }
 
-    // The color of a folder (as displayed on screen) is determined as follows: the root folder,
-    // any folder with no assigned color, and any folder currently being processed
-    // all use the application's color.
+    // The root, a folder without a color and a folder still being read use the app's color.
     LabelColorTheme(color = LabelColor.of(uiState.folder?.color)) {
         FolderContentsContent(
             uiState = uiState,
@@ -126,10 +123,7 @@ private enum class FolderPage {
     Contents,
 }
 
-/**
- * Room for the last item to scroll clear of the button floating over the list: its height (56dp),
- * the scaffold's margin under it, and the list's own gap.
- */
+/** Room for the last item to scroll clear of the floating button. */
 private val FabClearance = 88.dp
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -183,8 +177,7 @@ fun FolderContentsContent(
                     }
                 },
                 actions = {
-                    // The bin is the library's, not a folder's. It is reached from where the
-                    // folders start.
+                    // The bin belongs to the library, so it is reached from the root only.
                     if (uiState.isRoot) {
                         IconButton(
                             onClick = navigation.onOpenBin,
@@ -297,7 +290,6 @@ fun FolderContentsContent(
 
 private const val PathSeparator = "  ›  "
 
-/** The folders first, as they are fewer and lead somewhere; then the documents, in their order. */
 @Composable
 private fun FolderContentsList(
     uiState: FolderContentsUiState,
@@ -319,7 +311,7 @@ private fun FolderContentsList(
         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
     ) {
         if (subfolders.isNotEmpty()) {
-            // At the root every folder is listed, so the screen's own title already names them.
+            // The root's own title already names its folders.
             if (!uiState.isRoot) {
                 item(key = "folders-header", contentType = "section-header") {
                     SectionHeader(title = stringResource(DesignsystemR.string.folders))
@@ -391,10 +383,7 @@ private fun FolderContentsList(
     }
 }
 
-/**
- * Creating a folder here, floating over the list at the bottom where the thumb is. Lifted by a blur
- * halo, as Home's actions are, and shrunk to its icon while the list is read downwards.
- */
+/** The floating create-folder button, lifted by a blur halo and shrunk while scrolling down. */
 @Composable
 private fun NewFolderButton(
     visible: Boolean,

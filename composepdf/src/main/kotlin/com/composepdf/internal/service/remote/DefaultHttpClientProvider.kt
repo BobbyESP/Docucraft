@@ -21,15 +21,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
-/**
- * Default HTTP client implementation using [HttpURLConnection].
- *
- * This implementation:
- * - Uses only standard Android APIs (no external dependencies)
- * - Streams directly to disk without memory buffering
- * - Supports cancellation via coroutine cancellation
- * - Enforces HTTPS-only connections
- */
+/** The [HttpClientProvider] built on [HttpURLConnection], which accepts HTTPS URLs only. */
 class DefaultHttpClientProvider : HttpClientProvider {
 
     override suspend fun download(
@@ -39,8 +31,6 @@ class DefaultHttpClientProvider : HttpClientProvider {
         onProgress: (bytesRead: Long, totalBytes: Long?) -> Unit,
     ): DownloadResult =
         withContext(Dispatchers.IO) {
-
-            // Validate URL is HTTPS
             if (!url.startsWith("https://", ignoreCase = true)) {
                 return@withContext DownloadResult.Failure(
                     DownloadError(
@@ -56,25 +46,22 @@ class DefaultHttpClientProvider : HttpClientProvider {
                 val urlObj = URL(url)
                 connection = urlObj.openConnection() as HttpsURLConnection
 
-                // Configure connection
                 connection.apply {
                     requestMethod = "GET"
                     connectTimeout = CONNECT_TIMEOUT_MS
                     readTimeout = READ_TIMEOUT_MS
                     doInput = true
 
-                    // Add headers (without logging sensitive values)
+                    // Headers can carry tokens, so their values are never logged.
                     headers.forEach { (key, value) -> setRequestProperty(key, value) }
                 }
 
-                // Check cancellation before connecting
                 coroutineContext.ensureActive()
 
                 connection.connect()
 
                 val responseCode = connection.responseCode
 
-                // Handle HTTP errors
                 when (responseCode) {
                     HttpURLConnection.HTTP_OK -> {
                         /* Success, continue */
@@ -125,7 +112,8 @@ class DefaultHttpClientProvider : HttpClientProvider {
 
                 val contentLength = connection.contentLengthLong.takeIf { it > 0 }
 
-                // Stream to disk
+                // Writes to a temporary name first so that any file with the final name is a
+                // complete download.
                 val tempFile = File(outputFile.parent, "${outputFile.name}.tmp")
 
                 try {
@@ -136,7 +124,6 @@ class DefaultHttpClientProvider : HttpClientProvider {
                             var count: Int
 
                             while (input.read(buffer).also { count = it } != -1) {
-                                // Check cancellation during download
                                 coroutineContext.ensureActive()
 
                                 output.write(buffer, 0, count)
@@ -149,7 +136,6 @@ class DefaultHttpClientProvider : HttpClientProvider {
                         }
                     }
 
-                    // Verify file was written
                     if (tempFile.length() == 0L) {
                         tempFile.delete()
                         return@withContext DownloadResult.Failure(
@@ -157,7 +143,6 @@ class DefaultHttpClientProvider : HttpClientProvider {
                         )
                     }
 
-                    // Move temp file to final location
                     tempFile.renameTo(outputFile)
 
                     DownloadResult.Success(file = outputFile, contentLength = outputFile.length())
@@ -205,6 +190,6 @@ class DefaultHttpClientProvider : HttpClientProvider {
     companion object {
         private const val CONNECT_TIMEOUT_MS = 30_000
         private const val READ_TIMEOUT_MS = 60_000
-        private const val BUFFER_SIZE = 8 * 1024 // 8KB
+        private const val BUFFER_SIZE = 8 * 1024
     }
 }

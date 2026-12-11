@@ -11,7 +11,7 @@ package com.bobbyesp.scanner
  * @property maxPages Hard cap on pages per session, or `null` if unbounded.
  * @property requiresCameraPermission Whether the app itself must hold the camera permission. False
  *   for engines that capture in their own process, which is why the app declares no camera
- *   permission today; an in-app engine would report true and need one granted first.
+ *   permission. An in-app engine would report true and need one granted first.
  */
 data class ScannerCapabilities(
     val supportedOutputs: Set<ScanOutputFormat>,

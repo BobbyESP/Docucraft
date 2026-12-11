@@ -24,9 +24,9 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 
 /**
- * Every change runs in a transaction, where a rule is checked and the change it allows is made
- * together. The triggers and the indices would stop a wrong write as well, but with an exception;
- * checking first is what lets a name that is taken come back as an answer.
+ * Every change runs in one transaction that checks a rule and makes the change it allows. The
+ * triggers and indices would stop a wrong write too, but with an exception, so checking first lets
+ * a taken name come back as an answer.
  *
  * @param now The clock, in epoch milliseconds. A parameter so that a test can hold it still.
  */
@@ -128,8 +128,8 @@ class FoldersRepositoryImpl(
             if (parentUuid != null && pathToParent.isEmpty()) {
                 return@withTransaction FolderChange.NotFound
             }
-            // The triggers only stop a folder from being its own parent. A longer loop is stopped
-            // here: SQLite 3.9 has no way to walk the ancestors from inside a trigger.
+            // A trigger stops only a folder being its own parent. This stops a longer loop because
+            // SQLite 3.9 cannot walk the ancestors from inside a trigger.
             if (FolderTree.wouldContainItself(uuid, pathToParent.map { it.folder.uuid })) {
                 return@withTransaction FolderChange.WouldContainItself
             }
@@ -166,8 +166,8 @@ class FoldersRepositoryImpl(
         database.withTransaction {
             val folder = folderDao.byUuid(uuid) ?: return@withTransaction
 
-            // Its name is given up first: a subfolder with the same name is about to take its
-            // place among the same siblings, and the two cannot hold the name at once.
+            // Gives up its name first because a subfolder with the same name is about to take its
+            // place among the same siblings, and the two cannot hold it at once.
             folderDao.update(folder.copy(normalizedName = "$BEING_DELETED${folder.uuid}"))
 
             val taken =
@@ -206,7 +206,7 @@ class FoldersRepositoryImpl(
             while (next < subtree.size) subtree += folderDao.childrenOf(subtree[next++].id)
 
             val at = now()
-            // From the deepest up: a folder can only go once nothing is inside it.
+            // From the deepest up, because a folder can only go once nothing is inside it.
             for (deleted in subtree.asReversed()) {
                 folderDao.binDocumentsOf(deleted.id, at)
                 folderDao.moveDocumentsOut(from = deleted.id, to = folder.parentId)
@@ -235,12 +235,12 @@ class FoldersRepositoryImpl(
         }
     }
 
-    /** From the root down to the folder, by following parents up. Inside a transaction. */
+    // Returns the path from the root by following parents up, inside the caller's transaction.
     private suspend fun pathRowsTo(uuid: String): List<FolderRow> {
         val path = ArrayDeque<FolderRow>()
         val seen = HashSet<Long>()
         var row = folderDao.rowByUuid(uuid)
-        // The rules keep a loop from existing. If one ever did, walking it would never end.
+        // The rules keep a loop from existing, and `seen` ends the walk if one slips through.
         while (row != null && seen.add(row.folder.id)) {
             path.addFirst(row)
             row = row.folder.parentId?.let { folderDao.rowById(it) }
@@ -266,13 +266,10 @@ class FoldersRepositoryImpl(
         )
 
     private companion object {
-        /** An id no folder has, for "no folder is to be left out of the comparison". */
         const val NO_FOLDER = 0L
 
-        /**
-         * What a folder being deleted is called while its contents are moved out. It starts with a
-         * line break, which no name has once it is normalized, so it collides with none.
-         */
+        // Names a folder being deleted while its contents move out. It starts with a line break,
+        // which no normalized name has, so it collides with none.
         const val BEING_DELETED = "\ndeleting:"
     }
 }

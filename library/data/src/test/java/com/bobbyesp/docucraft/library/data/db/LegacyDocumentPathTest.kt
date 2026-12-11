@@ -77,7 +77,7 @@ class LegacyDocumentPathTest {
         )
     }
 
-    // Every document was written as "<filename>.pdf", so the name is enough to find the file.
+    // A scan is saved as "<filename>.pdf", so the name is enough to find the file.
     @Test
     fun `an unrecognized location falls back to the name the file was saved under`() {
         assertEquals(

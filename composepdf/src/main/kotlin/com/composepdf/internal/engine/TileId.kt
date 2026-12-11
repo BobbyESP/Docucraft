@@ -11,8 +11,7 @@ import com.composepdf.internal.engine.TileId.Companion.LEVEL_BIAS
  * Layout (most to least significant): 22 bits page index, 6 bits level (biased by [LEVEL_BIAS] so
  * negative levels pack cleanly), 18 bits tile column, 18 bits tile row.
  *
- * A packed primitive key removes the string building/parsing that the previous engine used for
- * every cache lookup and makes tile sets allocation-free to compare.
+ * A packed primitive key makes cache lookups and tile set comparisons allocation-free.
  */
 @JvmInline
 internal value class TileId(val packed: Long) {

@@ -8,7 +8,7 @@ import java.text.Normalizer
 
 /**
  * A folder of the library. A document is in one folder at most, and a document in none is in the
- * root: the root is not a folder, it is the absence of one.
+ * root, which is not a folder but the absence of one.
  *
  * Folders nest without a limit here. How deep the app lets the user go is the interface's decision.
  *
@@ -19,7 +19,7 @@ import java.text.Normalizer
  * @property pinnedAtEpochMillis When it was pinned to Home, which is also where it goes among the
  *   pinned folders; `null` when it is not pinned.
  * @property sort How its contents are ordered, if the user chose.
- * @property documentCount The library's documents directly in it: not those of its subfolders, and
+ * @property documentCount The library's documents directly in it, not those of its subfolders and
  *   not those in the bin.
  * @property folderCount The folders directly in it.
  */
@@ -48,16 +48,16 @@ data class Folder(
 data class Tag(val uuid: String, val name: String, val color: String?, val homePosition: Int?)
 
 /**
- * A name as it is compared with other names: without the spaces around it or repeated inside it, in
+ * A name as it is compared with other names, without the spaces around it or repeated inside it, in
  * lower case and without accents. Two folders with the same parent, and two tags, cannot have names
- * that are the same once normalized: "Facturas", "facturas " and "FACTURAS" are one name.
+ * that are the same once normalized, so "Facturas", "facturas " and "FACTURAS" are one name.
  */
 fun normalizedNameOf(name: String): String =
     Normalizer.normalize(name.trim().replace(Whitespace, " "), Normalizer.Form.NFD)
         .replace(Marks, "")
         .lowercase()
 
-/** A name as it is kept and shown: as the user wrote it, without stray spaces. */
+/** A name as it is kept and shown, as the user wrote it, without stray spaces. */
 fun tidyNameOf(name: String): String = name.trim().replace(Whitespace, " ")
 
 private val Whitespace = Regex("\\s+")
@@ -78,9 +78,9 @@ object FolderTree {
         folderUuid in pathToNewParent
 
     /**
-     * A name for [name] that none of [taken] has: itself when it is free, else "Name (2)", "Name
-     * (3)" and so on. For a folder that lands among others by something the user did not ask for by
-     * name, such as its parent being deleted.
+     * A name for [name] that none of [taken] has, which is itself when it is free, else "Name (2)",
+     * "Name (3)" and so on. For a folder that lands among others by something the user did not ask
+     * for by name, such as its parent being deleted.
      *
      * @param taken The normalized names already in use where the folder is going.
      */

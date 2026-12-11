@@ -32,8 +32,8 @@ internal class CaptureDevice(private val instrumentation: Instrumentation) {
             .use { it.readBytes().decodeToString() }
 
     /**
-     * Wakes the screen and keeps it on: a screen that went to sleep is photographed black, and
-     * takes the status bar's demo mode with it.
+     * Wakes the screen and keeps it on, because a screen that went to sleep is photographed black
+     * and takes the status bar's demo mode with it.
      */
     fun keepAwake() {
         shell("input keyevent KEYCODE_WAKEUP")
@@ -43,11 +43,11 @@ internal class CaptureDevice(private val instrumentation: Instrumentation) {
 
     /**
      * Puts the status bar in the system's demo mode: 9:41, a full battery, full Wi-Fi and nothing
-     * else, whatever the device is really doing.
+     * else.
      *
-     * The mobile signal is hidden rather than set: recent versions of the system show the device's
-     * own network type beside it whatever demo mode is told. Nor does demo mode hide the icons of
-     * the notifications any more, so those are turned off as a whole.
+     * The mobile signal is hidden, not set, because recent systems show the device's own network
+     * type beside it. Notification icons are disabled as a whole, because demo mode does not hide
+     * them.
      */
     fun cleanStatusBar() {
         shell("settings put global sysui_demo_allowed 1")
@@ -61,7 +61,7 @@ internal class CaptureDevice(private val instrumentation: Instrumentation) {
 
     fun restoreStatusBar() {
         demo("exit")
-        // No flag is every flag off.
+        // Sending no flag clears every flag.
         shell("cmd statusbar send-disable-flag")
         shell("svc power stayon false")
     }
@@ -90,10 +90,9 @@ internal class CaptureDevice(private val instrumentation: Instrumentation) {
     private fun appLanguage(): String =
         instrumentation.targetContext.applicationContext.resources.configuration.locales[0].language
 
-    // What follows reads and touches the screen as a person does, through the system, in real
-    // time. Compose's own test clock is not used: it stands still unless told to move, and a
-    // screen that asks for every frame, as the viewer does while a finger holds a selection,
-    // never comes to the rest it waits for.
+    // Reads and touches the screen as a person does, through the system, in real time. Compose's
+    // test clock stands still unless told to move, so a screen that asks for every frame never
+    // settles.
 
     /** Whether something on screen says [text], in what it shows or in what it is called. */
     fun shows(text: String): Boolean = find(text) != null
@@ -164,7 +163,7 @@ internal class CaptureDevice(private val instrumentation: Instrumentation) {
 
     private fun root(): AccessibilityNodeInfo? = instrumentation.uiAutomation.rootInActiveWindow
 
-    // Walked by hand: the system's own search by text does not look inside a Compose screen.
+    // Walked by hand, because the system's own search by text does not see inside a Compose screen.
     private fun find(text: String): AccessibilityNodeInfo? =
         first(root()) {
             it.text?.contains(text, ignoreCase = true) == true ||

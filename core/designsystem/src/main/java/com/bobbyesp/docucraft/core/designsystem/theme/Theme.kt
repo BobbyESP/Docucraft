@@ -56,8 +56,7 @@ object DocucraftTheme {
  * MaterialKolor from the user's seed color. A change moves every color of the app to its new one
  * (see [rememberThemeTransition]).
  *
- * @param isDark whether to use the dark scheme; taken from [userPreferences] unless the caller has
- *   already worked it out.
+ * @param isDark Taken from [userPreferences] unless the caller has already worked it out.
  */
 @Suppress("ModifierRequired")
 @Composable
@@ -83,7 +82,7 @@ fun DocucraftTheme(
             cache = cache,
         )
     val transition = rememberThemeTransition(built.scheme)
-    // One object for the theme's lifetime: a new one would recompose everything under it.
+    // One object for the theme's lifetime, because a new one would recompose everything under it.
     val themeColors = remember(cache) { ThemeColors(built, cache) }.apply { this.built = built }
 
     // A new resolver makes every text lay out again, so it must outlive recompositions.
@@ -127,10 +126,10 @@ fun DocucraftTheme(
 }
 
 /**
- * The app's theme around one color, for a screen about something the user gave a color to: only
- * [content] takes it, once per color, never stepped towards it. The color is a hue, built as
+ * The app's theme around one color, for a screen about something the user gave a color to, so only
+ * [content] takes it, once per color and never stepped towards. The color is a hue, built as
  * [AccentPaletteStyle] beside the app's primary, black where the app's surfaces are. See
- * `docs/architecture.md`, Theme.
+ * `docs/design-system.md`, Accent themes.
  *
  * @param accent The color, or `null` for none, which leaves the app's theme as it is. It may come
  *   and go while [content] stays.
@@ -189,8 +188,8 @@ fun PrepareAccentThemes(accents: List<Color>) {
     }
 }
 
-// Harmonized with the scheme the app is heading to, not the step it is at: a change of theme
-// asks for one new scheme, not one per step. Black follows what the app shows, not the setting:
+// Harmonized with the scheme the app is heading to rather than the step it is at, so a change of
+// theme asks for one new scheme. Black follows what the app shows rather than the setting, because
 // the system's scheme, with dynamic color, is never black.
 private fun BuiltColorScheme.accentSource(accent: Color): ColorSchemeSource =
     source.copy(
@@ -211,16 +210,16 @@ internal data class ColorSchemeSource(
     val pureBlack: Boolean,
 )
 
-/** A scheme with what it was built from: the two are only ever read together. */
+/** A scheme with what it was built from, because the two are only ever read together. */
 @Immutable internal class BuiltColorScheme(val source: ColorSchemeSource, val scheme: ColorScheme)
 
 /**
- * What a theme nested in the app's needs to build a scheme of its own in keeping with it: the
- * scheme the app is in, or heading to, and what it was built from.
+ * What a theme nested in the app's needs to build a scheme of its own in keeping with it, which is
+ * the scheme the app is in, or heading to, and what it was built from.
  */
 @Stable
 internal class ThemeColors(built: BuiltColorScheme, val cache: ColorSchemeCache) {
-    /** State, not a new object per scheme: only what reads it recomposes when it changes. */
+    /** State rather than a new object per scheme, so only what reads it recomposes. */
     var built: BuiltColorScheme by mutableStateOf(built)
 }
 
@@ -244,7 +243,7 @@ private fun ColorSchemeSource.build(context: Context): ColorScheme =
  * each change is built in the background, and the scheme before it stays until it is ready.
  *
  * @param placeholder What to show while the first scheme is built. Without one the first is built
- *   in place, as the app's has to be: its first frame needs it.
+ *   in place, as the app's is, because its first frame needs it.
  */
 @Composable
 private fun rememberColorScheme(
@@ -253,7 +252,7 @@ private fun rememberColorScheme(
     placeholder: ColorScheme? = null,
 ): BuiltColorScheme {
     val context = LocalContext.current
-    // A preview is one frame: it shows what the theme arrives at, not what it starts from.
+    // A preview is one frame, so it shows what the theme arrives at, not what it starts from.
     val waitsForIt = placeholder != null && !LocalInspectionMode.current
     var built by
         remember(cache) {
@@ -275,7 +274,7 @@ private fun rememberColorScheme(
     return built
 }
 
-/** Only ever touched on the main thread: a scheme is built off it, and kept from it. */
+/** Only ever touched on the main thread, since a scheme is built off it and stored from it. */
 internal class ColorSchemeCache :
     LinkedHashMap<ColorSchemeSource, ColorScheme>(CACHED_SCHEMES, 0.75f, true) {
     override fun removeEldestEntry(
@@ -283,16 +282,17 @@ internal class ColorSchemeCache :
     ) = size > CACHED_SCHEMES
 }
 
-// Light and dark of the current colors and of the previous ones, and the palette's colors that
-// PrepareAccentThemes builds, in both.
+// Holds the light and dark schemes of the current colors and of the previous ones, and of the
+// palette's colors that PrepareAccentThemes builds.
 private const val CACHED_SCHEMES = 32
 
 /** Shared by the theme and the palette previews, so a preview shows what the theme applies. */
 internal val DocucraftColorSpec = ColorSpec.SpecVersion.SPEC_2025
 
 /**
- * The style of a screen's own color ([DocucraftAccentTheme]): Material's default, Tonal Spot, whose
- * calm tones suit a color picked to tell things apart. Its chroma is [accentChroma].
+ * The style of a screen's own color ([DocucraftAccentTheme]), which is Material's default Tonal
+ * Spot because its calm tones suit a color picked to tell things apart. Its chroma is
+ * [accentChroma].
  */
 internal val AccentPaletteStyle = PaletteStyleConfig.TonalSpot
 

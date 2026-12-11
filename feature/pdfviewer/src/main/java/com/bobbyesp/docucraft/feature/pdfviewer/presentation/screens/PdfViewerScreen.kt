@@ -40,7 +40,8 @@ fun PdfViewerScreen(
     val onIntent = viewModel::onSendIntent
     val resolveLink: ResolveLinkUseCase = koinInject()
     val settings: SettingsRepository = koinInject()
-    // Read once: what the reader chose when the document opened, not what changes after.
+    // Read once, so it is what the reader chose when the document opened and not what changes
+    // after.
     val searchArrival by
         produceState<SearchArrival?>(initialValue = null) {
             value = settings.settings.first().searchArrival

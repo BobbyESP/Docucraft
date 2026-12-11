@@ -8,10 +8,9 @@ import kotlinx.serialization.Serializable
 /**
  * Which document the viewer is showing, by identity only.
  *
- * Two kinds, because the viewer opens both: documents the catalogue knows, followed by their uuid
- * so a rename or a deletion reaches the open viewer; and documents another app has just handed
- * over, known by where they are. The catalogue takes note of those too, as they are opened, but the
- * viewer goes on showing what it was handed.
+ * A catalogued document is followed by its uuid, so a rename or a deletion reaches the open viewer.
+ * An external one was handed over by another app and is known by where it is. The catalogue notes
+ * it as it opens, but the viewer keeps showing what it was handed.
  */
 @Serializable
 sealed interface ViewerDocumentRef {

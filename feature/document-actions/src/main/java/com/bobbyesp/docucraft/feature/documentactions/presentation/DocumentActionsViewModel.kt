@@ -25,12 +25,8 @@ import com.bobbyesp.docucraft.library.domain.usecase.UpdateDocumentFieldsUseCase
 /**
  * Everything that can be done to one document, scoped to the navigation entry acting on it.
  *
- * All of this used to live in `HomeViewModel`, alongside a hand-rolled page stack for the sheet it
- * was shown in. Home had to hold it because the sheet was part of Home's own state; now that acting
- * on a document is a destination, it can own what it does, and Home is left with listing documents.
- *
- * The document is followed rather than read once, for the same reason the viewer follows it: on a
- * wide window the catalogue stays on screen beside the overlay, so it can change underneath.
+ * The document is followed rather than read once because, on a wide window, the catalogue stays on
+ * screen beside the overlay and can change underneath it.
  */
 class DocumentActionsViewModel(
     private val documentUuid: String,
@@ -49,17 +45,13 @@ class DocumentActionsViewModel(
         initialState = DocumentActionsUiState()
     ) {
 
-    /**
-     * Whether the document was ever there. `null` means "not read yet" at first and "deleted"
-     * afterwards, and the two call for opposite reactions: wait, then leave.
-     */
+    /** Tells a document not read yet from one that is gone, which call for opposite reactions. */
     private var wasLoaded = false
 
     init {
         launch {
             observeDocument(documentUuid).collect { found ->
-                // Sharing, exporting, editing and deleting are done to a document the app keeps.
-                // One that belongs to another app can only be taken out of Recents.
+                // A document of another app can only be taken out of Recents.
                 setState {
                     copy(
                         document = found as? Document.Managed,
@@ -81,7 +73,7 @@ class DocumentActionsViewModel(
             is DocumentActionsIntent.ConfirmEdit -> edit(intent.title, intent.description)
             DocumentActionsIntent.RemoveFromRecents -> removeFromRecents()
             is DocumentActionsIntent.SetTextRecognition -> setTextRecognition(intent.enabled)
-            // No message: the name and the icon of the action change with it, in plain sight.
+            // No message because the action's name and icon change with it in plain sight.
             is DocumentActionsIntent.SetFavorite ->
                 launch {
                     setFavorite(documentUuid, intent.favorite)
@@ -131,7 +123,7 @@ class DocumentActionsViewModel(
                 )
             }
 
-            // Choosing not to save anywhere is an answer, not an error.
+            // Choosing not to save anywhere is an answer, so it shows nothing.
             ExportOutcome.Cancelled -> Unit
 
             is ExportOutcome.Failed ->
@@ -145,12 +137,10 @@ class DocumentActionsViewModel(
     }
 
     /**
-     * Deleting sends the document to the bin, where it can be brought back from.
+     * Sends the document to the bin.
      *
-     * Closing is left to the document disappearing from underneath, which the observer above
-     * notices: a document in the bin is observed as one that is gone. It is the same path that
-     * closes these overlays when the document is deleted from another window, so there is only one
-     * way out to get right.
+     * Closing is left to the observer in init, since a document in the bin is observed as gone.
+     * That is also how the overlays close when the document is deleted from another window.
      */
     private fun delete() = launch {
         val document = currentState.document ?: return@launch
@@ -167,10 +157,7 @@ class DocumentActionsViewModel(
         )
     }
 
-    /**
-     * The sheet stays: the action is named after what the document now does, and the reading it
-     * starts happens in the background, so there is nothing to wait for here.
-     */
+    /** The sheet stays open because the recognition runs in the background. */
     private fun setTextRecognition(enabled: Boolean) = launch {
         currentState.document ?: return@launch
         if (!setTextRecognition(documentUuid, enabled)) return@launch
@@ -185,7 +172,7 @@ class DocumentActionsViewModel(
         )
     }
 
-    /** Closing is left to the document disappearing, as it is for [delete]. */
+    // Closing is left to the observer in init, as it is for delete.
     private fun removeFromRecents() = launch {
         currentState.linked ?: return@launch
 

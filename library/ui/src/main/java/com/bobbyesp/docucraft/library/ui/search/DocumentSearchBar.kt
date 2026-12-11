@@ -51,13 +51,13 @@ object SearchBarElement {
 }
 
 /**
- * Home's way into search: looks like the search bar it becomes, and is not one. Typing happens on
- * the search screen, which this grows into.
+ * Home's way into search, which looks like the search bar it becomes without being one. Typing
+ * happens on the search screen, which this grows into.
  *
  * Kept at the bottom beside the scan button, where the thumb already is, and floating over the list
- * like it. Frosted rather than shadowed: the documents scrolling beneath show through it, blurred.
- * What lifts it is the blur halo its caller draws around it and the scan button together; where
- * there is none, the shadow it used to have.
+ * like it. Frosted rather than shadowed, so the documents scrolling beneath show through it,
+ * blurred. What lifts it is the blur halo its caller draws around it and the scan button together,
+ * and where the halo is not supported the button keeps a shadow instead.
  *
  * @param hazeState Where the content it floats over is recorded.
  */

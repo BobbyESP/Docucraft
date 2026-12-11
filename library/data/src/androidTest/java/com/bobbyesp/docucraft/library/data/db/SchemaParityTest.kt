@@ -12,15 +12,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/**
- * A database that was migrated and one that was created are the same database.
- *
- * Room checks tables, indices and views after a migration, but not triggers, and the rules of the
- * catalogue are triggers. A migration that forgot one would leave old installs without a rule that
- * new installs have, and nothing would say so.
- *
- * Both databases are opened the way the app opens its own, through [DocumentsDatabase.builder].
- */
+// A migrated database and a created one are the same database. Room checks tables, indices and
+// views after a migration but not triggers, so a migration that forgot one would leave old
+// installs without a rule that new installs have, and nothing would say so.
 @RunWith(AndroidJUnit4::class)
 class SchemaParityTest {
 
@@ -77,7 +71,6 @@ class SchemaParityTest {
         }
     }
 
-    /** Every table, index, view and trigger of the database called [name], by type and name. */
     private fun schemaOf(name: String): Map<String, String> {
         val database = DocumentsDatabase.builder(context, name).build()
         try {

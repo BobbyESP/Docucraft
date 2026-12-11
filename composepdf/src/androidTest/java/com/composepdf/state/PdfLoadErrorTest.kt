@@ -22,8 +22,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * What [PdfViewerState.error] says for each way a real document fails, as the platform throws it:
- * the viewer tells the user why, and one exception type covers both a permission and a password.
+ * What [PdfViewerState.error] says for each way a real document fails, as the platform throws it.
+ * The viewer tells the user why, although one exception type covers both a permission and a
+ * password.
  */
 @RunWith(AndroidJUnit4::class)
 class PdfLoadErrorTest {

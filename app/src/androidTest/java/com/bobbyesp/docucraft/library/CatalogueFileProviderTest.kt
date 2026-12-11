@@ -25,7 +25,7 @@ import org.koin.core.context.GlobalContext
  * What another app sees of a document it is handed: its name, its size and its bytes.
  *
  * The provider is the app's own, registered in its manifest, and asks the app's own catalogue. So
- * this test goes through the running app's graph instead of building a database of its own: a
+ * this test goes through the running app's graph rather than a database of its own, because a
  * provider reading another database would prove nothing about the one that ships.
  */
 @RunWith(AndroidJUnit4::class)
@@ -119,7 +119,7 @@ class CatalogueFileProviderTest {
         }
     }
 
-    /** Where the catalogue says the document is opened from: the provider's URI for its file. */
+    // The location the catalogue gives the document, which is the provider's URI for its file.
     private suspend fun location(): Uri =
         (repository.getDocument(Uuid) as Document.Managed).location.value.toUri()
 

@@ -9,7 +9,6 @@ import com.bobbyesp.docucraft.feature.settings.presentation.viewer.DocumentViewe
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
-/** The ViewModels of the settings screens. */
 val settingsViewModels = module {
     viewModelOf(::AppearanceViewModel)
     viewModelOf(::ScanningSettingsViewModel)

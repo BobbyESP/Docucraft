@@ -17,6 +17,5 @@ val Context.dataStore: DataStore<Preferences> by
     preferencesDataStore(
         name = "docucraft_preferences",
         corruptionHandler = ReplaceFileCorruptionHandler(produceNewData = { emptyPreferences() }),
-        // migrations = emptyList(),
         scope = CoroutineScope(Dispatchers.IO + SupervisorJob()),
     )

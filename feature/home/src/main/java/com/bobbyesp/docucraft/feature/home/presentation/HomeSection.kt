@@ -21,10 +21,7 @@ import com.bobbyesp.docucraft.core.navigation.pane.LocalPaneContext
 import com.bobbyesp.docucraft.feature.home.navigation.Home
 import com.bobbyesp.docucraft.library.ui.pane.NoDocumentOpenPane
 
-/**
- * Home is the list pane of the app's list-detail layout: on expanded windows it stays visible next
- * to the open document, on compact windows it fills the screen.
- */
+/** Home is the list pane of the list-detail layout, beside the open document when there is room. */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 fun EntryProviderScope<NavKey>.homeSection(
     navigator: Navigator,
@@ -35,11 +32,9 @@ fun EntryProviderScope<NavKey>.homeSection(
     ) {
         HomeScreen(
             onOpenDocument = { uuid ->
-                // Picking from the list swaps the detail pane rather than stacking on it, or every
-                // tap beside the list becomes a back step that surfaces once the window narrows to
-                // one pane. Decided from the stack at the tap, not from a selection captured at the
-                // last composition. On one pane the list is only tappable at the root, so this pops
-                // nothing there.
+                // Swaps the detail pane instead of stacking on it, or each tap would become a back
+                // step that surfaces when the window narrows to one pane. Decided from the stack
+                // at the tap, not from the last composition's selection.
                 navigator.goBackWhile { it !is Home }
                 navigator.goTo(PdfViewer(uuid))
             },
@@ -55,8 +50,8 @@ fun EntryProviderScope<NavKey>.homeSection(
                     onManageTags = { navigator.goTo(ManageTags) },
                 ),
             selectedDocumentId = selectedDocumentId,
-            // Beside a document, Home is a short pane, and a floating search bar and scan button
-            // cover most of it. The app bar has room for both.
+            // Beside a document Home is a short pane that a floating search bar and scan button
+            // would cover, so the app bar carries both.
             actionsInTopBar = !LocalPaneContext.current.isSolePane,
         )
     }

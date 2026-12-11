@@ -8,10 +8,10 @@ import android.widget.RemoteViews
 import com.bobbyesp.docucraft.feature.widgets.R
 
 /**
- * What the scan widget sends the launcher for one of its layouts.
+ * The views the scan widget sends the launcher for one of its layouts.
  *
- * Apart from the receiver so that it can be inflated in a test as a launcher would, which is the
- * only way to learn that a layout uses something a launcher refuses.
+ * It is apart from the receiver so a test can inflate it as a launcher would, the only way to learn
+ * that a layout uses something a launcher refuses.
  */
 internal object ScanWidgetViews {
 
@@ -22,8 +22,8 @@ internal object ScanWidgetViews {
                 ScanWidgetLayout.Wide -> R.layout.widget_scan_wide
                 ScanWidgetLayout.Large -> R.layout.widget_scan_large
             }
-        // Said from here, and not left to the layout: the launcher reads a layout's strings in the
-        // language of the system, which is not the app's when the user has given it its own.
+        // Set from here because the launcher reads a layout's strings in the system language,
+        // which differs from the app's when the user chose one for it.
         val title = context.getString(R.string.widget_scan_title)
         return RemoteViews(context.packageName, layoutId).apply {
             if (layout == ScanWidgetLayout.Small) {

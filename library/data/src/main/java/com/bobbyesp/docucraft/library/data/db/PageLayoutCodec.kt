@@ -16,11 +16,11 @@ import java.io.DataOutputStream
  * lines in reading order, each with its words, each word with its text and its box as four
  * fractions of the page.
  *
- * A format of its own rather than JSON: a page is hundreds of words, a library is thousands of
- * pages, and all of it is only ever read whole, to select text on the page it belongs to.
+ * The format is its own rather than JSON because a page has hundreds of words, a library thousands
+ * of pages, and a layout is only ever read whole, to select text on its page.
  *
- * [VERSION] is stored beside the data. A layout written in a format this cannot read is treated as
- * not there, and the page is recognized again when it is next needed.
+ * [VERSION] is stored beside the data. A layout in a format this cannot read is treated as absent,
+ * and the page is recognized again when it is next needed.
  */
 internal object PageLayoutCodec {
     const val VERSION = 1

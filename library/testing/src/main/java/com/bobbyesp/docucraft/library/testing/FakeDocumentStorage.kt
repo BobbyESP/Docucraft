@@ -12,8 +12,8 @@ import com.bobbyesp.scanner.ContentRef
 /**
  * Storage that keeps a ledger instead of files.
  *
- * Shared by everything that exercises the storage port: the cases a device makes hard to reach — an
- * empty file, a file that is not a document, a copy that fails — are just fields.
+ * Shared by everything that exercises the storage port, so the cases a device makes hard to reach,
+ * such as an empty file, a file that is not a document or a copy that fails, are fields.
  */
 class FakeDocumentStorage : DocumentStorage {
 
@@ -24,14 +24,14 @@ class FakeDocumentStorage : DocumentStorage {
     var storeFailure: Exception? = null
     var deleteFailure: Exception? = null
 
-    /** The paths of the files that are in storage now. */
+    /** The paths of the files in storage. */
     val files = mutableListOf<String>()
 
     val deleted = mutableListOf<String>()
 
     override suspend fun storeDocument(source: ContentRef, documentUuid: String): StoredDocument {
         storeFailure?.let { throw it }
-        // As the port promises: an empty document is not left in storage.
+        // As the port promises, an empty document is not left in storage.
         if (sizeBytes == 0L) throw ScanSaveException.OutputFileEmpty()
 
         val filePath = "documents/$documentUuid.pdf"

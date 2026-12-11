@@ -37,12 +37,11 @@ import com.bobbyesp.docucraft.feature.settings.presentation.scanning.ScanningSet
 import com.bobbyesp.docucraft.feature.settings.presentation.viewer.DocumentViewerSettingsScreen
 
 /**
- * Settings and its sub-screens, as a list-detail pair of their own.
+ * Settings and its sub-screens as a list-detail pair of their own.
  *
- * They need a pane role at all — `ListDetailSceneStrategy` abandons the whole scene when the
- * topmost entry has none, so on a tablet settings used to take the entire window and an open
- * document vanished. And they need their *own* scene key: settings is a different list from the
- * document catalogue, which is left alone underneath rather than extended.
+ * Each needs a pane role because `ListDetailSceneStrategy` abandons the whole scene when the
+ * topmost entry has none, and an open document would vanish on a tablet. They need their own scene
+ * key because settings is a different list from the document catalogue beneath it.
  */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 fun EntryProviderScope<NavKey>.settingsSection(navigator: Navigator) {
@@ -65,8 +64,8 @@ fun EntryProviderScope<NavKey>.settingsSection(navigator: Navigator) {
     entry<AppearanceSettings>(metadata = ListDetailSceneStrategy.detailPane(SettingsScene)) {
         AppearanceScreen(
             onBack = navigator::goBack,
-            // Beside the settings list there is already a way back on screen; filling the window
-            // there is not. The scene knows which of the two happened; this does not have to.
+            // Beside the settings list a way back is already on screen, and filling the window
+            // has none. The pane context says which case applies.
             showBackButton = LocalPaneContext.current.providesOwnBackAffordance,
         )
     }
@@ -94,11 +93,10 @@ fun EntryProviderScope<NavKey>.settingsSection(navigator: Navigator) {
 }
 
 /**
- * Leaves the settings area entirely, however deep into it the user went.
+ * Leaves the settings area entirely, however deep the user went.
  *
- * Only a wide window shows why `goBack` is wrong here: the list and a detail are on screen at once,
- * so popping one entry closes the pane the user was not pointing at and leaves them where they
- * were. Internal so the rule can be asserted without a composition.
+ * On a wide window the list and a detail are both on screen, so `goBack` would close the pane the
+ * user did not point at. It is internal so a test can assert the rule without a composition.
  */
 internal fun Navigator.leaveSettings() {
     goBackWhile {
@@ -111,12 +109,9 @@ internal fun Navigator.leaveSettings() {
     goBack()
 }
 
-/**
- * Without it both fold into one scene and settings becomes the detail pane of the document list.
- */
+// Without its own scene key, settings would fold into the document list's scene as its detail.
 private const val SettingsScene = "settings"
 
-/** Shown beside the settings list on expanded windows while no setting is open. */
 @Composable
 private fun NoSettingOpenPane(modifier: Modifier = Modifier) {
     Column(

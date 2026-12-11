@@ -22,18 +22,9 @@ import com.bobbyesp.docucraft.core.navigation.motion.rememberNavigationMotion
 import com.bobbyesp.docucraft.core.navigation.overlay.OverlaySceneStrategy
 
 /**
- * The one way this app renders a back stack, for every host that has one: `MainActivity`'s shell
- * and `PdfViewerActivity`'s own. They differ in which destinations and scene strategies they
- * register, never in how an entry keeps its state or how it moves, so those live here.
- *
- * - Saveable state before the `ViewModelStore`: the library requires that order for a
- *   `SavedStateHandle` to work, which is what lets ViewModels survive process death.
- * - Transitions come from [rememberNavigationMotion] alone; no destination contributes its own.
- *   Elements shared between two destinations animate in the one [SharedTransitionLayout] here.
- * - Back pops the stack through [navigator]; at the last entry the display leaves it to the
- *   activity.
- * - While a sheet or a dialog is open, what is behind it is out of focus
- *   ([outOfFocusBehindOverlay]), whichever destination opened it.
+ * Renders a back stack for every host that has one, `MainActivity`'s shell and
+ * `PdfViewerActivity`'s own. Hosts differ in the destinations and scene strategies they register,
+ * never in how an entry keeps its state or moves, so those live here. See docs/navigation.md.
  */
 @Composable
 fun DocucraftNavDisplay(
@@ -45,16 +36,16 @@ fun DocucraftNavDisplay(
 ) {
     val motion = rememberNavigationMotion()
 
-    // Asked of the entry, as the overlay strategy asks: building it is cheap, and its content is
-    // not composed here.
+    // Asks the entry the way the overlay strategy does, since building it is cheap and its content
+    // is not composed here.
     val top = backStack.lastOrNull()
     val topEntry = remember(top, entryProvider) { top?.let(entryProvider) }
     val overlayShowing =
         topEntry != null && OverlaySceneStrategy.isShownAsOverlay(topEntry, backStack.size)
 
-    // Handed out through a local rather than to `NavDisplay`: given the scope, the display wraps
-    // every entry in a shared element of its own, and each destination would start gliding between
-    // panes. Only the elements that ask should travel.
+    // Provided through a local rather than to `NavDisplay`, because the display would wrap every
+    // entry in a shared element of its own and each destination would glide between panes. Only
+    // the elements that ask should travel.
     SharedTransitionLayout(
         modifier = modifier.fillMaxSize().outOfFocusBehindOverlay(overlayShowing)
     ) {
@@ -63,6 +54,8 @@ fun DocucraftNavDisplay(
                 backStack = backStack,
                 modifier = Modifier.fillMaxSize(),
                 onBack = navigator::goBack,
+                // Saveable state goes before the `ViewModelStore` because a `SavedStateHandle`
+                // works only in that order, and that is what lets ViewModels survive process death.
                 entryDecorators =
                     listOf(
                         rememberSaveableStateHolderNavEntryDecorator(),

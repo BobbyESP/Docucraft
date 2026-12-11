@@ -7,7 +7,6 @@ import com.bobbyesp.docucraft.feature.scan.presentation.ScanReviewViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
-/** The ViewModel of the review of a scan just saved. */
 val scanReviewViewModels = module {
     viewModel { (documentUuid: String) ->
         ScanReviewViewModel(

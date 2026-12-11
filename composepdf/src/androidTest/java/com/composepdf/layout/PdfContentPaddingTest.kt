@@ -60,7 +60,7 @@ class PdfContentPaddingTest {
         }
     }
 
-    /** No padding is exactly what the viewer did before: the page fills the width from the top. */
+    /** Without padding the page fills the width from the top. */
     @Test
     fun withoutPaddingNothingChanges() {
         show(PaddingValues(0.dp))

@@ -5,14 +5,13 @@ import org.gradle.api.artifacts.ProjectDependency
 import org.gradle.kotlin.dsl.dependencies
 
 /**
- * A feature: its screens, ViewModels, its own domain and data if any, and its DI. It brings what
- * every feature builds on, so a feature's build file names only what is its own.
+ * Configures a feature: its screens, ViewModels, its own domain and data if any, and its DI.
+ * It brings what every feature builds on, so a feature's build file names only what is its own.
  *
- * It also fails the build when a feature depends on a module it must not see. The rules were
- * written down long before they were checked, and a single `implementation(project(...))` was
- * enough to break one without anything noticing: a feature that sees another feature, the
- * catalogue's storage or an engine's implementation can no longer be built, tested or replaced on
- * its own.
+ * It also fails the build when a feature depends on a module it must not see, since a single
+ * `implementation(project(...))` would otherwise break that unnoticed. A feature that sees another
+ * feature, the catalogue's storage or an engine's implementation cannot be built, tested or
+ * replaced on its own.
  */
 class AndroidFeatureConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
@@ -46,10 +45,8 @@ class AndroidFeatureConventionPlugin : Plugin<Project> {
         }
     }
 
-    /**
-     * What a feature may see is listed, not what it may not: a new engine implementation, or a new
-     * feature, is refused without anyone having to remember to add it here.
-     */
+    // Lists what a feature may see rather than what it may not, so that a new engine implementation
+    // or feature is refused without anyone adding it here.
     private fun Project.checkDependencyRules() {
         val forbidden =
             configurations

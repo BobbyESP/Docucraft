@@ -6,16 +6,14 @@ package com.bobbyesp.docucraft.core.navigation.keys
 import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 
-/*
- * Organizing the library: folders and tags. As with the document's actions, every sheet and dialog
- * here is a key of the one back stack, and carries identities rather than what they identify.
- */
+// Organizing the library with folders and tags. As with a document's actions, every sheet and
+// dialog here is a key of the one back stack and carries identities rather than what they identify.
 
-/** What a folder holds. The root of the library for no [folderUuid]. */
+/** What a folder holds, or the root of the library when [folderUuid] is `null`. */
 @Serializable data class FolderContents(val folderUuid: String? = null) : NavKey
 
 /**
- * A folder's name, color and icon: of [folderUuid], or of a new folder inside [parentUuid] when
+ * A folder's name, color and icon, for [folderUuid] or for a new folder inside [parentUuid] when
  * there is none.
  */
 @Serializable
@@ -34,10 +32,10 @@ data class MoveToFolder(val documentUuid: String? = null, val folderUuid: String
 /** The tags of one document. */
 @Serializable data class DocumentTags(val documentUuid: String) : NavKey
 
-/** Every tag: renaming, coloring and deleting them, and choosing which have a section in Home. */
+/** Every tag, to rename, color and delete them and to choose which have a section in Home. */
 @Serializable data object ManageTags : NavKey
 
-/** A tag's name and color: of [tagUuid], or of a new tag when there is none. */
+/** A tag's name and color, for [tagUuid] or for a new tag when there is none. */
 @Serializable data class TagEditor(val tagUuid: String? = null) : NavKey
 
 /** Confirming a tag's deletion. */

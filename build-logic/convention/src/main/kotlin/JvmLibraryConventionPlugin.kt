@@ -4,8 +4,8 @@ import org.gradle.api.plugins.JavaPluginExtension
 import org.gradle.kotlin.dsl.configure
 
 /**
- * A plain Kotlin module: a contract or a domain, with no Android and no Compose. Being a JVM module
- * is what keeps it that way: an Android import does not compile.
+ * A plain Kotlin module, a contract or a domain, with no Android and no Compose. Being a JVM module
+ * is what keeps it that way, because an Android import does not compile.
  */
 class JvmLibraryConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {

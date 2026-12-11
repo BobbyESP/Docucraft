@@ -24,8 +24,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /**
- * How deep folders go. The catalogue sets no limit; this is where the app does, so that a path
- * still fits on a phone and a document is never more than a few taps away.
+ * How deep folders go. The catalogue sets no limit, so this is where the app does, to keep a path
+ * fitting on a phone and a document a few taps away.
  */
 object FolderDepth {
     /** A folder in the root is at depth 1. */
@@ -91,9 +91,9 @@ class SetDocumentFavoriteUseCase(private val documents: DocumentsRepository) {
 }
 
 /**
- * Creates a folder as the user described it, or changes one: its name, and how it looks.
+ * Creates a folder as the user described it, or changes its name and how it looks.
  *
- * @param newUuid Where the identity of a new folder comes from. A parameter so a test can name it.
+ * @param newUuid Where the identity of a new folder comes from, so a test can name it.
  */
 class SaveFolderUseCase(
     private val folders: FoldersRepository,
@@ -120,7 +120,7 @@ class SaveFolderUseCase(
                 folders.rename(uuid, name)
             }
         if (change == FolderChange.Done) {
-            // The default icon is kept as none, so that it follows the default if that changes.
+            // Keeps the default icon as none, so that it follows the default if that changes.
             folders.setAppearance(
                 uuid = uuid,
                 color = color?.key,
@@ -142,7 +142,8 @@ class SaveTagUseCase(
 ) {
     /**
      * @param tagUuid The tag to change, or `null` to create one. Creating a tag whose name another
-     *   one has is [TagChange.NameTaken]: the user asked for a new tag and would get an old one.
+     *   one has is [TagChange.NameTaken], because the user asked for a new tag and would get an old
+     *   one.
      */
     suspend operator fun invoke(tagUuid: String?, name: String, color: LabelColor?): TagChange {
         val uuid =
@@ -162,8 +163,8 @@ class SaveTagUseCase(
 }
 
 /**
- * Puts on a document the tag called [name], creating it when there is none: what typing a name in
- * the document's tags and confirming it means.
+ * Puts on a document the tag called [name], creating it when there is none, which is what typing a
+ * name in the document's tags and confirming it means.
  */
 class TagDocumentByNameUseCase(
     private val tags: TagsRepository,
@@ -178,12 +179,12 @@ class TagDocumentByNameUseCase(
 }
 
 /**
- * Which tags have a section in Home, and where: gives one to a tag at the end, takes it away, or
- * moves it one place.
+ * Arranges the tags' sections in Home by giving one to a tag at the end, taking it away, or moving
+ * it one place.
  *
- * Each change starts from the sections as they are when it runs, one change at a time: two taps in
- * a row would otherwise both start from what the screen showed before the first, and the second
- * would undo it.
+ * Changes run one at a time, each from the sections as they are when it runs. Two taps in a row
+ * would otherwise both start from what the screen showed before the first, and the second would
+ * undo it.
  */
 class ArrangeHomeSectionsUseCase(private val tags: TagsRepository) {
 
@@ -194,7 +195,7 @@ class ArrangeHomeSectionsUseCase(private val tags: TagsRepository) {
         tags.setHomeSections(if (shown) (current - tagUuid) + tagUuid else current - tagUuid)
     }
 
-    /** @param by How many places: negative towards the top of Home. */
+    /** @param by How many places, negative towards the top of Home. */
     suspend fun move(tagUuid: String, by: Int) = oneAtATime.withLock {
         val current = sections().toMutableList()
         val from = current.indexOf(tagUuid)

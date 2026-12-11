@@ -14,9 +14,10 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 
 /**
- * Lives as long as the process, which is exactly the session D2 asks for. A single instance, shared
- * by `MainActivity` and `PdfViewerActivity`, so a document keeps its settings whichever way it is
- * opened.
+ * Keeps the settings for as long as the process lives, which is the session D2 asks for.
+ *
+ * A single instance is shared by `MainActivity` and `PdfViewerActivity`, so a document keeps its
+ * settings whichever way it is opened.
  */
 class InMemoryViewerSessionSettings : ViewerSessionSettings {
 

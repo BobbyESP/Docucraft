@@ -9,9 +9,9 @@ import kotlinx.coroutines.channels.Channel
 /**
  * Priority queue of pending [RenderWork] that supports atomic wholesale replacement.
  *
- * Cancellation is implicit: every plan pass replaces the queue contents, so work that is no longer
- * wanted simply ceases to exist. Workers additionally re-validate against the live plan before
- * rendering, which covers work that was already dequeued.
+ * Cancellation is implicit, since every plan pass replaces the queue contents and work nobody wants
+ * ceases to exist. Workers also re-validate against the live plan before rendering, which covers
+ * work that was already dequeued.
  */
 internal class WorkQueue(workerCount: Int) {
     private val lock = Any()

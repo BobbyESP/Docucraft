@@ -11,8 +11,8 @@ import androidx.room.PrimaryKey
 import com.bobbyesp.docucraft.library.domain.model.DocumentOrigin
 
 /**
- * A document of the catalogue, as Room stores it: one the app keeps, or one that belongs to another
- * app and is only referred to.
+ * A document of the catalogue as Room stores it, either one the app keeps or one that belongs to
+ * another app and is only referred to.
  *
  * Both kinds share the table, told apart by [custody]. Recents lists them together, and saving a
  * linked document into the library is then a single update that keeps its [uuid]. Which columns
@@ -32,7 +32,7 @@ import com.bobbyesp.docucraft.library.domain.model.DocumentOrigin
  * @property pageCount `null` while it is not known, as in a linked document that was never read.
  * @property contentHash SHA-256 of the file, in hexadecimal. Not unique: importing a duplicate is
  *   allowed.
- * @property documentDate The day the document is about, as an epoch day: no time, no zone.
+ * @property documentDate The day the document is about, as an epoch day with no time or zone.
  * @property folderId `null` in the root of the library.
  * @property filePath Where a managed document's file is, relative to the app's files directory.
  * @property uri Where a linked document is. It is what identifies it between opens.
@@ -49,7 +49,7 @@ import com.bobbyesp.docucraft.library.domain.model.DocumentOrigin
                 entity = FolderEntity::class,
                 parentColumns = ["id"],
                 childColumns = ["folder_id"],
-                // A folder cannot go while documents are in it: they are moved out first.
+                // A folder cannot go while documents are in it, so they are moved out first.
                 onDelete = ForeignKey.RESTRICT,
             )
         ],

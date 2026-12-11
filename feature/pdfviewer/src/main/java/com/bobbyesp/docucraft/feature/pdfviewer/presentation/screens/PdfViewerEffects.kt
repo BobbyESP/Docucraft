@@ -97,7 +97,7 @@ internal fun ReportReadingPosition(
                 report(position.toDomain())
             }
         }
-        // Stopping is the last moment the app is sure to get: it can be killed afterwards.
+        // Stopping is the last moment the app is sure to get, since it can be killed afterwards.
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_STOP) reportLastSeen()
         }
@@ -133,7 +133,7 @@ internal fun ReadVisiblePages(pdf: PdfViewerState, onIntent: (PdfViewerIntent) -
     }
 }
 
-/** A preview belongs to where its link is: moving the document closes it (D3). */
+/** A preview belongs to where its link is, so moving the document closes it (D3). */
 @Composable
 internal fun DismissLinkPreviewOnMove(
     pdf: PdfViewerState,
@@ -168,9 +168,9 @@ internal fun ReportDocumentLoad(
 /**
  * Tells the ViewModel what is being searched for as it is typed, and when the search is over.
  *
- * Nothing is sent while the document loads, and loading is not a closed search: after a rotation
+ * Nothing is sent while the document loads, since loading is not a closed search. After a rotation
  * the ViewModel keeps its search and is only told the same query, which changes nothing. After a
- * process death it is told a query it no longer has, and searches.
+ * process death it is told a query it does not have, and searches.
  */
 @Composable
 internal fun ReportSearchQuery(
@@ -180,8 +180,8 @@ internal fun ReportSearchQuery(
 ) {
     val send by rememberUpdatedState(onIntent)
     LaunchedEffect(search, pdf) {
-        // A search never opened has nothing to close; closing would also clear the highlight of
-        // the query the document was opened on.
+        // A search never opened has nothing to close, and closing would also clear the highlight
+        // of the query the document was opened on.
         var wasOpen = false
         snapshotFlow {
             when {
@@ -210,8 +210,8 @@ internal fun ReportSearchQuery(
 
 /**
  * Does with the query a document was opened from what the reader chose ([arrival], `null` while the
- * choice is read). It runs once per entry: after a rotation the reader has either already moved on
- * or still sees what it showed.
+ * choice is read). It runs once per entry, since after a rotation the reader has either already
+ * moved on or still sees what it showed.
  *
  * Highlighting lights the matches without the find bar and puts them out when the reader first
  * touches the document.
@@ -285,8 +285,8 @@ internal fun HandlePdfViewerEffects(
             darkTheme = colorScheme.surface.luminance() < 0.5f,
         )
 
-    // The engine's state is replaced when the document moves into the library; effects must reach
-    // the one on screen, not the one this collection started with.
+    // The engine's state is replaced when the document moves into the library, so effects must
+    // reach the one on screen and not the one this collection started with.
     val screen by rememberUpdatedState(screenState)
     val look by rememberUpdatedState(linkLook)
     val resources by rememberUpdatedState(LocalResources.current)
@@ -387,5 +387,5 @@ private val VisiblePagesSettle = 150.milliseconds
 /** Long enough that leafing through a document writes nothing; leaving writes the last position. */
 private val ReadingPositionSettle = 1.seconds
 
-/** Longer than an informational message: it offers a decision. */
+/** Longer than an informational message, because it offers a decision. */
 private val AlreadyInLibraryNotice = 8.seconds

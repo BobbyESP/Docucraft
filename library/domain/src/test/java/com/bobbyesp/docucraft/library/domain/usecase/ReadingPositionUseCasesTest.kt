@@ -20,7 +20,7 @@ import org.junit.Test
 
 /**
  * Whether the app remembers where documents were left is the user's choice. These are the rules
- * that choice has: what is read and written while it is on, and what turning it off undoes.
+ * that choice has, namely what is read and written while it is on and what turning it off undoes.
  */
 class ReadingPositionUseCasesTest {
 

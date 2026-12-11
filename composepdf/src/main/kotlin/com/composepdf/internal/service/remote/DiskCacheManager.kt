@@ -14,16 +14,10 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
- * Manages disk caching of downloaded PDF files.
+ * The disk cache of downloaded PDFs, evicting the least recently used files past the policy's size.
+ * Entries are named by a SHA-256 hash of their key, and one mutex serializes all operations.
  *
- * Features:
- * - LRU eviction when cache size exceeded
- * - Automatic cleanup of expired files
- * - Thread-safe cache operations
- * - SHA-256 hashing for cache keys
- *
- * @property context Android context for cache directory access
- * @property cacheDir Custom cache directory, or null to use default
+ * @property cacheDir where the files go, or `null` for a folder of the app's cache
  */
 class DiskCacheManager(context: Context, private val cacheDir: File? = null) {
     private val appContext = context.longLivedContext()
@@ -34,13 +28,7 @@ class DiskCacheManager(context: Context, private val cacheDir: File? = null) {
         cacheDir ?: File(appContext.cacheDir, CACHE_SUBDIRECTORY).also { it.mkdirs() }
     }
 
-    /**
-     * Gets a cached file for the given key, or null if not cached or expired.
-     *
-     * @param cacheKey The cache key (will be hashed)
-     * @param policy The cache policy to apply
-     * @return The cached file if valid, or null
-     */
+    /** Returns the cached file for [cacheKey], or `null` when it is missing or has expired. */
     suspend fun get(cacheKey: String, policy: DownloadCachePolicy): File? = mutex.withLock {
         withContext(Dispatchers.IO) {
             val hashedKey = hashKey(cacheKey)
@@ -50,11 +38,9 @@ class DiskCacheManager(context: Context, private val cacheDir: File? = null) {
                 return@withContext null
             }
 
-            // Check expiration
             if (policy.validateOnAccess) {
                 val age = System.currentTimeMillis() - cacheFile.lastModified()
                 if (age > policy.maxAge.inWholeMilliseconds) {
-                    // File expired
                     if (!policy.staleWhileRevalidate) {
                         cacheFile.delete()
                         return@withContext null
@@ -62,51 +48,33 @@ class DiskCacheManager(context: Context, private val cacheDir: File? = null) {
                 }
             }
 
-            // Update access time for LRU
+            // The modification time doubles as the access time that orders the LRU eviction.
             cacheFile.setLastModified(System.currentTimeMillis())
 
             cacheFile
         }
     }
 
-    /**
-     * Gets the file path for a cache entry (for writing).
-     *
-     * @param cacheKey The cache key (will be hashed)
-     * @return The file path where the cached file should be written
-     */
+    /** Returns where the file for [cacheKey] is to be written. */
     suspend fun getCacheFile(cacheKey: String): File = mutex.withLock {
         withContext(Dispatchers.IO) {
             val hashedKey = hashKey(cacheKey)
             File(actualCacheDir, "$hashedKey.pdf").also {
-                // Ensure parent directory exists
                 it.parentFile?.mkdirs()
             }
         }
     }
 
-    /**
-     * Marks a cache entry as complete (after successful download).
-     *
-     * @param cacheKey The cache key
-     * @param file The downloaded file
-     * @param policy The cache policy for cleanup
-     */
+    /** Records a completed download of [file] and evicts down to the policy's size. */
     suspend fun put(cacheKey: String, file: File, policy: DownloadCachePolicy) = mutex.withLock {
         withContext(Dispatchers.IO) {
-            // Update modification time
             file.setLastModified(System.currentTimeMillis())
 
-            // Enforce cache size limit
             enforceSizeLimit(policy.maxSizeBytes)
         }
     }
 
-    /**
-     * Removes a specific cache entry.
-     *
-     * @param cacheKey The cache key to remove
-     */
+    /** Removes the entry of [cacheKey]. */
     suspend fun remove(cacheKey: String) = mutex.withLock {
         withContext(Dispatchers.IO) {
             val hashedKey = hashKey(cacheKey)
@@ -114,21 +82,16 @@ class DiskCacheManager(context: Context, private val cacheDir: File? = null) {
         }
     }
 
-    /** Clears all cached files. */
     suspend fun clear() = mutex.withLock {
         withContext(Dispatchers.IO) { actualCacheDir.listFiles()?.forEach { it.delete() } }
     }
 
-    /** Gets the current cache size in bytes. */
+    /** The size of the cache in bytes. */
     suspend fun size(): Long = mutex.withLock {
         withContext(Dispatchers.IO) { actualCacheDir.listFiles()?.sumOf { it.length() } ?: 0L }
     }
 
-    /**
-     * Cleans up expired cache entries.
-     *
-     * @param maxAge Maximum age in milliseconds
-     */
+    /** Deletes the entries older than [maxAge] milliseconds. */
     suspend fun cleanExpired(maxAge: Long) = mutex.withLock {
         withContext(Dispatchers.IO) {
             val now = System.currentTimeMillis()
@@ -141,11 +104,8 @@ class DiskCacheManager(context: Context, private val cacheDir: File? = null) {
     }
 
     /**
-     * Evicts the oldest cached files (by last-modified time) until the total cache size is at or
-     * below [maxSizeBytes]. This implements the LRU eviction policy.
-     *
-     * Called after every successful download ([put]) to keep the cache within bounds without
-     * requiring a separate background cleanup job.
+     * Evicts the files with the oldest modification time until the cache is at or below
+     * [maxSizeBytes]. [put] calls it after every download, so no background cleanup is needed.
      */
     private fun enforceSizeLimit(maxSizeBytes: Long) {
         val files = actualCacheDir.listFiles()?.toMutableList() ?: return
@@ -154,7 +114,6 @@ class DiskCacheManager(context: Context, private val cacheDir: File? = null) {
 
         if (totalSize <= maxSizeBytes) return
 
-        // Sort by last modified (oldest first) for LRU eviction
         files.sortBy { it.lastModified() }
 
         for (file in files) {
@@ -168,9 +127,7 @@ class DiskCacheManager(context: Context, private val cacheDir: File? = null) {
     }
 
     /**
-     * Converts an arbitrary cache key string (URL, custom key) into a 32-character hex string safe
-     * for use as a filename. SHA-256 is used for uniform distribution and to avoid
-     * filesystem-unsafe characters in the original key.
+     * Turns a cache key, such as a URL, into a 32-character hex string that is safe as a file name.
      */
     private fun hashKey(key: String): String {
         val bytes = MessageDigest.getInstance("SHA-256").digest(key.toByteArray())

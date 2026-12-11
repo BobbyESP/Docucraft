@@ -19,12 +19,12 @@ import com.bobbyesp.docucraft.core.designsystem.common.ScrollHeadingThreshold
 import com.bobbyesp.docucraft.core.designsystem.common.ScrollHeadingTracker
 
 /**
- * Whether the viewer's bars are showing. One value for both, because they are one piece of chrome:
- * reading forward hides them, scrolling back shows them, and a tap toggles them.
+ * Whether the viewer's bars are showing, one value for both because they are one piece of chrome.
+ * Reading forward hides them, scrolling back shows them, and a tap toggles them.
  *
  * The bars listen through [nestedScrollConnection], which only watches what the document scrolled
- * and never consumes any of it. The components' own scroll behaviors are no good here: the top app
- * bar's collapses by consuming the scroll first, and with bars drawn over the pages that would
+ * and never consumes any of it. The components' own scroll behaviors do not fit, because the top
+ * app bar's collapses by consuming the scroll first, which with bars drawn over the pages would
  * stall the document for as long as the bar is moving.
  */
 @Stable
@@ -33,9 +33,7 @@ class ViewerChromeState(initiallyVisible: Boolean, thresholdPx: Float) {
     var isVisible: Boolean by mutableStateOf(initiallyVisible)
         private set
 
-    /**
-     * The bars follow where the scroll is heading, not its last pixel, so a jitter cannot flicker.
-     */
+    // Follows where the scroll is heading, not its last pixel, so a jitter cannot flicker.
     private val heading = ScrollHeadingTracker(thresholdPx)
 
     fun toggle() {
@@ -60,7 +58,7 @@ class ViewerChromeState(initiallyVisible: Boolean, thresholdPx: Float) {
             }
         }
 
-    /** [deltaY] is what the document moved: negative while reading forward. */
+    /** [deltaY] is what the document moved, negative while reading forward. */
     internal fun onScrolled(deltaY: Float) {
         when (heading.onScrolled(deltaY)) {
             ScrollHeading.Forward -> isVisible = false

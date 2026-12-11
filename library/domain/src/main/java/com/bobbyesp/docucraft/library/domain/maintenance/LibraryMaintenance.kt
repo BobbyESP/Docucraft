@@ -10,8 +10,8 @@ package com.bobbyesp.docucraft.library.domain.maintenance
  */
 interface LibraryMaintenance {
     /**
-     * Makes sure the upkeep is scheduled. Asking again changes nothing: what is already scheduled
-     * keeps its turn.
+     * Makes sure the upkeep is scheduled. Asking again changes nothing, because what is already
+     * scheduled keeps its turn.
      */
     fun schedule()
 }

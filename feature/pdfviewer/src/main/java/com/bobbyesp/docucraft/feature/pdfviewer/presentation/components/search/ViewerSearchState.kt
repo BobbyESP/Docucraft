@@ -17,8 +17,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 
 /**
- * Whether the search bar is open and what is typed in it. Pure UI state; what the search *found* is
- * the ViewModel's.
+ * Whether the search bar is open and what is typed in it. This is pure UI state, and what the
+ * search *found* is the ViewModel's.
  *
  * @param isOpen Whether the search bar is showing.
  * @param query The initial text, when restored.

@@ -8,8 +8,8 @@ import java.nio.charset.Charset
 import java.text.Normalizer
 
 /**
- * Writes the PDFs of the sample library: A4 pages of real text, which the viewer can select and the
- * catalogue can search, with rules, filled boxes and links.
+ * Writes the PDFs of the sample library as A4 pages of real text, which the viewer can select and
+ * the catalogue can search, with rules, filled boxes and links.
  *
  * Written by hand rather than with the platform's `PdfDocument`, which cannot give a page a link,
  * and the link's preview is one of the screens to show. Text is Helvetica in the encoding of
@@ -177,7 +177,7 @@ internal class SamplePdf {
 
         private const val FIRST_PAGE_OBJECT = 5
 
-        /** How much wider Helvetica Bold sets a line than Helvetica, near enough for a link. */
+        // Helvetica Bold sets a line about this much wider than Helvetica, near enough for a link.
         private const val BOLD_WIDENING = 1.07f
 
         private val WesternEuropean: Charset = Charset.forName("windows-1252")
@@ -196,7 +196,7 @@ internal class SamplePdf {
             return base.singleOrNull()?.let { HELVETICA.getOrNull(it.code - 32) } ?: 556
         }
 
-        /** Helvetica's widths for the characters from the space to the tilde, in 1/1000 em. */
+        // Helvetica's widths for the characters from the space to the tilde, in 1/1000 em.
         private val HELVETICA =
             intArrayOf(
                     278,

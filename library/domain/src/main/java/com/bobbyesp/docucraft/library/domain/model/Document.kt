@@ -11,11 +11,10 @@ import com.bobbyesp.scanner.ContentRef
  * It is one of two things, and never both: a document the app keeps ([Managed]), or one that
  * belongs to another app and is only referred to ([Linked]). They are one type because Recents
  * lists them together, and two types inside it because almost everything else can only be done to
- * the first: a linked document is not organized, searched or sent to the bin.
+ * the first, since a linked document is not organized, searched or sent to the bin.
  *
- * Identified by [uuid] alone, which never changes: not when the document is renamed, moved, or
- * saved into the library. The catalogue keeps a row id of its own, but nothing above the data layer
- * has ever needed it, so it does not travel.
+ * Identified by [uuid] alone, which never changes when the document is renamed, moved or saved into
+ * the library. The catalogue keeps a row id of its own, which does not travel above the data layer.
  *
  * @property originalName The name the scanner or the other app gave it, without extension.
  * @property title What the user called it, if they did.
@@ -37,7 +36,7 @@ sealed interface Document {
     val pageCount: Int?
     val createdAtEpochMillis: Long
 
-    /** What the document is called on screen: the user's title, else the suggested one. */
+    /** What the document is called on screen, which is the user's title, else the suggested one. */
     val name: String
         get() = title ?: suggestedTitle ?: originalName
 

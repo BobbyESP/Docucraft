@@ -47,13 +47,13 @@ import com.bobbyesp.docucraft.core.designsystem.components.image.AsyncImage
 import com.skydoves.landscapist.ImageOptions
 
 /**
- * A document as a card in the theme's own color, as a folder without one is on Home: its first page
- * at one side, and beside it its name and what is known of it. Wide rather than tall, so that what
- * is under it is on screen without scrolling; the page is there to be recognized, not read.
+ * A document as a card in the theme's own color, with its first page at one side and its name and
+ * what is known of it beside it. Wide rather than tall, so that what is under it is on screen
+ * without scrolling.
  *
- * The page lands a little askew and its badge springs in, once: not again after a rotation. Shared
- * by the screens that present one document, the review of a scan and the details of an open one, so
- * that a document is introduced the same way in both.
+ * The page lands a little askew and its badge springs in once, and not again after a rotation.
+ * Shared by the review of a scan and the details of an open document, so that a document is
+ * introduced the same way in both.
  *
  * @param thumbnail What the image loader draws the first page from, or `null` for a document that
  *   has no preview, which shows a placeholder.
@@ -118,7 +118,7 @@ fun DocumentHeroCard(
                             modifier = Modifier.fillMaxSize(),
                             imageModel = thumbnail,
                             shape = RectangleShape,
-                            // A page's heading is at its top, and is what identifies it.
+                            // A page's heading is at its top, which is what identifies it.
                             imageOptions =
                                 ImageOptions(
                                     alignment = Alignment.TopCenter,

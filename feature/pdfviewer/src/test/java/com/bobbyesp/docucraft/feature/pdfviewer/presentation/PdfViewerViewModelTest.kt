@@ -96,7 +96,7 @@ class PdfViewerViewModelTest {
 
     private val catalogue = MutableStateFlow<Document?>(null)
 
-    /** The document the fake catalogue registers for what another app hands over. */
+    // The document the fake catalogue registers for what another app hands over.
     private val handedOver = MutableStateFlow<Document?>(testLinkedDocument(uuid = LINKED_UUID))
     private val observeDocument: ObserveDocumentUseCase = mockk {
         every { this@mockk.invoke(UUID) } returns catalogue
@@ -155,7 +155,7 @@ class PdfViewerViewModelTest {
         assertEquals("Invoice", open.document.title)
     }
 
-    /** Waiting and leaving are different answers: a deleted document must close, not spin. */
+    // Waiting and leaving are different answers, so a deleted document closes and does not spin.
     @Test
     fun `a deleted document is gone rather than loading`() = runTest {
         catalogue.value = scanned()
@@ -200,7 +200,7 @@ class PdfViewerViewModelTest {
         assertEquals("night_mode" to "true", analytics.settingChanges.single())
     }
 
-    /** Showing the document before its settings are known would lay it out twice. */
+    // Showing the document before its settings are known would lay it out twice.
     @Test
     fun `the document is only ready once its settings are known`() = runTest {
         catalogue.value = scanned()
@@ -214,7 +214,6 @@ class PdfViewerViewModelTest {
         assertEquals("Invoice", viewModel.state.value.readyDocument?.title)
     }
 
-    /** D2: the same document opened again in the same session keeps what the user chose. */
     @Test
     fun `a change is remembered for the document for the session`() = runTest {
         val first = viewModel(ViewerDocumentRef.Catalogued(UUID))
@@ -240,10 +239,8 @@ class PdfViewerViewModelTest {
         assertEquals("WIDTH", handle.get<String>("viewer_fit_mode"))
     }
 
-    /**
-     * Changed in one entry, closed and reopened in another: the new entry shows the session's
-     * choice, and has to keep it too, or a process death would bring the defaults back.
-     */
+    // Changed in one entry, closed and reopened in another, the new entry shows the session's
+    // choice and has to keep it too, or a process death would bring the defaults back.
     @Test
     fun `a reopened document keeps the session's choice in its own saved state`() = runTest {
         val first = viewModel(ViewerDocumentRef.Catalogued(UUID))
@@ -258,7 +255,7 @@ class PdfViewerViewModelTest {
         assertEquals(true, handle.get<Boolean>("viewer_night_mode"))
     }
 
-    /** A document left alone follows the defaults, so there is nothing of its own to keep. */
+    // A document left alone follows the defaults, so there is nothing of its own to keep.
     @Test
     fun `an untouched document keeps nothing in its saved state`() = runTest {
         val handle = SavedStateHandle()
@@ -268,10 +265,8 @@ class PdfViewerViewModelTest {
         assertEquals(null, handle.get<Boolean>("viewer_night_mode"))
     }
 
-    /**
-     * After a process death the session memory is empty, but the restored entry still knows what
-     * its document was showing, and that counts as the same session.
-     */
+    // After a process death the session memory is empty, but the restored entry still knows what
+    // its document was showing, and that counts as the same session.
     @Test
     fun `after a process death the restored entry keeps its settings`() = runTest {
         val restored =
@@ -301,7 +296,7 @@ class PdfViewerViewModelTest {
         verify { opener.openWith(ContentRef(LOCATION)) }
     }
 
-    /** A legacy file:// document is not re-exposed through the app's own provider. */
+    // A legacy file:// document is not re-exposed through the app's own provider.
     @Test
     fun `a document that cannot leave the app is not handed off`() = runTest {
         val viewModel =
@@ -331,7 +326,7 @@ class PdfViewerViewModelTest {
         assertTrue(event is UiEvent.ShowMessage)
     }
 
-    /** Printing needs the activity, so it is asked of the screen rather than done here. */
+    // Printing needs the activity, so it is asked of the screen rather than done here.
     @Test
     fun `print asks the screen, with the title as job name`() = runTest {
         catalogue.value = scanned()
@@ -536,7 +531,7 @@ class PdfViewerViewModelTest {
         assertEquals(1, analytics.screenViews)
     }
 
-    /** What puts a document at the front of Recents. */
+    // What puts a document at the front of Recents.
     @Test
     fun `opening a catalogued document is noted once`() = runTest {
         catalogue.value = scanned()
@@ -557,7 +552,7 @@ class PdfViewerViewModelTest {
         assertEquals(listOf(UUID to DocumentAvailability.AVAILABLE), activity.availability)
     }
 
-    /** Recents shows these two instead of failing when the document is tapped again. */
+    // Recents shows these two instead of failing when the document is tapped again.
     @Test
     fun `a file that is gone or may not be read is noted as such`() = runTest {
         catalogue.value = scanned()
@@ -576,7 +571,7 @@ class PdfViewerViewModelTest {
         )
     }
 
-    /** It could not be shown, but it was reached: the file is where the catalogue says. */
+    // It could not be shown but it was reached, so the file is where the catalogue says.
     @Test
     fun `a protected or damaged document is still noted as available`() = runTest {
         catalogue.value = scanned()
@@ -616,7 +611,7 @@ class PdfViewerViewModelTest {
         assertEquals("Invoice", viewModel.state.value.readyDocument?.title)
     }
 
-    /** Laid out once, where it is to be read: not at its start and then somewhere else. */
+    // Laid out once, where it is to be read, and not at its start and then somewhere else.
     @Test
     fun `the document is not ready before it is known where to open it`() = runTest {
         catalogue.value = scanned()
@@ -668,7 +663,7 @@ class PdfViewerViewModelTest {
         assertEquals(mapOf(UUID to ReadingPosition(1, 0.4f)), activity.positions)
     }
 
-    /** What makes a PDF opened from another app show in Recents. */
+    // What makes a PDF opened from another app show in Recents.
     @Test
     fun `a document another app handed over is registered and noted as opened`() = runTest {
         openedExternal()
@@ -700,7 +695,7 @@ class PdfViewerViewModelTest {
         assertEquals(mapOf(LINKED_UUID to ReadingPosition(2, 0.1f)), activity.positions)
     }
 
-    /** The catalogue is a convenience here. The document was handed over to be read. */
+    // The catalogue is a convenience here, and the document was handed over to be read.
     @Test
     fun `a document that could not be registered is shown all the same`() = runTest {
         linked.registerFailure = IllegalStateException("database is locked")
@@ -744,7 +739,7 @@ class PdfViewerViewModelTest {
         )
     }
 
-    /** It is the library's document that has the reader's place in it, and that will still open. */
+    // It is the library's document that has the reader's place in it, and that will still open.
     @Test
     fun `one whose content the library already has is said to be there, once`() = runTest {
         documents.documents.value = listOf(testDocument(uuid = UUID))
@@ -778,7 +773,7 @@ class PdfViewerViewModelTest {
         assertTrue(effects.isEmpty())
     }
 
-    /** It is on loan: saving it is the only way to keep it. */
+    // It is on loan, so saving it is the only way to keep it.
     @Test
     fun `a document of another app can be saved to the library`() = runTest {
         assertTrue(openedExternal().state.value.canSaveToLibrary)
@@ -811,7 +806,7 @@ class PdfViewerViewModelTest {
         assertFalse(viewModel.state.value.isSavingToLibrary)
     }
 
-    /** Asked in a destination of its own: only the screen can go there. */
+    // Asked in a destination of its own, which only the screen can go to.
     @Test
     fun `one that is already in the library is asked about before a second copy is made`() =
         runTest {
@@ -856,7 +851,6 @@ class PdfViewerViewModelTest {
             )
     }
 
-    /** Opens the document, tells the ViewModel it has [pages] pages, and starts a search. */
     private fun TestScope.searching(
         query: String,
         fromPage: Int = 0,
@@ -930,7 +924,7 @@ class PdfViewerViewModelTest {
         val viewModel = searching("c", fromPage = 1)
         assertEquals(MatchRef(1, 0), viewModel.state.value.search!!.active)
 
-        // The reader's page is 0 now, but they are on a match: the new query goes on from it.
+        // The reader's page is 0 now, but they are on a match, so the new query goes on from it.
         viewModel.onSendIntent(PdfViewerIntent.SearchQueryChanged("ca", fromPage = 0))
         advanceUntilIdle()
 
@@ -1088,7 +1082,8 @@ class PdfViewerViewModelTest {
         viewModel.onSendIntent(PdfViewerIntent.SearchQueryChanged("cat", fromPage = 0))
         advanceUntilIdle()
 
-        // Text kept without its links would never get them: a page already here is not read again.
+        // Text kept without its links would never get them, because a page already here is not
+        // read again.
         assertEquals(listOf(LINK), viewModel.state.value.pageLinks[0])
     }
 
@@ -1100,7 +1095,7 @@ class PdfViewerViewModelTest {
         advanceUntilIdle()
         assertEquals(null, viewModel.state.value.search)
 
-        // A new search reads again: nothing of the old one is kept.
+        // A new search reads again, because nothing of the old one is kept.
         val reads = content.reads
         viewModel.onSendIntent(PdfViewerIntent.SearchQueryChanged("cat", fromPage = 0))
         advanceUntilIdle()
@@ -1116,7 +1111,8 @@ class PdfViewerViewModelTest {
         advanceUntilIdle()
         assertEquals(null, viewModel.state.value.search)
 
-        // Not remembered as searched for: the screen reports it again once the document is there.
+        // Not remembered as searched for, because the screen reports it again once the document
+        // is there.
         viewModel.onSendIntent(PdfViewerIntent.DocumentLoaded(pageCount = 4))
         viewModel.onSendIntent(PdfViewerIntent.SearchQueryChanged("cat", fromPage = 0))
         advanceUntilIdle()
@@ -1165,7 +1161,7 @@ class PdfViewerViewModelTest {
                     FakeDocumentIndexQueue(),
                     testSettings(),
                 ),
-            // Unconfined: the scheduler does not wait for the background scope, and what is
+            // Unconfined because the scheduler does not wait for the background scope, and what is
             // written there is what these tests look at.
             longLived =
                 CoroutineScope(
@@ -1227,7 +1223,7 @@ class PdfViewerViewModelTest {
     private companion object {
         const val UUID = "doc-1"
 
-        /** What the fake catalogue calls the first document it registers. */
+        // What the fake catalogue calls the first document it registers.
         const val LINKED_UUID = "linked-1"
         val AREA = NormalizedRect(0.1f, 0.1f, 0.3f, 0.12f)
         val LINK = PageLink.External(listOf(NormalizedRect(0.1f, 0.1f, 0.2f, 0.12f)), "https://a.b")

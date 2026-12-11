@@ -16,10 +16,10 @@ fun interface DocumentPrinter {
 }
 
 /**
- * Whether [this] can be handed to another app at all: only `content://` locations can cross a
- * process boundary. Documents the app catalogues always are; one opened from elsewhere through a
- * legacy `file://` intent is not, and re-exposing an arbitrary path through the app's own provider
- * is not something the viewer should do on a stranger's behalf.
+ * Whether [this] can be handed to another app, which only a `content://` location can.
+ *
+ * A `file://` document opened from outside is never re-exposed through the app's own provider,
+ * because that would hand out an arbitrary path on a stranger's behalf.
  */
 fun ContentRef.canBeHandedOff(): Boolean = value.startsWith(CONTENT_SCHEME)
 

@@ -7,12 +7,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/**
- * A scan asked for from outside the UI has to reach the catalogue whatever the user was looking at
- * when they asked, and has to reach it exactly once. A one-shot channel gets both halves wrong:
- * only the first reader learns of a request, and a request made while the catalogue is off screen
- * waits, then starts the scanner unasked the moment the catalogue comes back.
- */
+// A scan asked for from outside the UI must reach the catalogue exactly once, whatever the user
+// was looking at. A one-shot channel reaches only its first reader and fires late and unasked.
+
 class ScanRequestBusTest {
 
     @Test
@@ -20,7 +17,6 @@ class ScanRequestBusTest {
         assertFalse(ScanRequestBus().isPending.value)
     }
 
-    /** The whole point: a request outlives there being nobody to act on it yet. */
     @Test
     fun `a request stands until somebody takes it`() {
         val bus = ScanRequestBus()
@@ -41,10 +37,7 @@ class ScanRequestBusTest {
         assertFalse(bus.isPending.value)
     }
 
-    /**
-     * Two observers watch this — the shell, to put the catalogue back on screen, and the catalogue,
-     * to run the scan — so losing the race has to be something a caller can see.
-     */
+    // The shell and the catalogue both observe the bus, so losing the race must be visible.
     @Test
     fun `only one caller can take a request`() {
         val bus = ScanRequestBus()
@@ -59,7 +52,6 @@ class ScanRequestBusTest {
         assertFalse(ScanRequestBus().take())
     }
 
-    /** Pressing the widget twice before the app catches up is still one scan. */
     @Test
     fun `asking twice before anyone takes it is one request`() {
         val bus = ScanRequestBus()
@@ -71,10 +63,8 @@ class ScanRequestBusTest {
         assertFalse(bus.take())
     }
 
-    /**
-     * The catalogue listens whenever it is in the back stack, on screen or not, so it takes the
-     * scan first. The shell still has to learn that the catalogue is wanted on screen.
-     */
+    // The catalogue listens anywhere in the back stack and so takes the scan first, but the shell
+    // must still learn that the catalogue is wanted on screen.
     @Test
     fun `taking the scan leaves the catalogue still wanted`() {
         val bus = ScanRequestBus()

@@ -13,13 +13,8 @@ import com.bobbyesp.docucraft.feature.widgets.presentation.RecentDocumentsWidget
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
-/**
- * The home-screen widgets: how they are told the library changed, and how the one that shows it is
- * drawn.
- */
 val widgetsModule = module {
-    // The receivers listed are the widgets that show the library, and so have to be drawn again
-    // when it changes. The scan widget shows nothing of it.
+    // Lists the widgets that show the library, which are redrawn when it changes.
     single<HomeScreenWidgets> {
         AppWidgetHomeScreenWidgets(
             context = androidContext(),

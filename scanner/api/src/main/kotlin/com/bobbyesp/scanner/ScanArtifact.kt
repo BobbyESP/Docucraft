@@ -17,8 +17,8 @@ sealed interface ScanArtifact {
     /**
      * The captured pages as separate images, in capture order.
      *
-     * Unused today, since the current engine is configured for PDF only. It exists so that an
-     * engine that hands back images instead needs no change to this contract.
+     * Produced when a request asks for [ScanOutputFormat.JPEG], so that an engine that hands back
+     * images needs no change to this contract.
      */
     data class Pages(val contents: List<ContentRef>) : ScanArtifact
 }

@@ -9,7 +9,7 @@ import kotlinx.serialization.Serializable
 
 /**
  * A document another app handed over, shown by `PdfViewerActivity` as the root of its own back
- * stack. Known by location: it has no catalogue entry.
+ * stack. Known by location, because the catalogue registers it only once the viewer opens it.
  */
 @Serializable data class ExternalPdfViewer(val uri: String, val displayName: String) : NavKey
 
@@ -20,9 +20,9 @@ import kotlinx.serialization.Serializable
 @Serializable data class PdfDocumentDetails(val document: ViewerDocumentRef) : NavKey
 
 /**
- * The question asked when a document being saved into the library is already in it: save a second
- * copy, or not. It names the document by its uuid in the catalogue, which a document handed over by
- * another app has too by the time it can be saved.
+ * The question asked when a document being saved into the library is already in it, whether to save
+ * a second copy. It names the document by its uuid in the catalogue, which a document handed over
+ * by another app has by the time it can be saved.
  */
 @Serializable data class SaveCopyToLibrary(val documentUuid: String) : NavKey
 

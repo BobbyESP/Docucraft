@@ -11,13 +11,13 @@ import java.util.TreeMap
 /**
  * A thread-safe pool of reusable [Bitmap]s.
  *
- * Bitmaps are never recycled: when the pool is full or an entry is unusable it is simply dropped
- * for the garbage collector, which makes it impossible for Compose to ever draw a recycled bitmap.
- * Reuse works via [Bitmap.reconfigure] on a best-fit (ceiling by byte count) entry, which is ideal
- * for the engine's workload where almost every request is a fixed-size tile.
+ * Bitmaps are never recycled, so Compose can never draw a recycled one. A bitmap that does not fit
+ * a full pool, or is unusable, is dropped for the garbage collector. Reuse goes through
+ * [Bitmap.reconfigure] on the smallest entry that is large enough, which suits an engine whose
+ * requests are almost all fixed-size tiles.
  *
- * Operations are short critical sections guarded by a plain lock, so the pool can be used from any
- * thread without suspension.
+ * Operations are short critical sections under a plain lock, so any thread can use it without
+ * suspending.
  */
 class BitmapPool(private val maxSizeBytes: Int = DEFAULT_POOL_SIZE_BYTES) {
     private val lock = Any()
@@ -43,7 +43,7 @@ class BitmapPool(private val maxSizeBytes: Int = DEFAULT_POOL_SIZE_BYTES) {
                             candidate.eraseColor(0)
                             return candidate
                         } catch (_: IllegalArgumentException) {
-                            // Cannot host these dimensions; drop it and keep searching.
+                            // It cannot host these sizes, so it is dropped and the search goes on.
                         }
                     }
                 }

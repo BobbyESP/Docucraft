@@ -23,8 +23,6 @@ class OrganizationUseCasesTest {
     private fun tag(uuid: String, homePosition: Int? = null) =
         Tag(uuid = uuid, name = uuid, color = null, homePosition = homePosition)
 
-    // ---------------- folders ----------------
-
     @Test
     fun `a new folder is created with its color and icon`() = runTest {
         val folders = FakeFoldersRepository()
@@ -62,7 +60,7 @@ class OrganizationUseCasesTest {
 
     @Test
     fun `no folder is created deeper than the app lets folders go`() = runTest {
-        // A chain as deep as allowed: each folder inside the one before it.
+        // A chain as deep as allowed, with each folder inside the one before it.
         val chain =
             (1..FolderDepth.MAX).map { depth ->
                 testFolder("f$depth", parentUuid = if (depth == 1) null else "f${depth - 1}")
@@ -75,8 +73,6 @@ class OrganizationUseCasesTest {
         assertEquals(FolderChange.NotFound, change)
         assertNull(folders.getFolder("new"))
     }
-
-    // ---------------- tags ----------------
 
     @Test
     fun `creating a tag with a name another has is refused`() = runTest {
@@ -108,8 +104,6 @@ class OrganizationUseCasesTest {
         assertEquals(1, tags.tags.value.size)
         assertEquals(setOf("Invoices"), tags.assignments.value["doc"])
     }
-
-    // ---------------- Home ----------------
 
     @Test
     fun `a tag given a section goes after the ones that have one`() = runTest {

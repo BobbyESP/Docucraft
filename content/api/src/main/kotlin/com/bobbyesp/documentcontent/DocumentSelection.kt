@@ -4,8 +4,8 @@
 package com.bobbyesp.documentcontent
 
 /**
- * A caret in the document: its page, and its position in that page's [TextSelection.text]. Ordered
- * by page, then by reading order on the page.
+ * A caret in the document, given by its page and its position in that page's [TextSelection.text].
+ * Ordered by page, then by reading order on the page.
  */
 data class TextCaret(val page: Int, val offset: Int) : Comparable<TextCaret> {
     override fun compareTo(other: TextCaret): Int =
@@ -13,8 +13,8 @@ data class TextCaret(val page: Int, val offset: Int) : Comparable<TextCaret> {
 }
 
 /**
- * A selection that may run over several pages: the text between caret [start] and caret [end],
- * [start] never after [end]. Every page between them is selected whole.
+ * A selection that may run over several pages, from caret [start] to caret [end], with [start]
+ * never after [end]. Every page between them is selected whole.
  *
  * Only the two ends are kept. Each page's share is worked out from its own [TextSelection] when it
  * is needed ([spanOn]), so a selection over many pages costs nothing until it is drawn or copied,
@@ -29,7 +29,7 @@ data class DocumentSelection(val start: TextCaret, val end: TextCaret) {
     val pages: IntRange
         get() = start.page..end.page
 
-    /** Whether nothing is selected: both ends at the same caret. */
+    /** Whether nothing is selected, which is when both ends are at the same caret. */
     val isEmpty: Boolean
         get() = start == end
 
@@ -45,11 +45,11 @@ data class DocumentSelection(val start: TextCaret, val end: TextCaret) {
     }
 
     /**
-     * The selected text as it should be pasted: each page's share, pages separated by a line break,
-     * without the spaces or line breaks a handle between words may have taken in at either end.
+     * The selected text as it should be pasted, with pages separated by a line break and without
+     * the spaces or line breaks a handle between words may have taken in at either end.
      *
      * @param page The text of each page in [pages], or `null` for one with none (a scanned page),
-     *   which is left out. Every page in [pages] is asked for: load them all before copying.
+     *   which is left out. Every page in [pages] is asked for, so load them all before copying.
      */
     fun text(page: (index: Int) -> TextSelection?): String =
         pages
@@ -71,9 +71,9 @@ data class DocumentSelection(val start: TextCaret, val end: TextCaret) {
             DocumentSelection(minOf(anchor, focus), maxOf(anchor, focus))
 
         /**
-         * [anchor] grown to reach [focus], never shrunk: the selection a drag makes. After a long
-         * press the anchor is the pressed word, which stays selected whichever way the finger goes;
-         * for a handle it is the caret at the other end, so this is [between].
+         * [anchor] grown to reach [focus], never shrunk, which is the selection a drag makes. After
+         * a long press the anchor is the pressed word, which stays selected whichever way the
+         * finger goes; for a handle it is the caret at the other end, so this is [between].
          */
         fun extending(anchor: DocumentSelection, focus: TextCaret): DocumentSelection =
             DocumentSelection(minOf(anchor.start, focus), maxOf(anchor.end, focus))

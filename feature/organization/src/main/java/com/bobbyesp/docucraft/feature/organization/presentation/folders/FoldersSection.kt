@@ -37,11 +37,8 @@ import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
 /**
- * The folders of the library: what one holds, and everything done to one.
- *
- * A folder's contents are a list like Home, and on wide windows take its place beside the open
- * document. Everything else is an overlay over whatever is showing, declared as an ordinary
- * destination and left to [OverlaySceneStrategy] to place.
+ * A folder's contents, a list like Home that sits beside the open document on wide windows, and
+ * everything done to a folder, which are overlays placed by [OverlaySceneStrategy].
  */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 fun EntryProviderScope<NavKey>.foldersSection(navigator: Navigator, selectedDocumentId: String?) {
@@ -58,8 +55,7 @@ fun EntryProviderScope<NavKey>.foldersSection(navigator: Navigator, selectedDocu
                 FolderContentsNavigation(
                     onBack = navigator::goBack,
                     onOpenDocument = { uuid ->
-                        // a document replaces the one open beside the list, and
-                        // the folder stays, so back returns to it.
+                        // Replaces the document beside the list, so back returns to the folder.
                         navigator.goBackWhile { it is PdfViewer }
                         navigator.goTo(PdfViewer(uuid))
                     },
@@ -77,15 +73,11 @@ fun EntryProviderScope<NavKey>.foldersSection(navigator: Navigator, selectedDocu
     entry<FolderEditor>(metadata = OverlaySceneStrategy.overlay()) { key ->
         val viewModel = folderViewModel(key, key.folderUuid, key.parentUuid, navigator)
         val state by viewModel.state.collectAsStateWithLifecycle()
-        // Nothing to fill the form with until the folder is read.
         if (state.isLoading) return@entry
         val folder = state.folder
 
-        // Whatever has been written and selected (regardless of the folder in question) is
-        // preserved
-        // here so that it persists after the process has concluded; furthermore, the sheet
-        // transforms
-        // into a dialog box when the window changes shape.
+        // Held here because it is what has been typed, not what the folder is.
+        // rememberSaveable keeps it across process death and a sheet becoming a dialog.
         var name by rememberSaveable { mutableStateOf(folder?.name.orEmpty()) }
         var colorKey by rememberSaveable { mutableStateOf(folder?.color) }
         var iconKey by rememberSaveable { mutableStateOf(folder?.icon) }
@@ -132,8 +124,8 @@ fun EntryProviderScope<NavKey>.foldersSection(navigator: Navigator, selectedDocu
         val state by viewModel.state.collectAsStateWithLifecycle()
         val folder = state.folder ?: return@entry
 
-        // This is a choice, not an inherent property of the folder; it is something you select
-        // each time, as it is the option that sends the documents to the trash.
+        // A choice made each time and not a property of the folder, because it sends the
+        // documents to the bin.
         var withContents by rememberSaveable { mutableStateOf(false) }
 
         DeleteFolderForm(
@@ -154,9 +146,7 @@ fun EntryProviderScope<NavKey>.foldersSection(navigator: Navigator, selectedDocu
         LaunchedEffect(viewModel) {
             viewModel.effects.collectLatest { effect ->
                 when (effect) {
-                    // The element moves to the location it was directed to go to, meaning there is
-                    // nothing left to do with it from this point on: the selector disappears,
-                    // along with the actions that triggered its appearance.
+                    // The move is done, so the picker closes with the actions it came from.
                     MoveToFolderEffect.Close ->
                         currentNavigator.goBackWhile {
                             it == key || it is FolderActions || it is DocumentActions
@@ -177,9 +167,7 @@ fun EntryProviderScope<NavKey>.foldersSection(navigator: Navigator, selectedDocu
     }
 }
 
-/**
- * One ViewModel per navigation entry: each overlay follows its own folder, and is cleared with it.
- */
+/** One ViewModel per navigation entry, so each overlay is cleared when it is popped. */
 @Composable
 private fun folderViewModel(
     entry: NavKey,
@@ -196,11 +184,11 @@ private fun folderViewModel(
     LaunchedEffect(viewModel) {
         viewModel.effects.collectLatest { effect ->
             when (effect) {
-                // This overlay, not whatever is on top of the stack.
+                // Removes this overlay rather than whatever is on top of the stack.
                 FolderEffect.Close -> currentNavigator.removeDestination(entry)
 
-                // The folder is gone, so every overlay standing on it goes with it. Its own
-                // screen, if it is open underneath, closes itself the same way.
+                // The folder is gone, so every overlay on it closes. Its own screen, if open
+                // underneath, closes itself the same way.
                 FolderEffect.CloseAll -> currentNavigator.goBackWhile { it.isFolderOverlay }
             }
         }

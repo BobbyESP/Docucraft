@@ -21,8 +21,8 @@ import org.junit.runner.RunWith
 
 /**
  * The real recognizer over real PDFs. It needs the model Google Play services fetches, so on a
- * device that has not got it yet these tests are skipped rather than failed: what is being checked
- * is what this module makes of ML Kit's answer, not whether a download has finished.
+ * device that has not got it yet these tests are skipped rather than failed, because what is
+ * checked is what this module makes of ML Kit's answer, not whether a download has finished.
  */
 @RunWith(AndroidJUnit4::class)
 class MlKitTextRecognitionProviderTest {
@@ -83,7 +83,6 @@ class MlKitTextRecognitionProviderTest {
     private suspend fun read(fixture: String, page: Int): PageContentResult =
         provider.open(DocumentSource(copy(fixture))).use { it.page(page) }
 
-    /** The fixture, as a file the provider can open by its location. */
     private fun copy(fixture: String): String {
         val file = File(context.cacheDir, "ocr-test-$fixture")
         instrumentation.context.assets.open("fixtures/$fixture").use { input ->

@@ -15,34 +15,13 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
 /**
- * Orchestrates remote PDF loading with caching and progress reporting.
+ * Loads a remote PDF through the disk cache, downloading it only when the cache has no valid copy.
  *
- * This class coordinates between the HTTP client and disk cache to:
- * 1. Check if a valid cached copy exists
- * 2. If not, download from URL with progress updates
- * 3. Cache the downloaded file
- * 4. Return the local file for rendering
+ * [load] emits [RemotePdfState] updates as a flow, so the UI can observe the download and its
+ * errors.
  *
- * The loader emits [RemotePdfState] updates as a Flow, allowing the UI to observe download progress
- * and handle errors.
- *
- * Example usage:
- * ```kotlin
- * val loader = RemotePdfLoader(context)
- *
- * loader.load(PdfSource.Remote(url = "https://example.com/doc.pdf"))
- *     .collect { state ->
- *         when (state) {
- *             is RemotePdfState.Downloading -> updateProgress(state.progress)
- *             is RemotePdfState.Cached -> renderPdf(state.file)
- *             is RemotePdfState.Error -> showError(state.message)
- *         }
- *     }
- * ```
- *
- * @property context Android context
- * @property httpClient HTTP client for downloads (default: DefaultHttpClientProvider)
- * @property cacheManager Disk cache manager
+ * @property httpClient the client that downloads
+ * @property cacheManager the cache that decides whether a download is needed
  */
 class RemotePdfLoader(
     context: Context,
@@ -50,37 +29,25 @@ class RemotePdfLoader(
     private val cacheManager: DiskCacheManager = DiskCacheManager(context.longLivedContext()),
 ) {
     /**
-     * Loads a remote PDF, returning a Flow of state updates.
-     *
-     * The flow will emit:
-     * 1. [RemotePdfState.Downloading] with progress (0.0 to 1.0)
-     * 2. [RemotePdfState.Cached] when ready
-     * 3. [RemotePdfState.Error] if something goes wrong
-     *
-     * If a valid cached copy exists, it will be returned immediately without downloading.
-     *
-     * @param source The remote PDF source configuration
-     * @return Flow of [RemotePdfState] updates
+     * Loads a remote PDF as a flow of state updates, ending in [RemotePdfState.Cached] or
+     * [RemotePdfState.Error]. A valid cached copy is returned at once without downloading.
      */
     fun load(source: PdfSource.Remote): Flow<RemotePdfState> = flow {
         emit(RemotePdfState.Downloading(progress = null))
 
         val cacheKey = source.cacheKey ?: source.url
 
-        // Check cache first
         val cachedFile = cacheManager.get(cacheKey, source.downloadCachePolicy)
         if (cachedFile != null && cachedFile.exists() && cachedFile.length() > 0) {
-            // Verify it's a valid PDF (check magic bytes)
             if (isPdfFile(cachedFile)) {
                 emit(RemotePdfState.Cached(cachedFile))
                 return@flow
             } else {
-                // Corrupted cache, remove it
+                // A cached file that is not a PDF is removed so that it is downloaded again.
                 cacheManager.remove(cacheKey)
             }
         }
 
-        // Download the file
         val outputFile = cacheManager.getCacheFile(cacheKey)
 
         val result =
@@ -95,20 +62,16 @@ class RemotePdfLoader(
                         } else {
                             null
                         }
-                    // Note: We can't emit from this callback, so progress is limited
-                    // In a real implementation, we'd use a channel or shared flow
+                    // A flow cannot emit from this callback, so progress is not reported yet.
                 },
             )
 
         when (result) {
             is DownloadResult.Success -> {
-                // Verify the downloaded file is a valid PDF
                 if (isPdfFile(result.file)) {
-                    // Update cache metadata
                     cacheManager.put(cacheKey, result.file, source.downloadCachePolicy)
                     emit(RemotePdfState.Cached(result.file))
                 } else {
-                    // Downloaded file is not a valid PDF
                     result.file.delete()
                     emit(
                         RemotePdfState.Error(
@@ -132,14 +95,9 @@ class RemotePdfLoader(
     }
 
     /**
-     * Loads a remote PDF and returns the cached file directly.
+     * Loads a remote PDF and returns its cached file, with no progress updates.
      *
-     * This is a suspend function that blocks until the file is ready. For progress updates, use
-     * [load] instead.
-     *
-     * @param source The remote PDF source configuration
-     * @return The cached PDF file
-     * @throws RemotePdfException if download fails
+     * @throws RemotePdfException if the download fails
      */
     suspend fun loadBlocking(source: PdfSource.Remote): File {
         var resultFile: File? = null
@@ -162,12 +120,11 @@ class RemotePdfLoader(
             )
     }
 
-    /** Clears all cached PDF files. */
     suspend fun clearCache() {
         cacheManager.clear()
     }
 
-    /** Checks if a file is a valid PDF by examining its magic bytes. */
+    /** Whether the file starts with the PDF magic bytes. */
     private fun isPdfFile(file: File): Boolean {
         return try {
             file.inputStream().use { input ->
@@ -181,7 +138,7 @@ class RemotePdfLoader(
     }
 }
 
-/** Exception thrown when remote PDF loading fails. */
+/** A remote PDF load that failed, with the [type] of failure. */
 class RemotePdfException(
     val type: ErrorType,
     override val message: String,

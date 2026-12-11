@@ -26,13 +26,11 @@ import java.util.UUID
 import org.koin.core.Koin
 
 /**
- * The library the store's screenshots show, in one language: a tenant's paperwork. A rental
- * contract, the bills of a flat, the receipts of three purchases, a letter from the bank and a
- * student's notes, in four folders and under two tags. All of it invented.
+ * The library the store's screenshots show, in one language. It is invented paperwork in four
+ * folders and under two tags.
  *
- * The same documents in every language, as the screenshots' design asks, each written in that
- * language (`store_samples.xml`). They enter the catalogue the way a scan does: stored by the app's
- * storage, catalogued by its repository, and read by the reader that makes them searchable.
+ * The same documents are written in each language (`store_samples.xml`). They enter the catalogue
+ * the way a scan does, so the reader that makes them searchable runs on them.
  *
  * @property contract The rental contract, shown in the viewer and in the details.
  * @property notes The notes, shown in the viewer at night.
@@ -66,7 +64,7 @@ internal class SampleLibrary(
     }
 
     companion object {
-        /** Where the link in the bank's letter leads: a name reserved for examples. */
+        /** The link in the bank's letter leads to a name reserved for examples. */
         const val BANK_HOST = "bank.example.com"
         private const val BANK_URL = "https://$BANK_HOST/statements"
 
@@ -85,8 +83,8 @@ internal class SampleLibrary(
             val writer = Writer(koin, context, strings, language)
             val text = { id: Int -> strings.getString(id) }
 
-            // Saved oldest first: Home lists the newest at the top, and the three it opens with
-            // are the three the screenshots go on to show.
+            // Saved oldest first, since Home lists the newest at the top, and the three it opens
+            // with are the three the screenshots go on to show.
             val council =
                 writer.bill(
                     "council",
@@ -281,10 +279,7 @@ internal class SampleLibrary(
 
         val documents = mutableListOf<String>()
 
-        /**
-         * The same uuid each time for the same thing in the same language: what the app keeps by
-         * uuid, such as a document's preview, is then written over rather than piled up.
-         */
+        // The same uuid each time, so a document's preview is written over rather than piled up.
         private fun uuidOf(kind: String, slug: String): String =
             UUID.nameUUIDFromBytes("store-capture/$language/$kind/$slug".toByteArray()).toString()
 
@@ -343,7 +338,7 @@ internal class SampleLibrary(
                         )
                 }
                 rule(MARGIN, y + 16f, COLUMN)
-                // What a table of amounts looks like from a distance: these pages are mostly seen
+                // A table of amounts as it looks from a distance, since these pages are mostly seen
                 // as previews a few millimetres wide.
                 repeat(5) { row ->
                     val top = y + 44f + row * 34f
@@ -354,7 +349,7 @@ internal class SampleLibrary(
             return save(slug, pdf, title, description)
         }
 
-        /** Several pages of numbered parts: a contract's clauses, or a subject's sections. */
+        /** Several pages of numbered parts: a contract's clauses, a subject's sections. */
         suspend fun chapters(
             slug: String,
             @StringRes title: Int,

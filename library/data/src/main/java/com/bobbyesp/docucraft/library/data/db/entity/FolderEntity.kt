@@ -16,8 +16,8 @@ import com.bobbyesp.docucraft.library.domain.SortOption
  *
  * @property normalizedName [name] trimmed, lowercased and without diacritics. It is stored because
  *   it is what keeps two folders with the same parent from sharing a name. The index cannot do that
- *   in the root, where [parentId] is `null` and SQLite treats every `NULL` as different: there the
- *   `folders_rules_*` triggers do.
+ *   in the root, where [parentId] is `null` and SQLite treats every `NULL` as different, so there
+ *   the `folders_rules_*` triggers do.
  * @property parentId The folder this one is in, or `null` in the root.
  * @property color A key of the app's palette, never a colour value, so it follows the theme.
  * @property icon A key of the app's icon set, never a resource id, so it survives a rebuild.
@@ -32,7 +32,7 @@ import com.bobbyesp.docucraft.library.domain.SortOption
                 entity = FolderEntity::class,
                 parentColumns = ["id"],
                 childColumns = ["parent_id"],
-                // A folder cannot go while it has subfolders: they are moved out first.
+                // A folder cannot go while it has subfolders, so they are moved out first.
                 onDelete = ForeignKey.RESTRICT,
             )
         ],

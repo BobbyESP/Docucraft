@@ -23,7 +23,7 @@ class DocumentHandOffTest {
         assertTrue(ContentRef("content://media/external/downloads/37").canBeHandedOff())
     }
 
-    /** Re-exposing an arbitrary path through the app's own provider is not the viewer's call. */
+    // Re-exposing an arbitrary path through the app's own provider is not the viewer's call.
     @Test
     fun `file paths cannot`() {
         assertFalse(ContentRef("file:///sdcard/Download/a.pdf").canBeHandedOff())

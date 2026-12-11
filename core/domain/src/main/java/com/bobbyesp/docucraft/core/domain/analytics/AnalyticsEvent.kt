@@ -4,9 +4,8 @@
 package com.bobbyesp.docucraft.core.domain.analytics
 
 data class AnalyticsEvent(val type: String, val extras: List<Param> = emptyList()) {
-    // Standard analytics types.
     object Types {
-        const val SCREEN_VIEW = "screen_view" // (eg. extras: SCREEN_NAME)
+        const val SCREEN_VIEW = "screen_view" // Carries SCREEN_NAME in its extras
         const val SELECT_ITEM = "select_item"
         const val BUTTON_CLICK = "button_click"
         const val SUBMIT_RATING = "submit_rating"
@@ -24,17 +23,13 @@ data class AnalyticsEvent(val type: String, val extras: List<Param> = emptyList(
     }
 
     /**
-     * A key-value pair used to supply extra context to an analytics event.
+     * A key-value pair of extra context for an analytics event.
      *
-     * @param key - the parameter key. Wherever possible use one of the standard `ParamKeys`,
-     *   however, if no suitable key is available you can define your own as long as it is
-     *   configured in your backend analytics system (for example, by creating a Firebase Analytics
-     *   custom parameter).
-     * @param value - the parameter value.
+     * Prefer one of the standard `ParamKeys`. A key of its own works only once it is configured in
+     * the analytics backend, for Firebase as a custom parameter.
      */
     data class Param(val key: String, val value: String)
 
-    // Standard parameter keys.
     object ParamKeys {
         const val SCREEN_NAME = "screen_name"
         const val BUTTON_ID = "button_id"
@@ -46,6 +41,7 @@ data class AnalyticsEvent(val type: String, val extras: List<Param> = emptyList(
         const val PAGE_COUNT = "page_count"
         const val FILE_SIZE = "file_size"
         const val STATUS = "status"
+        const val ERROR_CODE = "error_code"
         const val QUERY_LENGTH = "query_length"
         const val SORT_BY = "sort_by"
         const val FILTER_TYPE = "filter_type"

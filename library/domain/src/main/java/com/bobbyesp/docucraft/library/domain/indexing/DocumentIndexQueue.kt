@@ -5,8 +5,8 @@ package com.bobbyesp.docucraft.library.domain.indexing
 
 /**
  * Where a document waits to have the text of its pages read, so that it can be found by what it
- * says. Reading is slow and nobody is waiting for it: it happens in the background, after the
- * document is saved, and goes on if the app is closed in the middle.
+ * says. Reading is slow and nobody waits for it, so it happens in the background after the document
+ * is saved, and goes on if the app is closed in the middle.
  */
 interface DocumentIndexQueue {
     /**

@@ -15,10 +15,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/**
- * What a launcher says about a widget's size, read on the device: the two ways of saying it belong
- * to different versions of Android, and a launcher may say nothing at all.
- */
 @RunWith(AndroidJUnit4::class)
 class WidgetSizesTest {
 
@@ -39,7 +35,7 @@ class WidgetSizesTest {
                 fallback,
             )
 
-        // Wide and short when the screen is turned, narrow and tall when it is upright.
+        // Wide and short in landscape, narrow and tall in portrait.
         assertEquals(listOf(SizeF(240f, 50f), SizeF(110f, 130f)), sizes.all)
     }
 
@@ -63,7 +59,7 @@ class WidgetSizesTest {
         val reported = ArrayList((1..40).map { SizeF(100f + it, 100f) })
         options.putParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES, reported)
 
-        // More than sixteen and the system refuses the whole update.
+        // The system refuses the whole update above sixteen.
         assertEquals(reported.take(16), WidgetSizes.of(options, fallback).all)
     }
 

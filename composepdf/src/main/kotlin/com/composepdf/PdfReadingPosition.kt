@@ -6,9 +6,9 @@ package com.composepdf
 import androidx.compose.runtime.Immutable
 
 /**
- * Where a reader is in a document, in a form that outlives the screen it was read on: a page, and a
- * point along it. Pan and zoom mean nothing once the viewport changes shape; this still names the
- * same line.
+ * Where a reader is in a document, as a page and a point along it, in a form that outlives the
+ * screen it was read on. Pan and zoom mean nothing once the viewport changes shape, while this
+ * still names the same line.
  *
  * It is what [PdfViewerState.readingPosition] reports and what a viewer can be started at, so a
  * host can keep it for as long as it likes and open the document there again.

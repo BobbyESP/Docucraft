@@ -23,10 +23,8 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/**
- * Storage against the real file system and the platform's PDF reader: where a file ends up, that it
- * is whole, and that a save which does not finish leaves nothing behind.
- */
+// Runs against the real file system and the platform's PDF reader to check where a file ends up,
+// that it is whole, and that a save which does not finish leaves nothing behind.
 @RunWith(AndroidJUnit4::class)
 class DocumentStorageImplTest {
 
@@ -36,7 +34,7 @@ class DocumentStorageImplTest {
 
     private val documents = File(context.filesDir, "documents")
 
-    /** What a scanner would hand over: a file somewhere that is not the app's storage. */
+    // What a scanner would hand over, a file somewhere that is not the app's storage.
     private val incoming = File(context.cacheDir, "storage-test-incoming")
 
     @Before
@@ -74,7 +72,7 @@ class DocumentStorageImplTest {
         assertEquals(3, stored.pageCount)
     }
 
-    // What the reconciliation looks at: every file where documents are kept, the old place too,
+    // What the reconciliation looks at is every file where documents are kept, the old place too,
     // and whether the file a document says it has is there.
     @Test
     fun theFilesInStorageAreListedWhereverDocumentsAreKept() = runBlocking {
@@ -185,7 +183,6 @@ class DocumentStorageImplTest {
         Unit
     }
 
-    /** A test PDF copied to where a scanner would leave its own. */
     private fun fixture(name: String): File =
         File(incoming, name).also { copy ->
             instrumentation.context.assets.open("fixtures/$name").use { asset ->

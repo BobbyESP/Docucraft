@@ -7,26 +7,26 @@ import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 /**
- * The rules of the catalogue that the tables cannot state on their own. Room has no way to declare
- * a `CHECK`, so they are triggers. The domain checks the same rules first, with a message for the
- * user; these are what is left if a write ever gets past it.
+ * The rules of the catalogue that the tables cannot state, as triggers because Room cannot declare
+ * a `CHECK`. The repositories check the same rules first and answer the user, so these are the net
+ * under them.
  *
- * There is one list, [ALL], used both when a database is created ([CreateOnNewDatabase]) and by the
- * migration that introduces them. Two lists would let a new database and a migrated one differ.
+ * One list, [ALL], serves a new database ([CreateOnNewDatabase]) and the migration that introduces
+ * the triggers, so a new database and a migrated one cannot differ.
  *
- * They are written for the oldest SQLite the app runs on (3.9, API 24): no `WITH` inside a trigger,
- * which is why a folder moved into one of its own descendants is caught by the use case, not here.
+ * SQLite 3.9 on API 24 has no `WITH` inside a trigger, so a folder moved into one of its own
+ * descendants is caught by the folders repository, not here.
  */
 object DatabaseTriggers {
 
     /**
      * What a row of `documents` must look like for its custody.
      *
-     * `COALESCE` matters: a comparison with `NULL` is `NULL`, not false, and `WHEN NOT (NULL)` does
-     * not fire. Without it a managed document with no origin would pass.
+     * `COALESCE` is needed because a comparison with `NULL` is `NULL`, not false, and `WHEN NOT
+     * (NULL)` does not fire, so a managed document with no origin would pass.
      *
-     * A managed document may have no page count yet: an old scan can have been catalogued without
-     * one, and it is filled in when its file is first read. It may not have zero pages.
+     * A managed document may have no page count yet, since an old scan can be catalogued without
+     * one and gets it when its file is first read, but it may not have zero pages.
      */
     private const val CUSTODY_IS_CONSISTENT =
         """COALESCE(
@@ -44,11 +44,11 @@ object DatabaseTriggers {
 
     /**
      * A folder is not its own parent, and two folders in the root do not share a name. The unique
-     * index on (`parent_id`, `normalized_name`) covers every other folder, but not the root, where
+     * index on (`parent_id`, `normalized_name`) covers every other folder but not the root, where
      * `parent_id` is `NULL` and SQLite counts every `NULL` as different.
      *
-     * `IS NOT`, to leave the row itself out: while a row is being inserted without an explicit id,
-     * `NEW.id` is not a usable number yet, and `<>` against it would match nothing.
+     * `IS NOT` leaves the row itself out because `NEW.id` is not a usable number while a row is
+     * inserted without an explicit id, so `<>` against it would match nothing.
      */
     private const val FOLDER_RULES =
         """SELECT RAISE(ABORT, 'folders: a folder cannot be its own parent')
@@ -72,7 +72,7 @@ object DatabaseTriggers {
         BEGIN
             SELECT RAISE(ABORT, '$CUSTODY_MESSAGE');
         END""",
-            // Another app's document is not organized: it only appears in Recents.
+            // Another app's document is not organized, since it only appears in Recents.
             """CREATE TRIGGER document_tags_managed_only BEFORE INSERT ON document_tags
         WHEN (SELECT custody FROM documents WHERE id = NEW.document_id) = 'LINKED'
         BEGIN

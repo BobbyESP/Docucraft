@@ -15,13 +15,11 @@ import android.print.PrintDocumentInfo
 import java.io.FileOutputStream
 
 /**
- * A [PrintDocumentAdapter] that streams an already-rendered PDF (identified by [uri]) straight into
- * the system print spooler. It does not re-render pages — the source is copied byte-for-byte, which
- * is the correct behavior for printing an existing PDF document.
+ * A [PrintDocumentAdapter] that copies the PDF at [uri] byte for byte into the print spooler, so no
+ * page is rendered again.
  *
- * @param context Used to resolve the [uri] through the [android.content.ContentResolver].
- * @param uri The PDF to print. May be a `content://` or `file://` URI.
- * @param jobName Human-readable name shown in the print UI.
+ * @param uri A `content://` or `file://` location.
+ * @param jobName The name shown in the print UI.
  */
 class PdfPrintDocumentAdapter(
     private val context: Context,
@@ -46,7 +44,8 @@ class PdfPrintDocumentAdapter(
                 .setContentType(PrintDocumentInfo.CONTENT_TYPE_DOCUMENT)
                 .build()
 
-        // Second argument = true: layout changed (we always report a fresh document).
+        // Always reports a layout change, because every job prints a document the spooler has
+        // not seen.
         callback.onLayoutFinished(info, true)
     }
 

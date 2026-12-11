@@ -13,7 +13,7 @@ import com.composepdf.internal.util.longLivedContext
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
- * Manages the lifecycle and initialization of a PDF document session: resolves local and remote
+ * Manages the lifecycle and initialization of a PDF document session. It resolves local and remote
  * [PdfSource]s, opens the document through [PdfDocumentManager] and returns page metadata.
  */
 internal class PdfDocumentSession(

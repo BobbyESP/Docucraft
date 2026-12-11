@@ -7,10 +7,8 @@ import com.bobbyesp.docucraft.feature.documentactions.presentation.DocumentActio
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
-/** The ViewModel of a document's actions: its sheet, editing and deleting it. */
 val documentActionsViewModels = module {
-    // Scoped to the navigation entry acting on the document, so the uuid comes from the key rather
-    // than from a graph binding.
+    // The uuid comes from the navigation key, so the ViewModel is built with parametersOf.
     viewModel { (documentUuid: String) ->
         DocumentActionsViewModel(
             documentUuid = documentUuid,

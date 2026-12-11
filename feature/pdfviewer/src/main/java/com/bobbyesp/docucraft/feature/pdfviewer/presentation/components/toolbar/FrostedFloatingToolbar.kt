@@ -16,7 +16,7 @@ import dev.chrisbanes.haze.HazeState
 
 /**
  * The Expressive vibrant floating toolbar, frosted in its color over the pages instead of lifted
- * from them by a shadow: they scroll on beneath it, blurred.
+ * from them by a shadow, so the pages scroll on beneath it, blurred.
  *
  * @param hazeState Where the pages are recorded.
  */

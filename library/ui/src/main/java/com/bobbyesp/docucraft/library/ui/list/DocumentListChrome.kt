@@ -58,14 +58,12 @@ import dev.chrisbanes.haze.HazeState
  */
 
 /**
- * Whether the button floating over a list shows its label: not while the list is read downwards,
- * and again once the user heads back up or is at the top.
+ * Whether the button floating over a list shows its label, which hides while the list is read
+ * downwards and returns once the user heads back up or is at the top.
  *
- * It listens through [nestedScrollConnection], which only watches what the list scrolled and never
- * consumes any of it, and follows where that scroll is heading rather than its last pixel. Derived
- * from the list's last scroll instead, the button changed on any movement at all: it shrank and
- * grew under a finger that was only settling, and grew back by itself after a drag past the end of
- * the list, which scrolls nothing.
+ * Listens through [nestedScrollConnection], which never consumes scroll, and follows where the
+ * scroll is heading rather than its last pixel, so the button does not flicker under a settling
+ * finger or after a drag past the end of the list, which scrolls nothing.
  */
 @Stable
 class FabExpansionState
@@ -93,7 +91,7 @@ internal constructor(private val listState: LazyListState, thresholdPx: Float) {
             }
         }
 
-    /** At the top there is nothing to head back to: leaving it takes the whole threshold again. */
+    /** At the top there is nothing to head back to, so leaving takes the whole threshold again. */
     internal fun onReachedTop() {
         isHeadingBack = true
         heading.reset()
@@ -112,8 +110,8 @@ fun rememberFabExpansionState(listState: LazyListState): FabExpansionState {
 }
 
 /**
- * The current order, named on the button itself, and a menu to change it: criteria in one group,
- * direction in the other. A transient popup anchored here, not a destination. Its groups are
+ * The current order, named on the button itself, and a menu to change it with criteria in one group
+ * and direction in the other. A transient popup anchored here, not a destination. Its groups are
  * frosted over the list they open on, and a blur halo lifts the menu where Material would give it a
  * shadow.
  */
@@ -178,7 +176,7 @@ fun SortMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
             hazeState = hazeState,
-            // The two groups read as one menu: the halo follows their outer corners.
+            // The two groups read as one menu, so the halo follows their outer corners.
             shape = MenuDefaults.groupShape(index = 0, count = 1).shape,
         ) {
             val criteria = SortOption.Criteria.entries

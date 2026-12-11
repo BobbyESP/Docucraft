@@ -68,11 +68,9 @@ class PageLayoutSnapshotTest {
         assertEquals(500f / 1050f, fitZoom, 0.001f)
     }
 
-    // ------------------------------------------------------------------ anchors
-
     @Test
     fun anchorAtContentCenter_findsThePageAndHowFarIntoItTheCentreFalls() {
-        // Centre at 250 px on screen: document offset 250 + 520 = 770, halfway down page 1.
+        // The centre at 250 px on screen is document offset 250 + 520 = 770, halfway down page 1.
         val anchor = threePages().anchorAtContentCenter(panX = 0f, panY = -520f, zoom = 1f)!!
 
         assertEquals(1, anchor.pageIndex)
@@ -107,7 +105,7 @@ class PageLayoutSnapshotTest {
     }
 
     /**
-     * The reason anchors exist: a rotation brings a different viewport and therefore a different
+     * Anchors exist because a rotation brings a different viewport and therefore a different
      * layout, where the old pan would point somewhere else. The anchor comes back unchanged.
      */
     @Test
@@ -120,7 +118,7 @@ class PageLayoutSnapshotTest {
                 spacing = 30f,
                 viewport = ViewportMetrics(1500f, 700f),
             )
-        // Centre at 400 px: document offset 650, on page 1.
+        // The centre at 400 px is document offset 650, on page 1.
         val anchor = portrait.anchorAtContentCenter(panX = 0f, panY = -250f, zoom = 1f)!!
 
         val pan = landscape.panForAnchor(anchor, zoom = 1f)
@@ -141,7 +139,7 @@ class PageLayoutSnapshotTest {
                 scrollDirection = ScrollDirection.HORIZONTAL,
             )
 
-        // Centre at 200 px across: document offset 520, a quarter into page 1.
+        // The centre at 200 px across is document offset 520, a quarter into page 1.
         val anchor = snapshot.anchorAtContentCenter(panX = -320f, panY = 0f, zoom = 1f)!!
         val pan = snapshot.panForAnchor(anchor, zoom = 1f)
 
@@ -151,9 +149,7 @@ class PageLayoutSnapshotTest {
         assertEquals(100f, pan.y, 0.001f)
     }
 
-    // ------------------------------------------------------------------ content padding (E6)
-
-    /** Bars 100 px tall above and 80 px below: 620 px of content area in an 800 px viewport. */
+    /** Bars 100 px tall above and 80 px below leave 620 px of content in an 800 px viewport. */
     private val withBars =
         threePages(ViewportMetrics(500f, 800f, ContentPaddingPx(top = 100f, bottom = 80f)))
 
@@ -191,7 +187,7 @@ class PageLayoutSnapshotTest {
     fun centeredPanForPage_withPadding_centresInTheContentArea() {
         val centered = withBars.centeredPanForPage(pageIndex = 1, zoom = 1f)
 
-        // Centre of the content area: 100 + 620 / 2 = 410; centre of page 1: 520 + 250 = 770.
+        // The content centre is 100 + 620 / 2 = 410, and the centre of page 1 is 520 + 250 = 770.
         assertEquals(410f - 770f, centered.y, 0.001f)
     }
 
@@ -207,11 +203,9 @@ class PageLayoutSnapshotTest {
 
     @Test
     fun currentPage_withPadding_isTheOneAtTheCentreOfTheContentArea() {
-        // Content centre at 410 px on screen; with pan -150 that is document offset 560: page 1.
+        // The content centre at 410 px on screen is document offset 560 with pan -150, on page 1.
         assertEquals(1, withBars.currentPageAtViewportCenter(panX = 0f, panY = -150f, zoom = 1f))
     }
-
-    // ------------------------------------------------------------------ a point on a page (E5)
 
     /** A 500 × 500 viewer whose top 100 px are under a bar. */
     private val underABar = threePages(ViewportMetrics(500f, 500f, ContentPaddingPx(top = 100f)))
@@ -220,7 +214,7 @@ class PageLayoutSnapshotTest {
     fun panForPagePoint_bringsThePointToTheStartOfTheContentArea() {
         val pan = underABar.panForPagePoint(1, Offset(0.5f, 0.4f), panX = 0f, panY = 0f, zoom = 1f)
 
-        // 40 % into page 1 is document y 720; it lands just below the bar, at 100.
+        // 40 % into page 1 is document y 720, which lands just below the bar, at 100.
         assertEquals(100f - 720f, pan.y, 0.001f)
         assertEquals("already on screen across, so left alone", 0f, pan.x, 0.001f)
     }
@@ -235,7 +229,7 @@ class PageLayoutSnapshotTest {
 
     @Test
     fun panForPagePoint_centresAPointThatWouldBeOffScreenAcross() {
-        // At zoom 2 the page is 1000 wide; 90 % across is document x 450, screen x 900.
+        // At zoom 2 the page is 1000 wide, and 90 % across is document x 450, screen x 900.
         val pan = underABar.panForPagePoint(0, Offset(0.9f, 0f), panX = 0f, panY = 0f, zoom = 2f)
 
         assertEquals(250f - 900f, pan.x, 0.001f)

@@ -17,18 +17,18 @@ import kotlinx.coroutines.flow.first
 /**
  * Turns a finished scan into a document the app owns and knows about.
  *
- * Only the order of operations lives here, and the order is the rule: **the file first, the
- * catalogue after**. A document enters the catalogue only once its file is whole, so the user is
- * never shown a document that cannot be opened. If cataloguing then fails, the file is taken back
- * out: a file nothing points at is invisible, but it is still the user's storage.
+ * Only the order of operations lives here, and the order is the rule, with the file first and the
+ * catalogue after. A document enters the catalogue only once its file is whole, so the user is
+ * never shown a document that cannot be opened. If cataloguing then fails, the file is removed,
+ * because a file nothing points at is invisible but still uses the user's storage.
  *
  * Where the file goes is [DocumentStorage]'s problem, and nothing in this class names a framework,
  * a file system or a database.
  *
  * Once saved, the document is queued to have its text read. Saving does not wait for that, and does
- * not fail if it cannot be queued: it is queued again when the app starts.
+ * not fail if it cannot be queued, because it is queued again when the app starts.
  *
- * @param newUuid What gives the document its identity. A parameter so that a test can know it.
+ * @param newUuid What gives the document its identity, so that a test can know it.
  */
 class SaveScanDraftUseCase(
     private val storage: DocumentStorage,
@@ -52,8 +52,8 @@ class SaveScanDraftUseCase(
                     filePath = stored.filePath,
                     sizeBytes = stored.sizeBytes,
                     contentHash = stored.contentHash,
-                    // What the scanner says it captured. A scanner that does not say reports
-                    // none, and then the pages are those counted in the file itself.
+                    // The scanner's own count. A scanner that does not say reports none, and then
+                    // the pages are those counted in the file itself.
                     pageCount =
                         pdf.pageCount.takeIf { it > 0 }
                             ?: stored.pageCount

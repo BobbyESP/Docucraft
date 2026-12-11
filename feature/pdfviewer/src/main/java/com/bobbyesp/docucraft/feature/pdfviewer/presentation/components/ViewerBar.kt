@@ -16,8 +16,9 @@ import androidx.compose.ui.layout.onSizeChanged
 /**
  * A bar of the viewer that fades and slides in from the top or bottom edge.
  *
- * [onHeightMeasured] includes whatever padding [modifier] adds. A zero height is not reported: it
- * is the bar entering or leaving, not its size, and the pages are padded by the last real one.
+ * [onHeightMeasured] includes whatever padding [modifier] adds. A zero height is not reported
+ * because it is the bar entering or leaving, not its size, so the pages stay padded by the last
+ * real one.
  */
 @Composable
 internal fun ViewerBar(

@@ -62,7 +62,7 @@ import com.materialkolor.hct.Hct
  * The tones of this color, or the theme's primary ones for no color.
  *
  * They are the primary roles [LabelColorTheme] gives the color, harmonized with the theme's primary
- * and in the same chroma: a badge never clashes with a wallpaper color, and matches its screen.
+ * and in the same chroma, so a badge never clashes with a wallpaper color and matches its screen.
  */
 @Composable
 fun LabelColor?.tones(): LabelTones {
@@ -79,8 +79,8 @@ fun LabelColor?.tones(): LabelTones {
     return LabelToneCache.get(this, colorScheme.primary, colorScheme.surface.luminance() < 0.5f)
 }
 
-// A badge in a list is composed again each time it scrolls into view, and would otherwise solve its
-// colors again. Only read in composition, on the main thread.
+// A badge in a list is composed again each time it scrolls into view and would otherwise solve
+// its colors again. Only read in composition, on the main thread.
 private object LabelToneCache {
     private val tones = mutableLongObjectMapOf<LabelTones>()
 
@@ -93,7 +93,7 @@ private object LabelToneCache {
         tones[key]?.let {
             return it
         }
-        // Each step of a change of theme has a primary of its own: the old ones are dropped.
+        // Each step of a change of theme has a primary of its own, so a full cache is cleared.
         if (tones.size >= MaxEntries) tones.clear()
         return compute(color, primaryArgb, dark).also { tones[key] = it }
     }
@@ -131,7 +131,7 @@ fun PrepareLabelColorThemes() {
     PrepareAccentThemes(Seeds)
 }
 
-// Only the hue of a seed counts: the chroma is the style's.
+// Only the hue of a seed counts, because the chroma is the style's.
 private val Seeds: List<Color> =
     LabelColor.entries.map { Color(Hct.from(it.hue, SeedChroma, 50.0).toInt()) }
 
@@ -156,7 +156,7 @@ private val LabelColor.hue: Double
             LabelColor.PINK -> 350.0
         }
 
-/** The name of a color, for a screen reader: a swatch says nothing by itself. */
+/** The name of a color, for a screen reader, since a swatch says nothing by itself. */
 @get:StringRes
 val LabelColor.label: Int
     get() =

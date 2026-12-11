@@ -13,14 +13,11 @@ import com.bobbyesp.docucraft.library.domain.repository.NewLinkedDocument
 import com.bobbyesp.scanner.ContentRef
 
 /**
- * Where the storage vocabulary meets the domain one.
+ * Maps a row to the domain's type for its custody, so a managed document cannot be asked for a URI
+ * it does not have. The row id stays behind because nothing above this layer uses it.
  *
- * The table holds both kinds of document and tells them apart by a column; the domain has a type
- * for each, so a managed document cannot be asked for a URI it does not have. The row id stays
- * behind: nothing above this layer uses it.
- *
- * The catalogue keeps a managed document's path relative to the files directory; the location to
- * open it from is worked out here through [locations].
+ * The catalogue keeps a managed document's path relative to the files directory, so its location is
+ * worked out here through [locations].
  */
 internal fun DocumentEntity.toModel(locations: DocumentLocations): Document =
     when (custody) {
@@ -104,8 +101,7 @@ internal fun NewLinkedDocument.toEntity(uuid: String, createdAt: Long): Document
     )
 
 /**
- * A document that has never been catalogued: a scan the app now keeps, with no user-supplied fields
- * yet.
+ * A scan the app is about to keep, with no user-supplied fields yet.
  *
  * @param createdAt When it enters the catalogue, which is not when it was captured.
  */

@@ -27,15 +27,10 @@ import kotlinx.coroutines.withContext
 private const val TAG = "PdfDocumentManager"
 
 /**
- * Manages a pool of [PdfRenderer] instances to enable parallel rendering of PDF pages and tiles.
+ * A pool of [PdfRenderer]s that renders pages and tiles in parallel.
  *
- * While Android's [PdfRenderer] is thread-safe, it utilizes internal synchronization that restricts
- * rendering to a single thread at a time per instance. This manager overcomes that limitation by
- * duplicating the underlying file descriptor and maintaining multiple renderer instances, allowing
- * for true concurrent processing across CPU cores.
- *
- * Access to the renderer pool is managed via a semaphore to prevent resource exhaustion and
- * native-level contention.
+ * A [PdfRenderer] allows one open page at a time, so the manager opens the document once per
+ * renderer on duplicated file descriptors. A semaphore bounds access to the pool.
  *
  * Below Android 8 the platform's renderer is not thread-safe at all, so every call made here into a
  * renderer or a page goes through [PdfRenderers.exclusively]. See [PdfRenderers].
@@ -48,16 +43,15 @@ class PdfDocumentManager(context: Context) : Closeable {
     private var sourceResolver: PdfSourceResolver? = null
     private val rendererPool = ConcurrentLinkedQueue<PdfRenderer>()
 
-    // Set to 2 to match the scheduler's thread count.
-    // Having more renderers than threads causes contention on the native side without speed gain.
+    // Matches the render engine's worker count, because more renderers than workers cause
+    // contention on the native side without a gain in speed.
     private val maxParallelRenderers = 2
     private var semaphore = Semaphore(1)
     private var currentPermits = 1
 
     /**
-     * Incremented on every close cycle. [withPage] captures the generation before acquiring the
-     * permit and discards the renderer on return if the generation changed, preventing zombie
-     * renderers from leaking into a new session.
+     * Incremented on every close. [withPage] captures it before acquiring the permit and discards
+     * its renderer on return if it changed, so no renderer outlives its session.
      */
     private val generation = AtomicInteger(0)
 
@@ -69,17 +63,12 @@ class PdfDocumentManager(context: Context) : Closeable {
         get() = masterFd != null
 
     /**
-     * Opens a PDF document from the specified [source].
+     * Opens [source] and fills the renderer pool, closing a document already open first.
      *
-     * This method initializes the [PdfRenderer] pool by resolving the source into a file
-     * descriptor. To support parallel rendering, it attempts to duplicate the file descriptor up to
-     * [maxParallelRenderers] times. If duplication fails for any instance, it proceeds with the
-     * successfully created renderers.
+     * Each renderer past the first needs a duplicated file descriptor, and one whose duplication
+     * fails is skipped, so the pool may hold fewer than [maxParallelRenderers].
      *
-     * If a document is already open, it will be closed before the new one is processed.
-     *
-     * @param source The [PdfSource] pointing to the PDF file (e.g., URI, File, or Asset).
-     * @throws Throwable If the source cannot be resolved or the PDF is invalid/corrupted.
+     * @throws PdfLoadException if the source cannot be read, or the PDF cannot be parsed
      */
     suspend fun open(source: PdfSource) =
         withContext(Dispatchers.IO) {
@@ -124,7 +113,7 @@ class PdfDocumentManager(context: Context) : Closeable {
             }
         }
 
-    /** Executes an action with an open [PdfRenderer.Page]. */
+    /** Runs [action] with an open [PdfRenderer.Page], on a renderer taken from the pool. */
     suspend fun <T> withPage(pageIndex: Int, action: suspend (PdfRenderer.Page) -> T): T {
         val capturedGeneration = generation.get()
         return semaphore.withPermit {
@@ -141,7 +130,7 @@ class PdfDocumentManager(context: Context) : Closeable {
                         )
                     }
             try {
-                // Not `use`: the action suspends, and the lock cannot be held across it.
+                // Not `use`, because the action suspends and the lock cannot be held across it.
                 val page = PdfRenderers.exclusively { renderer.openPage(pageIndex) }
                 try {
                     action(page)
@@ -163,13 +152,8 @@ class PdfDocumentManager(context: Context) : Closeable {
     }
 
     /**
-     * Reads the width and height (in PDF points) for every page in the document.
-     *
-     * Pages are fetched concurrently using all available renderer slots in the pool, so this is
-     * significantly faster than sequential reads on large documents. Must be called after a
-     * successful [open].
-     *
-     * @return List of [Size] objects in page-index order.
+     * Reads the size, in PDF points, of every page in page order. The pages are read concurrently
+     * over the renderer pool, and the document has to be open.
      */
     suspend fun getAllPageSizes(): List<Size> = coroutineScope {
         if (!isOpen) throw IllegalStateException("Document not open")
@@ -180,10 +164,7 @@ class PdfDocumentManager(context: Context) : Closeable {
             .awaitAll()
     }
 
-    /**
-     * Synchronous close (Closeable). Bumps the generation so in-flight [withPage] calls discard
-     * their renderer instead of returning it to the pool.
-     */
+    /** Bumps the generation so in-flight [withPage] calls discard their renderer. */
     override fun close() {
         generation.incrementAndGet()
         drainAndClosePool()
@@ -194,9 +175,9 @@ class PdfDocumentManager(context: Context) : Closeable {
     }
 
     /**
-     * Suspend-safe close. Acquires all semaphore permits first — suspending, not blocking — so
-     * every in-flight [withPage] has finished and returned its renderer to the pool before we drain
-     * it. Generation is bumped after acquiring to ensure the pool is full.
+     * Closes without blocking. It acquires every permit first, suspending, so each in-flight
+     * [withPage] has returned its renderer to the pool before the pool is drained, and it bumps the
+     * generation only after that so the pool is full.
      */
     private suspend fun closeInternal() {
         val permitsToAcquire = currentPermits

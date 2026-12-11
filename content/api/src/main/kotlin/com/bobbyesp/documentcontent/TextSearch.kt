@@ -8,7 +8,7 @@ import java.util.Locale
 
 /**
  * A page's text folded so that a search ignores case, accents, ligatures and how whitespace is
- * broken: `Résumé`, `RESUME` and `résumé` are one word, as in the library's own search.
+ * broken, so `Résumé`, `RESUME` and `résumé` are one word, as in the library's own search.
  *
  * Folding changes the text's length (a ligature becomes two letters, a run of whitespace one
  * space), so each folded character remembers its origin and matches are answered as [TextSpan]s of
@@ -85,7 +85,7 @@ private constructor(
             )
         }
 
-        /** Letters per source character, at most: NFKD expands a ligature to a handful. */
+        // NFKD expands a ligature to a handful of letters at most.
         private const val MaxExpansion = 4
         private const val AsciiLimit = 0x80
     }
@@ -99,12 +99,10 @@ private constructor(
  */
 object TextSearch {
 
-    /**
-     * The folded form of [query] to pass to [find], or `null` if it is empty or only whitespace.
-     */
+    /** The folded form of [query] to pass to [find], or `null` if it is blank. */
     fun needle(query: String): String? = FoldedText.of(query.trim()).text.takeIf { it.isNotBlank() }
 
-    /** Every match of [needle] (from [needle]) in [page], in reading order, in original offsets. */
+    /** Every match in [page] of the folded [needle], in reading order, in original offsets. */
     fun find(page: FoldedText, needle: String): List<TextSpan> {
         if (needle.isEmpty() || page.isEmpty) return emptyList()
         var found: ArrayList<TextSpan>? = null
@@ -136,7 +134,7 @@ private fun Char.foldedParts(): CharArray {
 
 private val NoParts = CharArray(0)
 
-/** Accents and invisible format characters (soft hyphen, zero-width space): not part of a word. */
+/** Accents and invisible format characters (soft hyphen, zero-width space), not part of a word. */
 private fun Char.isIgnorable(): Boolean =
     when (Character.getType(this).toByte()) {
         Character.NON_SPACING_MARK,

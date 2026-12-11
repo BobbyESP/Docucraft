@@ -15,21 +15,18 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
 /**
- * The documents a home-screen widget lists: the library's own, used last, most recent first.
+ * The library's own documents used last, most recent first, for a widget to list.
  *
- * Not everything Recents shows in the app:
- * - a document of another app is left out. A widget stays on the home screen for anyone holding the
- *   phone to read, and the name of something another app shared once is not the library's to put
- *   there;
- * - so is one whose file was not there the last time it was looked for, because a row on the home
- *   screen has no room to say why it would not open.
+ * It leaves out two kinds that Recents shows. A document of another app is left out because the
+ * home screen is read by anyone holding the phone. One whose file was missing is left out because a
+ * row has no room to say why it would not open.
  */
 class ObserveWidgetDocumentsUseCase(private val activity: DocumentActivityRepository) {
 
     operator fun invoke(limit: Int): Flow<List<WidgetDocument>> =
         activity
-            // Recents is cut before it gets here, and the documents of other apps in it would take
-            // the library's places: enough is asked for that they cannot.
+            // Recents is cut before it arrives, so enough is asked for that the documents of
+            // other apps in it cannot take the library's places.
             .observeRecents(limit + RegisterLinkedDocumentUseCase.MAX_LINKED_DOCUMENTS)
             .map { recents ->
                 recents
@@ -52,12 +49,10 @@ class ObserveWidgetDocumentsUseCase(private val activity: DocumentActivityReposi
 }
 
 /**
- * Keeps the home-screen widgets showing the library as it is, for as long as it is collected: the
- * app runs it for the life of its process.
+ * Keeps the home-screen widgets current while collected, which is the process's life.
  *
- * A change is waited on before the widgets are told, because changes come in bursts: saving a scan
- * writes the document, then its page count, then its title. Each refresh is the launcher drawing
- * every widget again, so a burst is one refresh and not five.
+ * It waits for changes to settle because they come in bursts, such as a scan writing the document,
+ * then its page count, then its title, and each refresh redraws every widget.
  */
 class KeepWidgetsCurrentUseCase(
     private val observeWidgetDocuments: ObserveWidgetDocumentsUseCase,
@@ -66,13 +61,13 @@ class KeepWidgetsCurrentUseCase(
 
     @OptIn(FlowPreview::class)
     suspend operator fun invoke(limit: Int = WIDGET_DOCUMENTS, settle: Duration = SETTLE) {
-        // The first answer counts too: the process may have ended last time between a change and
+        // The first answer counts too, because the process may have ended between a change and
         // telling the widgets, and this is where they catch up.
         observeWidgetDocuments(limit).debounce(settle).collect { widgets.refresh() }
     }
 
     companion object {
-        /** As many as the tallest widget a home screen holds can show without much scrolling. */
+        // As many as the tallest widget can show without much scrolling.
         const val WIDGET_DOCUMENTS = 10
 
         private val SETTLE = 750.milliseconds

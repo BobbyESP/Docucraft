@@ -21,11 +21,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/**
- * Search against the device's own SQLite. What a query matches, what `matchinfo` and `snippet`
- * return and how the tokenizer folds a letter are all decided there, and the oldest SQLite the app
- * runs on is far behind a desk's.
- */
+// Runs on the device's own SQLite because what a query matches, what `matchinfo` and `snippet`
+// return and how the tokenizer folds a letter are all decided there.
 @RunWith(AndroidJUnit4::class)
 class Fts4SearchIndexTest {
 
@@ -45,10 +42,8 @@ class Fts4SearchIndexTest {
         database.close()
     }
 
-    // --- what matches ---
-
-    // Android's SQLite reads `AND` as a word to look for, not as an operator: terms joined with it
-    // only matched documents that also contained "and".
+    // Android's SQLite reads `AND` as a word to look for, not as an operator, so terms joined with
+    // it only matched documents that also contained "and".
     @Test
     fun everyWordHasToMatchInAnyOrder() = runBlocking {
         document("luz", title = "Factura luz marzo")
@@ -68,7 +63,7 @@ class Fts4SearchIndexTest {
         assertEquals(emptyList<String>(), search("actura"))
     }
 
-    // The index folds accents and case, whichever side has them: what is typed or what is stored.
+    // The index folds accents and case, whichever side has them, what is typed or what is stored.
     @Test
     fun accentsAndCaseMakeNoDifference() = runBlocking {
         document("song", title = "Canción de cuna")
@@ -82,7 +77,7 @@ class Fts4SearchIndexTest {
     }
 
     // The tokenizer leaves a letter with two marks as it is. A query stripped of its accents by
-    // other rules would no longer match the very word it was copied from.
+    // other rules would stop matching the very word it was copied from.
     @Test
     fun aWordIsFoundByTypingItExactlyAsItIsWritten() = runBlocking {
         document("vi", title = "Một tài liệu")
@@ -103,7 +98,7 @@ class Fts4SearchIndexTest {
         assertEquals(listOf("luz"), search("Factura \"luz\" – Marzo*"))
         assertEquals(listOf("luz"), search("\"factura luz"))
         assertEquals(listOf("luz"), search("(factura) luz:"))
-        // A dash excludes nothing: both words are required.
+        // A dash excludes nothing, since both words are required.
         assertEquals(listOf("luz"), search("luz -marzo"))
         // OR is one more word to find, and no document has it.
         assertEquals(emptyList<String>(), search("luz OR gas"))
@@ -148,7 +143,7 @@ class Fts4SearchIndexTest {
         }
     }
 
-    // The index follows the table: the old title stops matching as soon as it is replaced.
+    // The index follows the table, so the old title stops matching as soon as it is replaced.
     @Test
     fun aRenamedDocumentIsFoundByItsNewTitleOnly() = runBlocking {
         document("a", title = "Contrato")
@@ -157,8 +152,6 @@ class Fts4SearchIndexTest {
         assertEquals(emptyList<String>(), search("contrato"))
         assertEquals(listOf("a"), search("factura"))
     }
-
-    // --- what is left out ---
 
     @Test
     fun theBinAndOtherAppsDocumentsAreNotSearched() = runBlocking {
@@ -179,8 +172,6 @@ class Fts4SearchIndexTest {
         assertEquals(listOf("kept"), search("factura"))
         assertEquals(listOf("kept"), search("consumo"))
     }
-
-    // --- in what order ---
 
     // A word in what a document is called says more about it than the same word in its
     // description, and either says more than the word appearing somewhere in its text.
@@ -213,8 +204,6 @@ class Fts4SearchIndexTest {
 
         assertEquals(listOf("newer", "older", "oldest"), search("recibo"))
     }
-
-    // --- where in the text ---
 
     @Test
     fun aMatchInThePagesSaysOnWhichPageAndShowsTheWordsAroundIt() = runBlocking {
@@ -290,9 +279,7 @@ class Fts4SearchIndexTest {
         )
     }
 
-    // --- building a library to search ---
-
-    /** A document of the library, with the text of its pages as if it had already been read. */
+    // A document of the library, with the text of its pages as if it had already been read.
     private suspend fun document(
         uuid: String,
         title: String? = null,

@@ -21,16 +21,16 @@ import com.bobbyesp.documentcontent.PageLink
 import com.bobbyesp.scanner.ContentRef
 
 /**
- * What the viewer shows. Pan, zoom, the current page and whether the bars show are not here: they
- * are pure UI state, kept in the composition (`PdfViewerState`).
+ * What the viewer shows. Pan, zoom, the current page and whether the bars show are not here,
+ * because they are pure UI state kept in the composition (`PdfViewerState`).
  */
 data class PdfViewerUiState(
     val document: ViewerDocumentState = ViewerDocumentState.Loading,
-    /** `null` until known; the document is not laid out before, to avoid laying it out twice. */
+    /** `null` until known, and the document is not laid out before so that it is laid out once. */
     val display: ViewerDisplaySettings? = null,
     /** `null` until known where to open the document, so the pages are laid out once. */
     val start: ViewerStart? = null,
-    /** Text of the pages near the screen and of those the selection ends on; missing = not read. */
+    /** Text of the pages near the screen and of those the selection ends on, if already read. */
     val pageText: Map<Int, PageTextState> = emptyMap(),
     /** Links of the pages on screen and either side, as the document has them. */
     val pageLinks: Map<Int, List<PageLink>> = emptyMap(),
@@ -40,11 +40,9 @@ data class PdfViewerUiState(
     val linkPreview: LinkPreview? = null,
     /** The open search and what it has found; `null` when none is open. */
     val search: DocumentSearch? = null,
-    /**
-     * Whether *Save to Docucraft* is on offer: the document is another app's and only referenced.
-     */
+    /** Whether *Save to Docucraft* is on offer, for a document that is another app's. */
     val canSaveToLibrary: Boolean = false,
-    /** Its file is being copied; asking again would start a second copy. */
+    /** Its file is being copied, and asking again would start a second copy. */
     val isSavingToLibrary: Boolean = false,
 ) {
     /** The document, once there is everything needed to show it. */
@@ -70,15 +68,15 @@ data class PdfViewerUiState(
 data class ViewerStart(val position: ReadingPosition?)
 
 /**
- * What is known about the document the viewer points at. "Not yet" and "gone" are distinct: the
- * first waits, the second leaves the screen.
+ * What is known about the document the viewer points at. "Not yet" and "gone" are distinct, since
+ * the first waits and the second leaves the screen.
  */
 sealed interface ViewerDocumentState {
 
     /** No answer yet. */
     data object Loading : ViewerDocumentState
 
-    /** The document no longer exists, so the viewer has nothing left to show. */
+    /** The document is gone, so the viewer has nothing left to show. */
     data object Gone : ViewerDocumentState
 
     data class Open(val document: BasicDocument) : ViewerDocumentState
@@ -86,7 +84,7 @@ sealed interface ViewerDocumentState {
 
 /** A tapped link awaiting the reader's decision (D3), with its [area] on [page] to anchor to. */
 data class LinkPreview(val page: Int, val area: NormalizedRect, val action: LinkAction) {
-    /** Whether "Open" is on offer; not for a refused link. */
+    /** Whether "Open" is on offer, which a refused link never has. */
     val canOpen: Boolean
         get() =
             action is LinkAction.OpenWeb ||
@@ -109,7 +107,8 @@ data class LinkPreview(val page: Int, val area: NormalizedRect, val action: Link
 
 sealed interface PdfViewerIntent {
     /**
-     * A link on [page] was tapped: an internal one is followed at once; any other is shown first.
+     * A link on [page] was tapped. An internal one is followed at once and any other is shown
+     * first.
      *
      * @param pageCount The document's page count, to detect an internal link past the end.
      */
@@ -133,7 +132,7 @@ sealed interface PdfViewerIntent {
     /** The pages on screen changed, and their text may be needed. */
     data class VisiblePagesChanged(val pages: IntRange) : PdfViewerIntent
 
-    /** The selection is now [selection]: a long press chose a word, or a handle moved. */
+    /** The selection became [selection], because a long press chose a word or a handle moved. */
     data class Select(val selection: DocumentSelection) : PdfViewerIntent
 
     data object SelectAll : PdfViewerIntent
@@ -154,7 +153,7 @@ sealed interface PdfViewerIntent {
     /** Go to the next or previous match, wrapping at either end. */
     data class SearchStep(val forward: Boolean) : PdfViewerIntent
 
-    /** The search is over: its matches and the text read for it are dropped. */
+    /** The search is over, so its matches and the text read for it are dropped. */
     data object CloseSearch : PdfViewerIntent
 
     /** Lights the matches of [query] without the find bar, as when arriving from a search. */
@@ -179,8 +178,8 @@ sealed interface PdfViewerEffect {
     data class OpenLink(val action: LinkAction) : PdfViewerEffect
 
     /**
-     * Scroll to an internal link's target: [page] and [position] on it. The way back to [from] is
-     * offered, so no confirmation is asked.
+     * Scrolls to an internal link's target, which is [position] on [page]. The way back to [from]
+     * is offered, so no confirmation is asked.
      */
     data class GoToPage(val page: Int, val position: NormalizedPoint?, val from: Int) :
         PdfViewerEffect

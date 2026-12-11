@@ -10,25 +10,18 @@ import com.composepdf.ScrollDirection
 import kotlin.math.min
 
 /**
- * An immutable snapshot of the document layout calculated at a base zoom level of `1f`.
+ * An immutable, pure snapshot of the document layout at zoom `1f`.
  *
- * This class serves as a pure, side-effect-free representation of the document geometry. It is
- * responsible for translating document coordinates to screen coordinates and performing spatial
- * queries such as visibility detection, hit testing, and pan clamping.
+ * It converts between document and screen coordinates and answers spatial queries such as
+ * visibility, hit testing and pan clamping. A new snapshot is built whenever the viewport, the
+ * pages, the spacing or the [FitMode] change.
  *
- * The layout is recalculated and a new snapshot is emitted whenever the viewport dimensions, page
- * list, spacing, or [FitMode] change.
- *
- * @property pageSizes The original dimensions of the PDF pages.
- * @property pageOffsets The vertical or horizontal offsets (Y or X) of each page in document space.
- * @property pageHeights The calculated heights of each page after applying [FitMode].
- * @property pageWidths The calculated widths of each page after applying [FitMode].
- * @property totalDocumentSize The total height or width of the scrollable area, including spacing.
- * @property corridorBreadth The breadth of the document corridor (max height if horizontal, max
- *   width if vertical).
- * @property viewport The dimensions of the visible component area.
- * @property pageSpacingPx The gap between pages in pixels.
- * @property scrollDirection The direction in which pages are laid out.
+ * @property pageSizes the original size of each PDF page
+ * @property pageOffsets the Y (vertical) or X (horizontal) offset of each page in document space
+ * @property pageHeights the height of each page after [FitMode]
+ * @property pageWidths the width of each page after [FitMode]
+ * @property totalDocumentSize the extent of the scrollable area along the scroll axis, with spacing
+ * @property corridorBreadth the extent across the scroll axis of the widest (or tallest) page
  */
 internal class PageLayoutSnapshot(
     val pageSizes: List<Size>,
@@ -158,9 +151,9 @@ internal class PageLayoutSnapshot(
             scaledHeight = corridorBreadth * zoom
         }
 
-        // Content settles inside the padded area: at either end the first and last pages stop at
-        // the padding, not at the viewport's edge, and a document smaller than the area is centred
-        // in it. Pages still draw across the whole viewport while scrolling.
+        // Content settles inside the padded area, so the first and last pages stop at the padding
+        // and not at the viewport's edge, and a document smaller than the area is centred in it.
+        // Pages still draw across the whole viewport while scrolling.
         val padding = viewport.padding
         val clampedX =
             if (scaledWidth <= viewport.contentWidth) {
@@ -198,12 +191,11 @@ internal class PageLayoutSnapshot(
     }
 
     /**
-     * The pan that brings [position] on page [pageIndex] (normalized to the page) to the start of
-     * the content area along the scroll axis, just below a top bar: where readers put the target of
-     * a link. Across the other axis the document stays where it is ([panX] and [panY] are the
-     * current pan) unless the point would be off screen, in which case it is centred. Without a
-     * position, the page's start goes to the start of the content area. Not clamped: the caller's
-     * clamp decides how close the end of the document lets it get.
+     * The pan that brings [position] on page [pageIndex], normalized to the page, to the start of
+     * the content area along the scroll axis, where readers put a link's target. The other axis
+     * keeps the current pan unless the point would be off screen, and then centres it. Without a
+     * position, the page's start goes there. It is not clamped, so the caller's clamp decides how
+     * close the end of the document lets it get.
      */
     fun panForPagePoint(
         pageIndex: Int,
@@ -249,14 +241,13 @@ internal class PageLayoutSnapshot(
     }
 
     /**
-     * Where the centre of the content area falls in the document: on which page, and how far into
-     * it along the scroll axis.
+     * Where the centre of the content area falls in the document, as a page and how far into it
+     * along the scroll axis.
      *
-     * Pan values only mean something for the viewport and layout that produced them; this does not,
-     * which is what lets a reading position survive a rotation or a new fit mode. The centre,
-     * because that is where [currentPageAtViewportCenter] reads the current page and where
-     * [centeredPanForPage] puts a page: anchoring anywhere else made the current page change across
-     * a rotation. [panForAnchor] is the inverse.
+     * Pan values only mean something for the viewport and layout that produced them, while this
+     * survives a rotation or a new fit mode. It anchors at the centre because that is where
+     * [currentPageAtViewportCenter] reads the current page, and anchoring elsewhere would change
+     * the current page across a rotation. [panForAnchor] is the inverse.
      */
     fun anchorAtContentCenter(panX: Float, panY: Float, zoom: Float): PageAnchor? {
         if (isEmpty || zoom <= 0f) return null
@@ -272,8 +263,8 @@ internal class PageLayoutSnapshot(
 
     /**
      * The pan that puts [anchor] at the centre of the content area, with the document corridor
-     * centred across the other axis. Not clamped: at the end of the document the caller's clamp
-     * decides how close it can get.
+     * centred across the other axis. It is not clamped, so at the end of the document the caller's
+     * clamp decides how close it can get.
      */
     fun panForAnchor(anchor: PageAnchor, zoom: Float): PanPosition {
         val page = anchor.pageIndex.coerceIn(0, (pageSizes.size - 1).coerceAtLeast(0))
@@ -529,9 +520,9 @@ internal class PageLayoutSnapshot(
 /**
  * Viewport metrics used by layout and tile planning.
  *
- * @property padding Space kept clear at the edges for the host's bars
- *   (`PdfLayoutSpec.contentPadding`): pages fit and settle inside it, but still draw underneath
- *   while scrolling.
+ * @property padding space kept clear at the edges for the host's bars
+ *   (`PdfLayoutSpec.contentPadding`), where pages fit and settle but still draw underneath while
+ *   scrolling
  */
 internal data class ViewportMetrics(
     val width: Float = 0f,
@@ -561,11 +552,10 @@ internal data class ContentPaddingPx(
     }
 }
 
-/** Simple value object for pan coordinates. */
 internal data class PanPosition(val x: Float, val y: Float)
 
 /**
- * A reading position that does not depend on the viewport: a page, and a point along it as a
- * fraction of its length on the scroll axis (0 = leading edge, 1 = trailing edge).
+ * A reading position that does not depend on the viewport, as a page and a point along it. The
+ * fraction runs along the scroll axis from 0 at the leading edge to 1 at the trailing edge.
  */
 internal data class PageAnchor(val pageIndex: Int, val fraction: Float)

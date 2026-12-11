@@ -12,7 +12,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 /** The database file the migration tests work on. Each test deletes it when it finishes. */
 internal const val MigrationTestDatabase = "migration-test.db"
 
-/** Builds each old version of the database from its exported schema, in `app/schemas`. */
+/** Builds each old version of the database from its exported schema, in `library/data/schemas`. */
 internal fun migrationTestHelper(): MigrationTestHelper =
     MigrationTestHelper(InstrumentationRegistry.getInstrumentation(), DocumentsDatabase::class.java)
 
@@ -21,7 +21,7 @@ internal fun deleteMigrationTestDatabase() {
 }
 
 /**
- * A document as versions 1 to 3 stored it: the identifier was the primary key, as text.
+ * A document as versions 1 to 3 stored it, with the identifier as the primary key, as text.
  *
  * @param table `scanned_pdfs` in version 1, `scanned_documents` from version 2.
  */

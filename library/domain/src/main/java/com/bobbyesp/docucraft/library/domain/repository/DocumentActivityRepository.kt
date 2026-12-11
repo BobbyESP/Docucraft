@@ -12,8 +12,8 @@ import kotlinx.coroutines.flow.Flow
  * What the user has done with the documents of the catalogue, as opposed to what the documents are:
  * when each was last opened, where it was left and whether its file could be reached.
  *
- * Apart from `DocumentsRepository` because it is written all the time, by reading, and none of
- * those writes changes a document.
+ * Apart from `DocumentsRepository` because reading writes it all the time, and none of those writes
+ * changes a document.
  */
 interface DocumentActivityRepository {
 
@@ -22,7 +22,7 @@ interface DocumentActivityRepository {
      * the ones that belong to other apps. A document that was saved and never opened counts from
      * when it was saved.
      *
-     * Emitted again as documents are opened, saved or removed. The flow does not end on its own.
+     * Emits again as documents are opened, saved or removed, and never completes.
      *
      * @param limit How many, at most.
      */
@@ -45,9 +45,9 @@ interface DocumentActivityRepository {
     suspend fun recordAvailability(uuid: String, availability: DocumentAvailability)
 
     /**
-     * Where the reader left the document with this [uuid], as a place that document has: a position
-     * kept for a page it no longer has comes back as its last page. `null` when none is kept, or
-     * there is no such document.
+     * Where the reader left the document with this [uuid], as a place that document has, so a
+     * position kept for a page it does not have comes back as its last page. `null` when none is
+     * kept, or there is no such document.
      */
     suspend fun readingPosition(uuid: String): ReadingPosition?
 

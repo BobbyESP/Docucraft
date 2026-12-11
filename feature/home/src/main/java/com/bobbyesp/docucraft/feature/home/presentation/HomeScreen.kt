@@ -38,8 +38,8 @@ fun HomeScreen(
 
     HandleHomeMessages(uiEventFlow = viewModel.defaultEvents)
 
-    // A scan that was saved while the scanner covered the app is reviewed as soon as Home is back.
-    // Taken once: opening the review is what stops it from being opened again.
+    // A scan saved while the scanner covered the app is reviewed as soon as Home is back.
+    // ScanReviewOpened clears it, so the review opens once.
     val scanToReview = uiState.scanToReview
     LaunchedEffect(scanToReview) {
         if (scanToReview != null) {
@@ -65,10 +65,7 @@ fun HomeScreen(
     )
 }
 
-/**
- * Messages do wait for somebody to read them, unlike anything the screen is asked to do: a scan
- * that finished while the catalogue was off screen still has to say how it went.
- */
+// Messages are buffered until read, so a scan that finished off screen still reports how it went.
 @Composable
 private fun HandleHomeMessages(uiEventFlow: Flow<UiEvent>) {
     val notificationsService = LocalNotificationsService.current

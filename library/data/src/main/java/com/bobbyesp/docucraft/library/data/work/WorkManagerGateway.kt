@@ -10,15 +10,13 @@ import androidx.work.WorkManager
 /**
  * The one way the app reaches WorkManager, which may not be there.
  *
- * WorkManager starts the first time it is asked for (the app removes its startup initializer, see
- * the manifest), and starting it can fail on a device whose system does not match the version it
- * reports: some builds say they are Android 14 and lack `JobScheduler.forNamespace`, and
- * WorkManager's own check of the version cannot know that. Started at launch, that failure killed
- * the process before the first screen; started here, it is a [WorkManager] that is not available.
- * Whoever needs one then does its work another way, because the work is background upkeep that the
- * app can do while it is open, and not the reason to open it.
+ * WorkManager starts on first use (the manifest removes its startup initializer), and starting it
+ * can fail on a device whose system does not match the version it reports. Some builds say they are
+ * Android 14 and lack `JobScheduler.forNamespace`, which WorkManager's own version check cannot
+ * know, and a start at launch would kill the process before the first screen. Callers do their work
+ * another way when [get] returns `null`, since it is upkeep the app can do while it is open.
  *
- * A start that failed is not retried: it would fail the same way each time, and slowly.
+ * A failed start is not retried because it would fail the same way, slowly, each time.
  */
 class WorkManagerGateway(private val context: Context) {
 

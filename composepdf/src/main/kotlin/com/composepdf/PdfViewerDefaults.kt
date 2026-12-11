@@ -45,8 +45,8 @@ object PdfViewerDefaults {
     const val PrefetchDistance: Int = 2
 
     /**
-     * Creates a [PdfViewerStyle] whose colors follow the current Material theme: a subdued
-     * container in light themes, a dark one in dark themes.
+     * Creates a [PdfViewerStyle] whose colors follow the current Material theme, with a subdued
+     * container in light themes and a dark one in dark themes.
      */
     @Composable
     fun style(

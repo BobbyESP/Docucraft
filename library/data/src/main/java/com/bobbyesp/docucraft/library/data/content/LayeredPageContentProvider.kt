@@ -12,14 +12,13 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /**
- * The document's own text first and, page by page, [recognized] text where it has none. That covers
- * a document mixing typed and scanned pages, and, with text recognition, devices whose platform
- * cannot read the text layer (D1).
+ * The document's own text first and, page by page, [recognized] text where it has none.
  *
- * [recognized] is only opened once a page needs it: recognition is costly, and most documents never
- * will.
+ * That covers a document mixing typed and scanned pages and, with text recognition, devices whose
+ * platform cannot read the text layer (D1). [recognized] is opened only when a page needs it,
+ * because recognition is costly and most documents never need it.
  *
- * @param recognized Text recognition; `null` until there is one.
+ * @param recognized Text recognition, or `null` when there is none.
  */
 class LayeredPageContentProvider(
     private val embedded: PageContentProvider,
@@ -51,11 +50,8 @@ private class LayeredSession(
         return merge(own, recognized().page(index))
     }
 
-    /**
-     * Recognized text, with the links only the document itself knows about. When recognition has
-     * nothing better to say, the document's own answer stands, except that recognition finding no
-     * text is truer than the platform being unable to look.
-     */
+    // Keeps the links only the document knows about. The document's own answer stands unless
+    // recognition found no text, which is truer than the platform being unable to look.
     private fun merge(own: PageContentResult, other: PageContentResult): PageContentResult =
         when (other) {
             is PageContentResult.Available ->
@@ -75,7 +71,8 @@ private class LayeredSession(
                 recognized
                     ?: openRecognized().also { session ->
                         recognized = session
-                        // Closed while it was opening: nobody else will close it.
+                        // close() may have run while this opened, and then nobody else closes
+                        // the session.
                         if (closed) session.close()
                     }
             }
@@ -87,7 +84,7 @@ private class LayeredSession(
     }
 }
 
-/** Whether recognition could add text: the page has none, or the platform could not look. */
+/** Whether recognition could add text, because the page has none or the platform could not look. */
 private val PageContentResult.lacksText: Boolean
     get() =
         when (this) {

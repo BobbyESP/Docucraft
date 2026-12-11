@@ -22,7 +22,7 @@ class ZoomStepsTest {
             val level = ZoomSteps.levelFor(zoom)
             val scale = ZoomSteps.scaleFor(level)
             assertTrue("scale $scale should cover zoom $zoom", scale >= zoom * 0.999f)
-            // And the previous step should not cover it (tightness).
+            // The previous step must not cover it, so the step is the tightest one.
             val previous = ZoomSteps.scaleFor(level - 1)
             assertTrue("level for $zoom should be tight", previous < zoom)
         }

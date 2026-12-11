@@ -15,8 +15,8 @@ data class ReadingPosition(val pageIndex: Int, val offset: Float) {
      * This position in a document of [pageCount] pages, which is always a place the document has.
      *
      * A document can change between two readings, another app's most of all. A position on a page
-     * it no longer has becomes the start of its last page, rather than being thrown away: the
-     * reader was near the end. With an unknown [pageCount] the page is taken as it is.
+     * it does not have becomes the start of its last page, rather than being thrown away, because
+     * the reader was near the end. With an unknown [pageCount] the page is taken as it is.
      */
     fun within(pageCount: Int?): ReadingPosition {
         val page = pageIndex.coerceAtLeast(0)

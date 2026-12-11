@@ -5,6 +5,7 @@ package com.bobbyesp.docucraft.core.domain
 
 import androidx.annotation.StringRes
 
+/** Resolves string resources for code that holds no `Context`. */
 interface StringProvider {
     fun get(@StringRes id: Int, vararg args: Any): String
 

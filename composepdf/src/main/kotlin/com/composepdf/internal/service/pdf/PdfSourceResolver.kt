@@ -17,14 +17,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * Resolves various [com.composepdf.PdfSource] types into a [android.os.ParcelFileDescriptor]
- * suitable for use with [android.graphics.pdf.PdfRenderer].
+ * Resolves a [PdfSource] into a [ParcelFileDescriptor] that a renderer can open, copying streams,
+ * assets and byte arrays to temporary files.
  *
- * This class handles the complexity of converting different source types (streams, byte arrays,
- * URIs) into file descriptors, managing temporary files as needed.
- *
- * The resolver implements [java.io.Closeable] and should be closed when the PDF document is no
- * longer needed to clean up any temporary files that were created.
+ * Closing it deletes those temporary files, so it is closed once the document is unneeded.
  */
 class PdfSourceResolver(context: Context) : Closeable {
 
@@ -32,15 +28,9 @@ class PdfSourceResolver(context: Context) : Closeable {
     private var createdTempFile: File? = null
 
     /**
-     * Resolves the given [com.composepdf.PdfSource] to a [android.os.ParcelFileDescriptor].
+     * Resolves [source] to a [ParcelFileDescriptor], doing its I/O on [Dispatchers.IO].
      *
-     * This operation may involve I/O operations (reading streams, copying assets, etc.) and should
-     * be called from a background thread.
-     *
-     * @param source The PDF source to resolve
-     * @return A [android.os.ParcelFileDescriptor] that can be used with
-     *   [android.graphics.pdf.PdfRenderer]
-     * @throws java.io.IOException If the source cannot be resolved
+     * @throws java.io.IOException if the source cannot be resolved
      */
     suspend fun resolve(source: PdfSource): ParcelFileDescriptor =
         withContext(Dispatchers.IO) {
@@ -77,8 +67,7 @@ class PdfSourceResolver(context: Context) : Closeable {
                 }
 
                 is PdfSource.Remote -> {
-                    // Remote sources are handled by RemotePdfLoader
-                    // This branch converts a pre-downloaded cached file to ParcelFileDescriptor
+                    // RemotePdfLoader resolves remote sources before they reach this point.
                     throw IllegalStateException(
                         "Remote sources must be resolved through RemotePdfLoader first. " +
                             "Use resolveRemote() for PdfSource.Remote."
@@ -88,17 +77,10 @@ class PdfSourceResolver(context: Context) : Closeable {
         }
 
     /**
-     * Resolves a remote [PdfSource.Remote] by downloading (or using cache) and returning a file
-     * descriptor.
+     * Resolves a [PdfSource.Remote] to a descriptor of its cached file, downloading it first when
+     * the cache has no valid copy.
      *
-     * This method handles the full lifecycle of remote PDF loading:
-     * 1. Check cache for existing file
-     * 2. Download if not cached
-     * 3. Return ParcelFileDescriptor for rendering
-     *
-     * @param source The remote PDF source
-     * @param onStateChange Callback for state updates (progress, errors)
-     * @return A [ParcelFileDescriptor] for the downloaded/cached PDF
+     * @param onStateChange receives the progress and errors of the download
      */
     suspend fun resolveRemote(
         source: PdfSource.Remote,
@@ -113,9 +95,8 @@ class PdfSourceResolver(context: Context) : Closeable {
 
                 if (state is RemotePdfState.Cached) {
                     targetFile = state.file
-                    // Do NOT assign to createdTempFile, as that would cause it to be deleted on
-                    // close().
-                    // Cached files are managed by DiskCacheManager.
+                    // The cache owns this file, so it is not recorded in createdTempFile, which
+                    // close() deletes.
                 }
             }
 
@@ -134,10 +115,7 @@ class PdfSourceResolver(context: Context) : Closeable {
         }
     }
 
-    /**
-     * Cleans up any *temporary* files created during resolution (e.g. from streams/assets). Does
-     * NOT delete files from the persistent remote cache.
-     */
+    /** Deletes the temporary file created while resolving, and never a file of the remote cache. */
     override fun close() {
         createdTempFile?.delete()
         createdTempFile = null

@@ -18,10 +18,10 @@ data class MatchRef(val page: Int, val index: Int)
 /**
  * The matches a search has found so far, kept by page.
  *
- * Pages are read near the reader first, so matches arrive out of order; keeping them by page makes
- * "the third of twelve" mean the same thing throughout. Immutable: adding a page gives a new
- * instance, so the screen detects changes by reference. Holds all of the next/previous logic, so it
- * is tested without a device.
+ * Pages are read near the reader first, so matches arrive out of order, and keeping them by page
+ * makes "the third of twelve" mean the same thing throughout. It is immutable, so adding a page
+ * gives a new instance and the screen detects changes by reference. It also holds the next and
+ * previous logic, which keeps that testable without a device.
  */
 class SearchMatches private constructor(private val byPage: TreeMap<Int, List<TextSpan>>) {
 

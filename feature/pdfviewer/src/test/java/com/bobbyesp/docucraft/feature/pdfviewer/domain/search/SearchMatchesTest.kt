@@ -118,7 +118,7 @@ class SearchMatchesTest {
 
     @Test
     fun `a stale reference is treated as having none`() {
-        // The matches changed under it: it points at nothing.
+        // The matches changed under it, so it points at nothing.
         assertEquals(MatchRef(1, 0), matches.next(MatchRef(3, 0)))
         assertEquals(MatchRef(7, 2), matches.previous(MatchRef(3, 0)))
     }

@@ -14,6 +14,7 @@ import com.bobbyesp.docucraft.core.domain.model.UserPreferences
 import com.bobbyesp.docucraft.core.domain.model.ViewerFitMode
 import com.bobbyesp.docucraft.core.domain.preferences.SettingsRepository
 import com.bobbyesp.docucraft.core.domain.repository.AnalyticsHelper
+import com.bobbyesp.docucraft.core.domain.repository.ErrorReporter
 import com.bobbyesp.docucraft.library.data.db.DocumentsDatabase
 import com.bobbyesp.docucraft.library.data.repository.DocumentActivityRepositoryImpl
 import com.bobbyesp.docucraft.library.data.repository.DocumentsRepositoryImpl
@@ -33,20 +34,17 @@ import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
 
-/** The file of the catalogue the screenshots are taken with: never the library's own. */
+/** The file of the catalogue the screenshots are taken with, never the library's own. */
 internal const val CAPTURE_DATABASE = "store_captures.db"
 
 /**
  * Starts the app's graph anew around a catalogue of its own, and returns it.
  *
- * The screenshots are taken in the app as it is installed on the device, whose library is the
- * developer's: what is on screen has to be the sample library and nothing else, and nothing of the
- * real one may be touched. So the catalogue is another file, the settings are held in memory, and
- * nothing is queued or reported. Everything else is the app's: its repositories, its use cases, its
- * storage and its ViewModels.
+ * The screenshots show the sample library only, so the catalogue is another file, the settings are
+ * held in memory, and nothing is queued or reported.
  *
- * Started anew rather than overridden in place: the app's graph has already handed the real
- * catalogue to whatever it built on starting, and that would stay.
+ * The graph is started anew rather than overridden, since the first graph has already handed the
+ * real catalogue to whatever it built.
  */
 internal fun startCaptureGraph(context: Context): Koin {
     val app = context.applicationContext
@@ -73,8 +71,8 @@ private fun captureModule() = module {
         DocumentsDatabase.builder(androidContext(), name = CAPTURE_DATABASE).build()
     }
 
-    // The same repositories, on a clock that always tells the same time: the dates on screen are
-    // part of the picture.
+    // The same repositories, on a clock that always reads the same time, since the dates on screen
+    // are part of the picture.
     single<DocumentsRepository> {
         DocumentsRepositoryImpl(documentDao = get(), locations = get(), now = clock::next)
     }
@@ -90,8 +88,9 @@ private fun captureModule() = module {
 
     single<SettingsRepository> { CaptureSettings() }
     single<AnalyticsHelper> { SilentAnalytics }
-    // The sample documents are read as they are saved, so that the screenshots never wait for work
-    // in the background.
+    single<ErrorReporter> { SilentErrors }
+    // Nothing is queued. The sample documents are read as they are written, so the screenshots
+    // never wait for background work.
     single<DocumentIndexQueue> { NoIndexQueue }
 }
 
@@ -105,7 +104,7 @@ internal class CaptureClock {
     fun next(): Long = time.getAndAdd(STEP)
 
     private companion object {
-        /** 2 March 2026, 09:00 UTC. */
+        // 2 March 2026, 09:00 UTC.
         const val START = 1_772_442_000_000L
         const val STEP = 7L * 60 * 60 * 1000
     }
@@ -115,14 +114,15 @@ private object SilentAnalytics : AnalyticsHelper {
     override fun logEvent(event: AnalyticsEvent) = Unit
 }
 
+private object SilentErrors : ErrorReporter {
+    override fun recordNonFatal(cause: Throwable) = Unit
+}
+
 private object NoIndexQueue : DocumentIndexQueue {
     override fun enqueue(documentUuid: String) = Unit
 }
 
-/**
- * The settings of an app just installed, with the theme left to the screenshots: nothing here is
- * read from, or written to, the device's own settings.
- */
+// The settings of a freshly installed app, held in memory, so the device's own are never touched.
 private class CaptureSettings : SettingsRepository {
     private val preferences =
         MutableStateFlow(

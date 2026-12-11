@@ -63,8 +63,7 @@ import java.util.UUID
  * A catalogued document, as one segment of Home's grouped list.
  *
  * Built on the expressive [SegmentedListItem], so pressing, selecting and focusing it morph its
- * corners and colors the way every other list in the app does, instead of a surface of our own that
- * had to fake each state.
+ * corners and colors the way every other list in the app does.
  *
  * @param shapes where the item sits in the list; see
  *   [DocucraftShapeDefaults.segmentedListItemShapes].
@@ -72,7 +71,7 @@ import java.util.UUID
  *   both.
  * @param passage where in the document's text a search found it, to show under its facts.
  * @param fileMissing whether the document's file is not there. It is still listed, faded and saying
- *   so: a document is never dropped from the library because its file went missing.
+ *   so, because a document is never dropped from the library when its file goes missing.
  * @param note something to say of the document in this list in particular, such as the days it has
  *   left in the bin.
  */
@@ -95,8 +94,8 @@ fun ScannedDocumentListItem(
         modifier = modifier,
         onLongClick = onItemLongClick,
         onLongClickLabel = stringResource(id = DesignsystemR.string.more_options),
-        // The thumbnail is taller than two lines of text: top-aligned, a document without a
-        // description left its title stranded above an empty band.
+        // Centers the text against the thumbnail, which is taller than two lines, so a document
+        // without a description does not leave its title above an empty band.
         verticalAlignment = Alignment.CenterVertically,
         colors =
             ListItemDefaults.segmentedColors(
@@ -131,8 +130,8 @@ fun ScannedDocumentListItem(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            // After the name, not in place of the menu: a mark of what the document is, which a
-            // title cut short still leaves room for.
+            // Follows the name and does not replace the menu, since it marks what the document is
+            // and a title cut short still leaves room for it.
             if (pdf.isFavorite) {
                 Icon(
                     imageVector = Icons.Rounded.Star,
@@ -146,10 +145,9 @@ fun ScannedDocumentListItem(
 }
 
 /**
- * The description, when there is one, above what is known of the document: pages, size and date. A
- * missing description used to take the line with "No description", which told the user nothing and
- * hid the facts that do tell documents apart. Pages or size that are not known are left out rather
- * than shown as zero.
+ * The description, when there is one, above what is known of the document, which is pages, size and
+ * date. A missing description takes no line, so the facts that tell documents apart stay in view,
+ * and pages or size that are not known are left out rather than shown as zero.
  */
 @Composable
 private fun DocumentSummary(
@@ -214,8 +212,8 @@ private const val MissingFileAlpha = 0.38f
 
 /**
  * The words around what a search matched in the document's text, and the page they are on, so the
- * reader can tell why the document was found before opening it. What matched is in bold: weight
- * tells it apart in any theme, where a colour would have to be chosen for each.
+ * reader can tell why the document was found before opening it. What matched is in bold, because
+ * weight tells it apart in any theme where a color would have to be chosen for each.
  */
 @Composable
 private fun MatchingPassage(passage: SearchPassage, modifier: Modifier = Modifier) {
@@ -248,7 +246,7 @@ private fun MatchingPassage(passage: SearchPassage, modifier: Modifier = Modifie
 
 /**
  * The first page at the proportions of a page, so a scan reads as a document at a glance. A plain
- * rounded rectangle: a morphing shape would crop the page it is supposed to show.
+ * rounded rectangle, since a morphing shape would crop the page it is supposed to show.
  */
 @Composable
 private fun DocumentThumbnail(thumbnail: DocumentThumbnail, modifier: Modifier = Modifier) {

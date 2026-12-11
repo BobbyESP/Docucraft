@@ -19,11 +19,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/**
- * A widget is on the home screen, where anyone holding the phone reads it and nothing explains
- * itself. So what it lists is narrower than Recents, and it is drawn again only when what it lists
- * has changed.
- */
 @OptIn(ExperimentalCoroutinesApi::class)
 class WidgetUseCasesTest {
 
@@ -37,8 +32,6 @@ class WidgetUseCasesTest {
             refreshes++
         }
     }
-
-    // ---------------- what a widget lists ----------------
 
     @Test
     fun `the library's documents are listed in the order of Recents`() = runTest {
@@ -71,7 +64,6 @@ class WidgetUseCasesTest {
         assertEquals(4_000L, listed.lastUsedAtEpochMillis)
     }
 
-    /** Its name is not the library's to put on a home screen. */
     @Test
     fun `a document of another app is not listed`() = runTest {
         val activity = recents(testRecent(testLinkedDocument("x")), testRecent(testDocument("a")))
@@ -94,7 +86,7 @@ class WidgetUseCasesTest {
         assertEquals(listOf("a"), listed.map { it.uuid })
     }
 
-    /** Recents is cut to a number before it is filtered here, and must not be cut too short. */
+    // Recents is cut to a number before it is filtered, so it must not be cut too short.
     @Test
     fun `documents of other apps do not take the places of the library's`() = runTest {
         val others = (1..6).map { testRecent(testLinkedDocument("x$it")) }
@@ -115,8 +107,6 @@ class WidgetUseCasesTest {
 
         assertEquals(listOf("d1", "d2", "d3"), listed.map { it.uuid })
     }
-
-    // ---------------- keeping widgets current ----------------
 
     @Test
     fun `the widgets catch up when the app starts`() = runTest {
@@ -146,7 +136,7 @@ class WidgetUseCasesTest {
         running.cancel()
     }
 
-    /** Saving a scan writes the document several times over in a moment. */
+    // Saving a scan writes the document several times in a moment.
     @Test
     fun `changes in quick succession are one refresh`() = runTest {
         val widgets = CountingWidgets()
@@ -166,7 +156,7 @@ class WidgetUseCasesTest {
         running.cancel()
     }
 
-    /** A document of another app being opened moves Recents, and nothing a widget shows. */
+    // Opening a document of another app moves Recents but changes nothing a widget shows.
     @Test
     fun `a change to something the widgets do not show refreshes nothing`() = runTest {
         val widgets = CountingWidgets()

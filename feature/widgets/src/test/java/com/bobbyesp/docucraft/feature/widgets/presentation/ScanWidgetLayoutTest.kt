@@ -6,11 +6,6 @@ package com.bobbyesp.docucraft.feature.widgets.presentation
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/**
- * The scan widget cannot see how it ends up drawn, so the layout it is given has to be right from
- * the size alone. Text in a space too small for it is cut after a few letters, which is the failure
- * these sizes guard against.
- */
 class ScanWidgetLayoutTest {
 
     @Test
@@ -18,7 +13,7 @@ class ScanWidgetLayoutTest {
         assertEquals(ScanWidgetLayout.Small, ScanWidgetLayout.forSize(57f, 70f))
     }
 
-    /** A column of cells is still too narrow for the title, however tall it is. */
+    // A column of cells is too narrow for the title however tall it is.
     @Test
     fun `a narrow widget shows the icon alone at any height`() {
         assertEquals(ScanWidgetLayout.Small, ScanWidgetLayout.forSize(73f, 400f))

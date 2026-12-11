@@ -11,10 +11,10 @@ import java.io.ByteArrayOutputStream
  * Up to version 4 the catalogue kept the `FileProvider` URI of each document, such as
  * `content://com.bobbyesp.docucraft.fileprovider/scanned-pdfs/Scan_20260919_142530.pdf`. That
  * depends on the provider's authority, which differs between the release and debug builds, and on a
- * name in the provider's XML. The file was always `scans/pdf/<name>.pdf`, which is what is kept
- * from version 5 on.
+ * name in the provider's XML. The file itself is `scans/pdf/<name>.pdf`, which is what version 5
+ * keeps.
  *
- * Plain Kotlin, with its own decoder instead of `android.net.Uri`, so it can be tested on the JVM.
+ * It decodes the URI itself instead of using `android.net.Uri`, so it is tested on the JVM.
  */
 internal object LegacyDocumentPath {
 
@@ -43,8 +43,8 @@ internal object LegacyDocumentPath {
     }
 
     /**
-     * The relative path of the document at [location]. When [location] is not recognized, the path
-     * its [filename] was always saved under.
+     * The relative path of the document at [location], or when [location] is not recognized, the
+     * path of a scan saved under [filename].
      */
     fun relativePathOf(location: String, filename: String): String =
         relativePathOf(location) ?: "$DIRECTORY/$filename.pdf"
@@ -61,7 +61,7 @@ internal object LegacyDocumentPath {
                 bytes.write(byte)
                 index += 3
             } else {
-                // Not an escape: the character itself, whole even when it takes two chars.
+                // Not an escape, so the character is written whole, even when it takes two chars.
                 val codePoint = encoded.codePointAt(index)
                 bytes.write(String(Character.toChars(codePoint)).toByteArray(Charsets.UTF_8))
                 index += Character.charCount(codePoint)

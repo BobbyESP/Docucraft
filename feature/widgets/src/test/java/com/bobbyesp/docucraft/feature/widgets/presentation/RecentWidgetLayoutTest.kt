@@ -6,10 +6,6 @@ package com.bobbyesp.docucraft.feature.widgets.presentation
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/**
- * The recent-documents widget does not scroll, so how many rows it is given is how many it shows: a
- * row too many is cut in half at the bottom, a row too few leaves a hole.
- */
 class RecentWidgetLayoutTest {
 
     @Test
