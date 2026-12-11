@@ -52,12 +52,11 @@ abstract class DocumentDao {
     abstract fun observeByUuid(uuid: String): Flow<DocumentEntity?>
 
     /**
-     * Adds a document the app keeps, together with what cannot exist without it: its activity, and
-     * one page for each page of its file, all still to be read. In one transaction, so that a
-     * document is never found without them.
+     * Adds a document the app keeps with its activity and one pending page per page of its file, in
+     * one transaction so that a document is never found without them.
      *
-     * A conflict aborts instead of replacing. Replacing would delete the document that already has
-     * that uuid or that file, and no write removes a document on its own.
+     * A conflict aborts instead of replacing, because replacing would delete the document that
+     * already has that uuid or file.
      *
      * @return The row id of the new document.
      */
@@ -86,15 +85,12 @@ abstract class DocumentDao {
     )
     abstract suspend fun findInLibraryByHash(contentHash: String): DocumentEntity?
 
-    // --- documents of other apps ---
-
     /**
-     * Refers to the location of [candidate]: through the document that already does, or by adding
-     * [candidate]. Then forgets the linked documents used longest ago, until [keep] are left. In
-     * one transaction, so that the limit is never seen exceeded, and nothing is forgotten for a
-     * document that was not added after all.
-     *
-     * A linked document has activity, like any other, and no pages: its text is not read.
+     * Refers to the location of [candidate], through the document that already does or by adding
+     * it, then forgets the linked documents used longest ago until [keep] are left. One
+     * transaction, so the limit is never seen exceeded and nothing is forgotten for a document not
+     * added after all. A linked document gets an activity and no pages, because its text is not
+     * read.
      */
     @Transaction
     open suspend fun registerLinked(candidate: DocumentEntity, keep: Int): LinkedRegistration {
@@ -103,8 +99,8 @@ abstract class DocumentDao {
 
         val uuid =
             if (known != null) {
-                // Lent again, perhaps on other terms. Written only when it changed: a write here
-                // is heard by every list of the library.
+                // Lent again, perhaps on other terms. Written only when it changed, because every
+                // list of the library hears a write here.
                 if (known.hasPersistedPermission != candidate.hasPersistedPermission) {
                     setPersistedPermission(
                         known.uuid,
@@ -129,8 +125,8 @@ abstract class DocumentDao {
                 candidate.uuid
             }
 
-        // The one just registered is not among them even when it is the oldest: forgetting it
-        // would undo what was asked.
+        // Never forgets the one just registered, even when it is the oldest, since that would
+        // undo the registration.
         val forgotten = linkedBeyond(keep).filter { it.uuid != uuid }
         forgotten.forEach { deleteLinked(it.uuid) }
 
@@ -150,9 +146,8 @@ abstract class DocumentDao {
     }
 
     /**
-     * Makes a linked document one the app keeps, and gives it the pages a kept document has. The
-     * row is changed, not replaced: what hangs from it, its activity and its reading position, is
-     * the same document's before and after.
+     * Makes a linked document one the app keeps and gives it the pages a kept document has. The row
+     * is changed, not replaced, so its activity and reading position stay the same document's.
      *
      * @return Whether there was a linked document with this [uuid] to change.
      */
@@ -176,9 +171,9 @@ abstract class DocumentDao {
     protected abstract suspend fun idOfLinked(uuid: String): Long?
 
     /**
-     * In one statement, because the row has to satisfy the custody trigger at every step: a
-     * document with both a file and a location, or with neither, is refused. `source_uri = uri`
-     * reads the location the row had before this statement.
+     * Changes the custody in one statement because the custody trigger refuses a row with both a
+     * file and a location, or with neither. `source_uri = uri` reads the location the row had
+     * before the statement.
      */
     @Query(
         """UPDATE documents
@@ -221,15 +216,15 @@ abstract class DocumentDao {
     protected abstract suspend fun linkedBeyond(keep: Int): List<LinkedDocumentRef>
 
     /**
-     * Only ever a linked document: the custody is part of the statement, so that no mistake above
-     * it can make this delete a document the app keeps.
+     * Only ever deletes a linked document, because the custody is part of the statement and no
+     * mistake above it can reach a document the app keeps.
      */
     @Query("DELETE FROM documents WHERE uuid = :uuid AND custody = 'LINKED'")
     protected abstract suspend fun deleteLinked(uuid: String): Int
 
     /**
-     * @param contentChanged Whether the file is not the one it was, which is when its content is
-     *   dated again.
+     * @param contentChanged Whether the file differs from the one described before, which dates its
+     *   content again.
      */
     @Query(
         """UPDATE documents
@@ -257,7 +252,7 @@ abstract class DocumentDao {
     /**
      * Replaces the two fields the user writes.
      *
-     * @return How many documents were changed: none when there is no document with this [uuid].
+     * @return How many documents were changed, none when there is no document with this [uuid].
      */
     @Query(
         "UPDATE documents SET title = :title, description = :description, updated_at = :updatedAt " +
@@ -271,7 +266,7 @@ abstract class DocumentDao {
     ): Int
 
     /**
-     * Only a document the app keeps can be a favorite: another app's is not organized.
+     * Only a document the app keeps can be a favorite, since another app's is not organized.
      *
      * @return How many documents were changed.
      */
@@ -281,7 +276,7 @@ abstract class DocumentDao {
     )
     abstract suspend fun setFavorite(uuid: String, favorite: Boolean, updatedAt: Long): Int
 
-    /** The bin: the documents the app keeps that were deleted, the last one deleted first. */
+    /** The documents the app keeps that were deleted, the last one deleted first. */
     @Query(
         "SELECT * FROM documents WHERE custody = 'MANAGED' AND trashed_at IS NOT NULL " +
             "ORDER BY trashed_at DESC, id DESC"
@@ -296,10 +291,10 @@ abstract class DocumentDao {
     abstract suspend fun binnedUntil(cutoff: Long): List<DocumentEntity>
 
     /**
-     * Sends a document of the library to the bin. Only that is written: its folder, its tags, its
-     * text and its file stay as they are.
+     * Sends a document of the library to the bin. Only that is written, so its folder, its tags,
+     * its text and its file stay as they are.
      *
-     * @return How many documents were changed: none for one that is already there, or is not kept.
+     * @return How many documents were changed, none for one already there or not kept.
      */
     @Query(
         "UPDATE documents SET trashed_at = :at, updated_at = :at " +
@@ -307,7 +302,7 @@ abstract class DocumentDao {
     )
     abstract suspend fun moveToBin(uuid: String, at: Long): Int
 
-    /** @return How many documents were changed: none for one that is not in the bin. */
+    /** @return How many documents were changed, none for one that is not in the bin. */
     @Query(
         "UPDATE documents SET trashed_at = NULL, updated_at = :at " +
             "WHERE uuid = :uuid AND trashed_at IS NOT NULL"
@@ -315,8 +310,8 @@ abstract class DocumentDao {
     abstract suspend fun restoreFromBin(uuid: String, at: Long): Int
 
     /**
-     * Deletes a document for good, and only one that is in the bin: the one statement that removes
-     * a document the app keeps without the user having asked for that document by name.
+     * Deletes a document for good, and only one in the bin, so no caller can reach the library with
+     * it.
      */
     @Query("DELETE FROM documents WHERE uuid = :uuid AND trashed_at IS NOT NULL")
     abstract suspend fun deleteFromBin(uuid: String): Int

@@ -18,7 +18,7 @@ import java.io.File
  */
 class DocumentLocations(private val context: Context) {
 
-    /** The provider's authority, as the manifest declares it: `${applicationId}.fileprovider`. */
+    // Matches the authority the manifest declares, `${applicationId}.fileprovider`.
     private val authority = "${context.packageName}.fileprovider"
 
     /** The URI to open the document kept at [filePath], relative to the files directory. */
@@ -28,8 +28,8 @@ class DocumentLocations(private val context: Context) {
             try {
                 FileProvider.getUriForFile(context, authority, file)
             } catch (_: IllegalArgumentException) {
-                // A path the provider does not serve: the catalogue entry of a file that is not
-                // there. It still has to be listed, and opening it then says the file is missing.
+                // A path the provider does not serve is the entry of a file that is not there. It
+                // is still listed, and opening it says the file is missing.
                 file.toUri()
             }
         return ContentRef(uri.toString())

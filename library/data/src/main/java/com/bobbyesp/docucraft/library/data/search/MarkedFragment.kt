@@ -6,8 +6,8 @@ package com.bobbyesp.docucraft.library.data.search
 import com.bobbyesp.docucraft.library.domain.search.TextRange
 
 /**
- * A fragment of text as FTS4's `snippet()` returns it: one string, with a marker before and after
- * each stretch that matched. This takes the markers back out and says where the stretches are.
+ * A fragment of text as FTS4's `snippet()` returns it, which is one string with a marker before and
+ * after each stretch that matched. This takes the markers out and says where the stretches are.
  *
  * The markers are control characters, which a page's text does not contain. Brackets or asterisks,
  * the usual choice, would be mistaken for the ones a document has of its own.

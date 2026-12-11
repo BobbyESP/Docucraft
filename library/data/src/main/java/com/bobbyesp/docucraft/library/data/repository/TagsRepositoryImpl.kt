@@ -38,8 +38,8 @@ class TagsRepositoryImpl(
         tagDao.observeOf(documentUuid).map { tags -> tags.map { it.toModel() } }
 
     override fun observeDocumentsWithAll(tagUuids: List<String>): Flow<List<Document.Managed>> {
-        // No tags is no filter, and a filter is what this is: the whole library is asked for
-        // through the catalogue, not through here.
+        // No tags is no filter, and this is a filter, so the whole library is asked for through the
+        // catalogue, not here.
         val wanted = tagUuids.distinct()
         if (wanted.isEmpty()) return flowOf(emptyList())
 
@@ -97,7 +97,7 @@ class TagsRepositoryImpl(
 
     override suspend fun tag(documentUuid: String, tagUuid: String) {
         database.withTransaction {
-            // A document that is not the app's own is left alone: it is not organized.
+            // A document that is not the app's own is left alone, since it is not organized.
             val documentId = tagDao.managedDocumentId(documentUuid) ?: return@withTransaction
             val tagId = tagDao.byUuid(tagUuid)?.id ?: return@withTransaction
             tagDao.insert(DocumentTagEntity(documentId, tagId, taggedAt = now()))

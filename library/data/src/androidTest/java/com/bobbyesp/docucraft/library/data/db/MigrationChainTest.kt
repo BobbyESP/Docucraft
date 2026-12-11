@@ -11,13 +11,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/**
- * A catalogue created by an old version of the app reaches the current schema with its documents.
- * Someone who has not updated in a long time goes through every migration in one start.
- *
- * Nothing starts at version 3: its schema was never exported, and the helper builds a version from
- * its export.
- */
+// A catalogue created by an old version reaches the current schema with its documents, going
+// through every migration in one start. Nothing starts at version 3 because its schema was never
+// exported, and the helper builds a version from its export.
 @RunWith(AndroidJUnit4::class)
 class MigrationChainTest {
 

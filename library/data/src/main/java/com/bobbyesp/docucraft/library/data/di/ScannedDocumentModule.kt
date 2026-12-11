@@ -77,12 +77,7 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
-/**
- * Dependency injection module for Document Scanner feature. Provides: repositories, services, and
- * use cases.
- */
 val documentScannerDataModule = module {
-    // Service layer
     single<DocumentOperationsService> { DocumentOperationsServiceImpl(context = androidContext()) }
 
     single<DocumentStorage> {
@@ -105,7 +100,6 @@ val documentScannerDataModule = module {
     single<DocumentSharer> { AndroidDocumentSharer(context = androidContext()) }
     single<DocumentExporter> { FileKitDocumentExporter() }
 
-    // Repository layer
     single { DocumentLocations(context = androidContext()) }
 
     single<DocumentsRepository> {
@@ -122,7 +116,6 @@ val documentScannerDataModule = module {
         PagesRepositoryImpl(pageDao = get<DocumentsDatabase>().pageDao())
     }
 
-    // Where documents wait to have their text read.
     single { WorkManagerGateway(context = androidContext()) }
     single<DocumentIndexQueue> {
         WorkManagerDocumentIndexQueue(
@@ -131,10 +124,9 @@ val documentScannerDataModule = module {
             fallbackScope = get(qualifier = named("AppMainSupervisedScope")),
         )
     }
-    // How the library is searched: the one line that changes for another search engine.
+    // The one line to change for another search engine.
     single<SearchIndex> { Fts4SearchIndex(searchDao = get()) }
 
-    // Use cases
     factory { ObserveDocumentsUseCase(repository = get()) }
     factory { ObserveDocumentUseCase(repository = get()) }
     factory { GetDocumentUseCase(repository = get()) }
@@ -162,7 +154,6 @@ val documentScannerDataModule = module {
     factory { RememberReadingPositionUseCase(settings = get(), activity = get()) }
     factory { SetReadingPositionMemoryUseCase(settings = get(), activity = get()) }
 
-    // The bin, and what keeps the library in order in the background.
     factory { MoveDocumentToBinUseCase(documents = get()) }
     factory { RestoreDocumentUseCase(documents = get(), indexQueue = get()) }
     factory { DeleteFromBinUseCase(documents = get(), storage = get(), thumbnails = get()) }
@@ -177,8 +168,8 @@ val documentScannerDataModule = module {
         )
     }
     factory { ObserveNotFoundDocumentsUseCase(activity = get()) }
-    // What proposes a title, a description, a folder and tags for a document from its text. No
-    // build has one yet: binding a `DocumentSuggester` here is all it takes to turn it on.
+    // Proposes a title, a description, a folder and tags from a document's text. No build binds a
+    // `DocumentSuggester` yet, and binding one here turns it on.
     factory {
         SuggestDocumentDetailsUseCase(
             suggester = getOrNull<DocumentSuggester>(),
@@ -205,7 +196,6 @@ val documentScannerDataModule = module {
     }
     factory { SetDocumentTextRecognitionUseCase(pages = get(), queue = get()) }
 
-    // Organizing the library: folders, tags and favorites.
     factory { ObserveLibraryUseCase(documents = get(), tags = get()) }
     factory { ObserveHomeSectionsUseCase(folders = get(), tags = get()) }
     factory { SetDocumentFavoriteUseCase(documents = get()) }

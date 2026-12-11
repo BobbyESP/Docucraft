@@ -27,21 +27,21 @@ internal object Fts4Query {
         val terms = termsOf(input)
         if (terms.isEmpty()) return null
         // A space between terms requires them all. The word AND is not an operator in the query
-        // syntax Android's SQLite is compiled with: it would be one more term to look for.
+        // syntax Android's SQLite is compiled with, so it would be one more term to look for.
         return terms.joinToString(" ") { "$it*" }
     }
 
     /**
-     * The words of [input], in lower case.
+     * The words of [input], in lower case because `OR`, `NOT` and `NEAR` are operators only in
+     * capitals.
      *
-     * Lower case, because `OR`, `NOT` and `NEAR` are only operators in capitals. Accents are left
-     * as they are: SQLite passes each term through the index's own tokenizer, which removes them
-     * exactly as it did for the indexed text. Removing them here as well would do it by other
-     * rules, and where the two disagree, as on Vietnamese letters with two marks, the term would
-     * stop matching the word it was copied from.
+     * Accents stay because SQLite passes each term through the index's own tokenizer, which removes
+     * them exactly as it did for the indexed text. Removing them here by other rules would stop a
+     * term matching the word it was copied from where the two disagree, as on Vietnamese letters
+     * with two marks.
      */
     fun termsOf(input: String): List<String> {
-        // Composed first, so that a letter typed as a base and a combining accent is one letter.
+        // Composes first so that a letter typed as a base and a combining accent is one letter.
         val text = Normalizer.normalize(input, Normalizer.Form.NFC).lowercase()
 
         val terms = ArrayList<String>(MAX_TERMS)

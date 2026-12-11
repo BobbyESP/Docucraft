@@ -44,14 +44,14 @@ class CatalogueFileProvider : FileProvider() {
 
     /**
      * What the catalogue calls the document served at [uri], as a file name. `null` when the
-     * catalogue has no document there, or cannot be asked: the file's own name will do.
+     * catalogue has no document there or cannot be asked, so the file's own name stands.
      */
     private fun catalogueNameOf(uri: Uri): String? =
         try {
             val filePath = filePathOf(uri) ?: return null
-            // Asked of SQLite directly, not through Room: another app's query arrives on a binder
-            // thread, but the app's own can arrive on the main thread, where Room refuses to run.
-            // It is one row by a unique index.
+            // Asks SQLite directly, not through Room, because another app's query arrives on a
+            // binder thread while the app's own can arrive on the main thread, where Room refuses
+            // to run. It is one row by a unique index.
             GlobalContext.getOrNull()
                 ?.get<DocumentsDatabase>()
                 ?.openHelper
@@ -64,7 +64,7 @@ class CatalogueFileProvider : FileProvider() {
             null
         }
 
-    /** The path the catalogue keeps for the file served at [uri]: the inverse of the provider. */
+    /** The path the catalogue keeps for the file served at [uri], inverting the provider. */
     private fun filePathOf(uri: Uri): String? {
         val segments = uri.pathSegments
         return if (segments.firstOrNull() == DocumentStorageImpl.DIRECTORY) {
@@ -74,14 +74,12 @@ class CatalogueFileProvider : FileProvider() {
         }
     }
 
-    /** A name that is safe as a file's: no separators, and the extension a PDF is opened by. */
     private fun String.toFileName(): String? {
         val safe = replace(UNSAFE_IN_A_FILE_NAME, "_").trim()
         if (safe.isEmpty()) return null
         return if (safe.endsWith(EXTENSION, ignoreCase = true)) safe else safe + EXTENSION
     }
 
-    /** A copy of this single-row cursor with one column's value replaced. */
     private fun Cursor.withValue(column: Int, value: String): Cursor {
         val copy = MatrixCursor(columnNames, 1)
         if (moveToFirst()) {
@@ -105,7 +103,7 @@ class CatalogueFileProvider : FileProvider() {
 
         val UNSAFE_IN_A_FILE_NAME = Regex("""[/\\\p{Cntrl}]""")
 
-        /** What a document is called on screen, as `Document.name` works it out. */
+        // Names a document as `Document.name` does.
         const val NAME_OF_DOCUMENT_AT =
             "SELECT COALESCE(title, suggested_title, original_name) FROM documents " +
                 "WHERE file_path = ?"

@@ -22,10 +22,8 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/**
- * Folders against a real database: the rules are kept by the repository, the triggers and the
- * indices together, and what matters is what they do between them.
- */
+// Runs against a real database because the rules are kept by the repository, the triggers and the
+// indices together, and what matters is what they do between them.
 @RunWith(AndroidJUnit4::class)
 class FoldersRepositoryImplTest {
 
@@ -45,8 +43,6 @@ class FoldersRepositoryImplTest {
     fun closeDatabase() {
         database.close()
     }
-
-    // --- creating and naming ---
 
     @Test
     fun foldersAreListedByNameUnderTheirParentOrInTheRoot() = runBlocking {
@@ -101,8 +97,6 @@ class FoldersRepositoryImplTest {
         assertEquals(listOf("FACTURAS", "Recibos"), names(parent = null))
     }
 
-    // --- moving ---
-
     @Test
     fun aFolderCanBeMovedIntoAnotherAndBackToTheRoot() = runBlocking {
         folders.create("a", "Facturas", parentUuid = null)
@@ -141,8 +135,6 @@ class FoldersRepositoryImplTest {
         assertEquals(FolderChange.NotFound, folders.move("gone", parentUuid = null))
     }
 
-    // --- what a folder remembers ---
-
     @Test
     fun pinnedFoldersAreListedInTheOrderTheyWerePinned() = runBlocking {
         folders.create("a", "A", parentUuid = null)
@@ -175,8 +167,6 @@ class FoldersRepositoryImplTest {
         folders.setSort("a", null)
         assertNull(folders.getFolder("a")?.sort)
     }
-
-    // --- documents in folders ---
 
     @Test
     fun aDocumentIsInOneFolderOrInTheRoot() = runBlocking {
@@ -230,8 +220,6 @@ class FoldersRepositoryImplTest {
         )
     }
 
-    // --- deleting a folder ---
-
     // Deleting a folder never deletes a document, not even one already in the bin.
     @Test
     fun deletingAFolderSendsItsDocumentsToTheFolderItWasIn() = runBlocking {
@@ -255,7 +243,7 @@ class FoldersRepositoryImplTest {
         )
     }
 
-    // The other way to delete a folder, asked for by name: what it holds goes to the bin, and
+    // The other way to delete a folder is asked for by name. What it holds goes to the bin, and
     // comes back, if restored, to the folder the deleted one was in.
     @Test
     fun deletingAFolderWithItsContentsSendsEveryDocumentUnderItToTheBin() = runBlocking {

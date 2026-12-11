@@ -11,8 +11,8 @@ import androidx.room.Query
  * The two full-text queries a search is made of. Both go through `library_documents`, which is what
  * keeps the bin and other apps' documents out of the results.
  *
- * Each row carries the raw `matchinfo` of its match, which `Bm25` turns into a score. Ordering by
- * relevance cannot be done in SQL: FTS4 has no ranking function.
+ * Each row carries the raw `matchinfo` of its match, which `Bm25` turns into a score because FTS4
+ * has no ranking function to order by relevance in SQL.
  */
 @Dao
 interface SearchDao {
@@ -66,7 +66,7 @@ interface SearchDao {
     ): List<PageMatch>
 }
 
-/** Not a data class: a match is read once, and an array would make comparing two wrong. */
+/** Not a data class because a match is read once and an array would make comparing two wrong. */
 class DocumentMatch(
     @ColumnInfo(name = "uuid") val uuid: String,
     @ColumnInfo(name = "last_activity_at") val lastActivityAt: Long,

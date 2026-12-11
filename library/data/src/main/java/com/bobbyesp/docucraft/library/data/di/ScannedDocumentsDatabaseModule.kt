@@ -11,8 +11,7 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
 val scannedDocumentsDatabaseModule = module {
-    // How the catalogue is built, migrations included, is the database's own business: the tests
-    // build theirs the same way.
+    // The builder owns the migrations and the triggers, so the tests build theirs the same way.
     single<DocumentsDatabase> { DocumentsDatabase.builder(androidContext()).build() }
 
     single<DocumentDao> { get<DocumentsDatabase>().documentDao() }

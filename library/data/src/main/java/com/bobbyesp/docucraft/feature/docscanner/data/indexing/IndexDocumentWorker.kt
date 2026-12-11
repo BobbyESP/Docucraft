@@ -11,15 +11,13 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
 /**
- * Reads one document. What is read, and what a page that cannot be read means, is the use case's;
- * this only gives it somewhere to run.
+ * Reads the text of one document by running [IndexDocumentTextUseCase] under WorkManager.
  *
- * It ends well whatever the document turned out to be. Work that failed would be kept as failed
- * under the document's name; what is left to read is found again from the pages when the app
- * starts, which does not depend on what WorkManager remembers.
+ * Every run succeeds whatever the document turned out to be, because what is left to read is found
+ * again from the pages when the app starts, which does not depend on what WorkManager remembers.
  *
- * WorkManager stores this class's name with every queued run, and fails a run it cannot find by it.
- * It keeps its name and package, which are not this module's, like the upkeep's worker.
+ * WorkManager stores this class's name with every queued run and fails a run it cannot find by it,
+ * so the class keeps its name and package.
  */
 class IndexDocumentWorker(context: Context, parameters: WorkerParameters) :
     CoroutineWorker(context, parameters), KoinComponent {

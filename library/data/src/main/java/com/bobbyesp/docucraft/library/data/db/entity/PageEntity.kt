@@ -84,7 +84,7 @@ internal fun pendingPages(documentId: Long, count: Int): List<PageEntity> =
 
 /**
  * The text of a page, in reading order. A table of its own because it is the content of the
- * full-text index [PageTextFtsEntity]: [pageId] is the index's `docid`.
+ * full-text index [PageTextFtsEntity], whose `docid` is [pageId].
  */
 @Entity(
     tableName = "page_texts",
@@ -105,10 +105,10 @@ data class PageTextEntity(
 
 /**
  * Where each word of a recognized page is, so that its text can be selected without recognizing it
- * again. One blob per page: it is only ever loaded whole, and a row per word would be hundreds of
- * thousands of rows nothing queries.
+ * again. One blob per page because it is only ever loaded whole, and a row per word would be
+ * hundreds of thousands of rows nothing queries.
  *
- * Not a data class: two layouts are not compared, and an array would make the comparison wrong.
+ * Not a data class because two layouts are not compared and an array would make it wrong.
  *
  * @property formatVersion The version of the binary format of [data].
  */

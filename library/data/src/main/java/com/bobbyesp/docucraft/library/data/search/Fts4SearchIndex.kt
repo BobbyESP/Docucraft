@@ -78,13 +78,12 @@ class Fts4SearchIndex(private val searchDao: SearchDao) : SearchIndex {
         return SearchPassage(pageIndex = pageIndex, text = text, highlights = highlights)
     }
 
-    /** `matchinfo` is a blob of 32-bit integers in the byte order of the machine it ran on. */
+    // `matchinfo` is a blob of 32-bit integers in the byte order of the machine it ran on.
     private fun ByteArray.asMatchInfo(): IntArray {
         val integers = ByteBuffer.wrap(this).order(ByteOrder.nativeOrder()).asIntBuffer()
         return IntArray(integers.remaining()).also { integers.get(it) }
     }
 
-    /** What is known of a document while the two result sets are put together. */
     private class Found(val lastActivityAt: Long, val documentScore: Double = 0.0) {
         var bestPageScore = 0.0
         var bestPage: PageMatch? = null
@@ -93,20 +92,15 @@ class Fts4SearchIndex(private val searchDao: SearchDao) : SearchIndex {
     private class Ranked(val lastActivityAt: Long, val hit: SearchHit)
 
     private companion object {
-        /**
-         * How much a match counts in each column of `documents_fts`, in the order
-         * `DocumentFtsEntity` declares them: title, original name, suggested title, description,
-         * and the PDF's author, subject and keywords.
-         */
+        // One weight per column of `documents_fts`, in the order `DocumentFtsEntity` declares them:
+        // title, original name, suggested title, description, then the PDF's author, subject and
+        // keywords.
         val DOCUMENT_WEIGHTS = doubleArrayOf(10.0, 8.0, 6.0, 4.0, 2.0, 2.0, 2.0)
 
-        /** `page_texts_fts` has one column, the text. */
         val PAGE_WEIGHTS = doubleArrayOf(1.0)
 
-        /** How much of its best page's score a document gets. */
         const val PAGE_SHARE = 0.5
 
-        /** About how many words of a page a result shows around the match. */
         const val FRAGMENT_WORDS = 12
     }
 }

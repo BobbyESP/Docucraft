@@ -30,25 +30,19 @@ data class ReadingPositionRow(
 )
 
 /**
- * `document_activity`: what changes about a document as it is used. Every write finds its row by
- * the document's uuid, which is all that travels above the data layer.
+ * Reads and writes `document_activity`, what changes about a document as it is used. Every write
+ * finds its row by the document's uuid, which is all that travels above the data layer.
  */
 @Dao
 interface ActivityDao {
 
     /**
-     * Recents: the app's own documents outside the bin, and the linked ones, by their last
-     * activity. The row id breaks a tie, so that two documents saved in the same millisecond do not
-     * swap places between two readings.
+     * Recents, by last activity, with the row id breaking ties so that documents saved in the same
+     * millisecond do not swap places between two readings.
      *
-     * The same content is listed once. A PDF opened from another app arrives at a new location each
-     * time, and is a new linked document each time: without this, opening it twice, or opening it
-     * again after saving it, showed it twice. A linked document is left out when the library has
-     * that content, or when another linked document with it was used later. The one that stays
-     * takes the place of the ones it stands for, so that what was just read is still first. Two
-     * documents of the library are never merged: a second copy was asked for.
-     *
-     * A linked document has no hash until it has been read once, and is listed until then.
+     * The same content is listed once, and the linked document that stays takes the place of those
+     * it stands for. A linked document has no hash until it is read, so it is listed until then.
+     * See docs/scanning.md#recents.
      */
     @Query(
         """SELECT d.*, a.last_opened_at, a.availability
@@ -70,11 +64,10 @@ interface ActivityDao {
     fun observeRecents(limit: Int): Flow<List<RecentDocumentRow>>
 
     /**
-     * The last activity is the later of when the document entered the catalogue and when it was
-     * last opened. Both are written here, in one statement, so that neither is ever seen without
-     * the other.
+     * Records an open and sets the last activity to the later of the open and the document's
+     * creation, in one statement so that neither is seen without the other.
      *
-     * @return How many documents were noted: none when there is no document with this [uuid].
+     * @return How many documents were noted, none when there is no document with this [uuid].
      */
     @Query(
         """UPDATE document_activity
@@ -85,7 +78,6 @@ interface ActivityDao {
     )
     suspend fun recordOpened(uuid: String, at: Long): Int
 
-    /** The documents the app keeps whose file was not there the last time it was looked for. */
     @Query(
         """SELECT d.uuid FROM documents d JOIN document_activity a ON a.document_id = d.id
         WHERE d.custody = 'MANAGED' AND a.availability = 'NOT_FOUND'"""
@@ -113,7 +105,7 @@ interface ActivityDao {
     )
     suspend fun setReadingPosition(uuid: String, page: Int, offset: Float): Int
 
-    /** Only the rows that have one, so that forgetting nothing writes nothing. */
+    /** Only the rows that have one, so forgetting nothing writes nothing. */
     @Query(
         """UPDATE document_activity
         SET reading_page = NULL, reading_offset = NULL

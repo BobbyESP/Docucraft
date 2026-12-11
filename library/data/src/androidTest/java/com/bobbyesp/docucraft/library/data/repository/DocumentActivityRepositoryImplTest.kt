@@ -21,10 +21,8 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/**
- * What is noted about documents as they are used, against a real database: Recents is an order over
- * two tables, and the last activity is worked out by the statement that writes it.
- */
+// Runs against a real database because Recents is an order over two tables and the last activity is
+// worked out by the statement that writes it.
 @RunWith(AndroidJUnit4::class)
 class DocumentActivityRepositoryImplTest {
 
@@ -35,7 +33,6 @@ class DocumentActivityRepositoryImplTest {
             .build()
     private val locations = DocumentLocations(context)
 
-    /** The clock of both repositories, moved by hand. */
     private var now = 1_000L
 
     private val documents =
@@ -47,8 +44,6 @@ class DocumentActivityRepositoryImplTest {
     fun closeDatabase() {
         database.close()
     }
-
-    // --- Recents ---
 
     // A document that was saved and never opened is recent because it is new.
     @Test
@@ -115,8 +110,6 @@ class DocumentActivityRepositoryImplTest {
         assertEquals(listOf("shared", "own"), recents())
     }
 
-    // --- the same content, listed once ---
-
     // A PDF opened twice from a chat arrives at two locations, and is two linked documents.
     @Test
     fun twoDocumentsOfOtherAppsWithTheSameContentAreListedOnceAsTheOneUsedLast() = runBlocking {
@@ -165,7 +158,7 @@ class DocumentActivityRepositoryImplTest {
         assertEquals(listOf("shared"), recents())
     }
 
-    // A second copy in the library was asked for: they are two documents.
+    // A second copy in the library was asked for, so they are two documents.
     @Test
     fun twoDocumentsOfTheLibraryWithTheSameContentAreBothListed() = runBlocking {
         save("one", at = 1_000)
@@ -185,8 +178,6 @@ class DocumentActivityRepositoryImplTest {
 
         assertEquals(listOf("second", "first"), recents())
     }
-
-    // --- opening ---
 
     @Test
     fun openingADocumentNotesWhenAndMakesItTheLastActivity() = runBlocking {
@@ -218,8 +209,6 @@ class DocumentActivityRepositoryImplTest {
         assertEquals(listOf("null|1000"), activityRows("last_opened_at, last_activity_at"))
     }
 
-    // --- availability ---
-
     @Test
     fun whetherAFileCouldBeReachedIsNotedWithWhenItWasLookedFor() = runBlocking {
         save("document", at = 1_000)
@@ -237,7 +226,7 @@ class DocumentActivityRepositoryImplTest {
         )
     }
 
-    // Looking for a file is not using the document: it must not move it in Recents.
+    // Looking for a file is not using the document, so it must not move it in Recents.
     @Test
     fun notingAvailabilityDoesNotCountAsActivity() = runBlocking {
         save("first", at = 1_000)
@@ -248,8 +237,6 @@ class DocumentActivityRepositoryImplTest {
 
         assertEquals(listOf("second", "first"), recents())
     }
-
-    // --- reading position ---
 
     @Test
     fun aDocumentIsReadWhereItWasLeft() = runBlocking {
@@ -285,7 +272,8 @@ class DocumentActivityRepositoryImplTest {
         assertEquals(ReadingPosition(30, 0.5f), activity.readingPosition("uuid-document"))
     }
 
-    // Reading is not opening: where the reader is changes all the time, and Recents does not.
+    // Reading is not opening, because where the reader is changes all the time and Recents does
+    // not.
     @Test
     fun keepingAPositionDoesNotCountAsActivity() = runBlocking {
         save("first", at = 1_000)
@@ -351,7 +339,7 @@ class DocumentActivityRepositoryImplTest {
         activity.recordOpened("uuid-$name")
     }
 
-    /** A linked document, written as rows: nothing registers one yet. */
+    // Writes a linked document as rows, without going through a repository.
     private fun link(uri: String, name: String, at: Long, hash: String? = null) {
         val db = database.openHelper.writableDatabase
         db.execSQL(

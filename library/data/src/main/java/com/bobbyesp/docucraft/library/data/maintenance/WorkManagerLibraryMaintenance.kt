@@ -18,8 +18,7 @@ import kotlinx.coroutines.launch
 
 /**
  * Runs the library's upkeep once a day with WorkManager, which keeps the turn across restarts of
- * the app and of the device. The bin's 30 days are therefore kept to within a day, which is as
- * exact as a bin needs to be.
+ * the app and of the device, so the bin's 30 days are kept to within a day.
  */
 class WorkManagerLibraryMaintenance(
     private val workManager: WorkManagerGateway,
@@ -35,7 +34,7 @@ class WorkManagerLibraryMaintenance(
                     .get()
                     ?.enqueueUniquePeriodicWork(
                         WORK_NAME,
-                        // What is scheduled keeps its turn: replacing it on every start of the
+                        // Keeps the existing schedule because replacing it on every start of the
                         // app would push the next run a day further each time.
                         ExistingPeriodicWorkPolicy.KEEP,
                         PeriodicWorkRequestBuilder<LibraryMaintenanceWorker>(1, TimeUnit.DAYS)
@@ -49,10 +48,8 @@ class WorkManagerLibraryMaintenance(
         if (!scheduled) runInApp()
     }
 
-    /**
-     * Without WorkManager nothing keeps the turn across restarts, so the upkeep runs each time the
-     * app starts instead: it only does what is due, so doing it more often costs nothing but time.
-     */
+    // Without WorkManager nothing keeps the turn across restarts, so the upkeep runs on each start.
+    // It only does what is due, so running it more often costs only time.
     private fun runInApp() {
         fallbackScope.launch(Dispatchers.Default) {
             runCatching { purgeExpiredBin()() }

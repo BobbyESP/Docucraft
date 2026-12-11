@@ -22,8 +22,8 @@ import kotlinx.coroutines.withContext
  * Keeps previews in the cache directory, one file per document and version, drawn from the
  * document's first page the first time each is asked for.
  *
- * The cache directory is the right place for them: the system may empty it when space is short, it
- * is never backed up, and losing a preview costs nothing but drawing it again.
+ * They live in the cache directory because the system may empty it when space is short, it is never
+ * backed up, and losing a preview costs only drawing it again.
  */
 class CachedDocumentThumbnails(
     private val context: Context,
@@ -34,10 +34,8 @@ class CachedDocumentThumbnails(
     private val directory: File
         get() = File(context.cacheDir, DIRECTORY)
 
-    /**
-     * One preview is drawn at a time. A list and a shelf showing the same document ask for the same
-     * preview at once, and would otherwise both write it.
-     */
+    // Draws one preview at a time because a list and a shelf showing the same document ask for the
+    // same preview at once and would both write it.
     private val drawing = Mutex()
 
     override suspend fun get(thumbnail: DocumentThumbnail): ContentRef? =
@@ -58,7 +56,7 @@ class CachedDocumentThumbnails(
                 .orEmpty()
                 .filter { it.name.substringBefore('.') !in documentUuids }
                 .forEach { it.delete() }
-            // Previews were files of the app once, named after the document's file.
+            // Previews belong in the cache, so a `previews` folder in the files directory goes.
             File(context.filesDir, LEGACY_DIRECTORY).deleteRecursively()
         }
     }
@@ -69,7 +67,8 @@ class CachedDocumentThumbnails(
         if (!document.exists()) return false
 
         directory.mkdirs()
-        // Written under another name first: a file with the final name is a whole preview.
+        // Writes under another name first so that any file with the final name is a complete
+        // preview.
         val unfinished = File(directory, "${into.name}.tmp")
         val drawn =
             documentOperations.saveDocumentPageAsImage(
@@ -85,7 +84,7 @@ class CachedDocumentThumbnails(
             return false
         }
 
-        // The previews of the content this document had before will not be asked for again.
+        // Previews of the document's earlier content are never asked for again.
         previewsOf(thumbnail.documentUuid).filter { it != into }.forEach { it.delete() }
         return true
     }

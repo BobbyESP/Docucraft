@@ -10,7 +10,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** What is written of a recognized page has to come back as it was, or not at all. */
 class PageLayoutCodecTest {
 
     private val lines =
@@ -40,7 +39,8 @@ class PageLayoutCodecTest {
         assertEquals(emptyList<TextLine>(), PageLayoutCodec.decode(PageLayoutCodec.VERSION, data))
     }
 
-    /** Written by a version of the app this one does not know: the page is recognized again. */
+    // A layout written by a version this one does not know is read as absent, so the page is
+    // recognized again.
     @Test
     fun `a format that is not this one is read as nothing`() {
         val data = PageLayoutCodec.encode(lines)

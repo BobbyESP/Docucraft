@@ -12,8 +12,8 @@ import androidx.room.FtsOptions
  * The full-text index over what a document is called and described as. It holds no text of its own:
  * it points at `documents`, and Room keeps the two in step with triggers.
  *
- * The `unicode61` tokenizer is what makes "cancion" find "Canción": it folds case and removes
- * diacritics, for the index and for the query alike. The default tokenizer keeps them.
+ * The `unicode61` tokenizer makes "cancion" find "Canción" because it folds case and removes
+ * diacritics, for the index and the query alike, which the default tokenizer does not.
  *
  * The order of the columns is the order search ranks them in, most telling first.
  */

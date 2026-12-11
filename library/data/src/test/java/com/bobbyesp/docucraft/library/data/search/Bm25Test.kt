@@ -9,16 +9,12 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/**
- * The score against hand-built `matchinfo` arrays. What matters is not the numbers but what they do
- * to an order: which of two rows comes first, and why.
- */
+// Scores hand-built `matchinfo` arrays. What matters is not the numbers but what they do to an
+// order, which of two rows comes first and why.
 class Bm25Test {
 
-    /**
-     * What `matchinfo(table, 'pcnalx')` reports for a row of a one-column table matched by one
-     * term.
-     */
+    // What `matchinfo(table, 'pcnalx')` reports for a row of a one-column table matched by one
+    // term.
     private fun oneTerm(
         rows: Int = 100,
         averageLength: Int = 10,

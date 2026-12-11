@@ -26,8 +26,8 @@ interface TagDao {
     fun observeOf(documentUuid: String): Flow<List<TagEntity>>
 
     /**
-     * The library's documents that carry every one of the tags: a document matches as many times as
-     * it has of them, and has them all when that is [tagCount].
+     * The library's documents that carry every one of the tags. A document matches once for each of
+     * them it has, so it has them all when the count is [tagCount].
      */
     @Query(
         "SELECT d.* FROM library_documents d " +
@@ -47,14 +47,14 @@ interface TagDao {
 
     @Update suspend fun update(tag: TagEntity)
 
-    /** Its place on every document goes with it. */
+    /** Removes the tag from every document that carried it, through the cascade. */
     @Query("DELETE FROM tags WHERE uuid = :uuid") suspend fun delete(uuid: String)
 
-    /** The row id of a document the app keeps, or `null`: no other document is tagged. */
+    /** The row id of a document the app keeps, or `null` because no other document is tagged. */
     @Query("SELECT id FROM documents WHERE uuid = :uuid AND custody = 'MANAGED'")
     suspend fun managedDocumentId(uuid: String): Long?
 
-    /** Putting a tag where it already is changes nothing, not even when it was put there. */
+    /** Tagging a document with a tag it already has changes nothing. */
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insert(link: DocumentTagEntity)
 
     @Query(
