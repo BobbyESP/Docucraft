@@ -206,6 +206,8 @@ ports' implementations), `presentation/` (ViewModels, screens, components), `di/
 
 - **How the app is used, never on what.** A parameter is a count, a length or a fixed identifier,
   never a document's name, title, text or path, a query, or an exception message.
+- **A failure the app survived goes to `ErrorReporter`** (a Crashlytics non-fatal, with its cause),
+  never into an event's parameters.
 - **Log from the ViewModel that decides the outcome**, through `AnalyticsHelper`, and assert it in
   that ViewModel's test. A new event goes in the catalogue of `docs/analytics.md`, and a new
   parameter is registered in GA4 before it ships.

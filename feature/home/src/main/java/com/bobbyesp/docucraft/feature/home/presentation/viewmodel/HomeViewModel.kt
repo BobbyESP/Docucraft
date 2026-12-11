@@ -10,6 +10,7 @@ import com.bobbyesp.docucraft.core.domain.analytics.AnalyticsEvent
 import com.bobbyesp.docucraft.core.domain.notifications.NotificationType
 import com.bobbyesp.docucraft.core.domain.preferences.SettingsRepository
 import com.bobbyesp.docucraft.core.domain.repository.AnalyticsHelper
+import com.bobbyesp.docucraft.core.domain.repository.ErrorReporter
 import com.bobbyesp.docucraft.core.ui.events.UiEvent
 import com.bobbyesp.docucraft.core.ui.viewmodel.BaseViewModel
 import com.bobbyesp.docucraft.feature.home.R
@@ -60,6 +61,7 @@ class HomeViewModel(
     private val settings: SettingsRepository,
     private val stringProvider: StringProvider,
     private val analyticsHelper: AnalyticsHelper,
+    private val errorReporter: ErrorReporter,
     private val defaultDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) :
     BaseViewModel<HomeIntent, HomeUiState, Nothing>(
@@ -362,13 +364,20 @@ class HomeViewModel(
     }
 
     private fun onScanFailed(error: ScanError) {
+        val code = (error as? ScanError.Engine)?.code
         analyticsHelper.logEvent(
             AnalyticsEvent(
                 type = AnalyticsEvent.Types.SCAN_FAILED,
                 extras =
-                    listOf(AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.STATUS, error.describe())),
+                    listOfNotNull(
+                        AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.STATUS, error.describe()),
+                        code?.let {
+                            AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.ERROR_CODE, it.toString())
+                        },
+                    ),
             )
         )
+        if (error is ScanError.Engine) errorReporter.recordNonFatal(error.cause)
 
         val message =
             when (error) {
@@ -384,7 +393,7 @@ class HomeViewModel(
             ScanError.EngineUnavailable -> "engine_unavailable"
             ScanError.PermissionDenied -> "permission_denied"
             ScanError.NoOutputProduced -> "no_output_produced"
-            is ScanError.Engine -> cause.message ?: "engine_error"
+            is ScanError.Engine -> "engine_error"
         }
 
     private companion object {

@@ -9,6 +9,7 @@ import com.bobbyesp.docucraft.core.domain.analytics.AnalyticsEvent
 import com.bobbyesp.docucraft.core.domain.model.UserPreferences
 import com.bobbyesp.docucraft.core.domain.notifications.NotificationType
 import com.bobbyesp.docucraft.core.domain.repository.AnalyticsHelper
+import com.bobbyesp.docucraft.core.domain.repository.ErrorReporter
 import com.bobbyesp.docucraft.core.ui.events.UiEvent
 import com.bobbyesp.docucraft.feature.home.domain.ScanRequestBus
 import com.bobbyesp.docucraft.feature.home.presentation.contract.HomeIntent
@@ -80,6 +81,7 @@ class HomeViewModelTest {
     private val scanRequests = ScanRequestBus()
     private val saveScanDraftUseCase: SaveScanDraftUseCase = mockk()
     private val analyticsHelper: AnalyticsHelper = mockk(relaxed = true)
+    private val errorReporter: ErrorReporter = mockk(relaxed = true)
 
     @Before
     fun setUp() {
@@ -145,6 +147,7 @@ class HomeViewModelTest {
             settings = testSettings(UserPreferences(reviewNewScans = reviewNewScans)),
             stringProvider = stringProvider,
             analyticsHelper = analyticsHelper,
+            errorReporter = errorReporter,
             defaultDispatcher = testDispatcher,
         )
     }
@@ -511,6 +514,103 @@ class HomeViewModelTest {
             }
             verify(exactly = 0) {
                 analyticsHelper.logEvent(match { it.type == AnalyticsEvent.Types.SCAN_CANCELLED })
+            }
+        }
+
+    @Test
+    fun `an engine failure reports a fixed status, never the engine's message`() =
+        runTest(testDispatcher) {
+            val viewModel = createViewModel()
+            advanceUntilIdle()
+
+            viewModel.onSendIntent(HomeIntent.LaunchScanner)
+            advanceUntilIdle()
+
+            val engineError = ScanError.Engine(IllegalStateException("/data/user/0/secret.pdf"))
+            documentScanner.finishWith(ScanOutcome.Failed(engineError))
+            advanceUntilIdle()
+
+            verify(exactly = 1) {
+                analyticsHelper.logEvent(
+                    AnalyticsEvent(
+                        type = AnalyticsEvent.Types.SCAN_FAILED,
+                        extras =
+                            listOf(
+                                AnalyticsEvent.Param(
+                                    AnalyticsEvent.ParamKeys.STATUS,
+                                    "engine_error",
+                                )
+                            ),
+                    )
+                )
+            }
+        }
+
+    @Test
+    fun `an engine failure is recorded with its cause and reports the engine's code`() =
+        runTest(testDispatcher) {
+            val viewModel = createViewModel()
+            advanceUntilIdle()
+
+            viewModel.onSendIntent(HomeIntent.LaunchScanner)
+            advanceUntilIdle()
+
+            val cause = IllegalStateException("scanner crashed")
+            documentScanner.finishWith(ScanOutcome.Failed(ScanError.Engine(cause, code = 8)))
+            advanceUntilIdle()
+
+            verify(exactly = 1) { errorReporter.recordNonFatal(cause) }
+            verify(exactly = 1) {
+                analyticsHelper.logEvent(
+                    AnalyticsEvent(
+                        type = AnalyticsEvent.Types.SCAN_FAILED,
+                        extras =
+                            listOf(
+                                AnalyticsEvent.Param(
+                                    AnalyticsEvent.ParamKeys.STATUS,
+                                    "engine_error",
+                                ),
+                                AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.ERROR_CODE, "8"),
+                            ),
+                    )
+                )
+            }
+        }
+
+    @Test
+    fun `a failure that is not the engine's is not recorded as an error`() =
+        runTest(testDispatcher) {
+            val viewModel = createViewModel()
+            advanceUntilIdle()
+
+            viewModel.onSendIntent(HomeIntent.LaunchScanner)
+            advanceUntilIdle()
+
+            documentScanner.finishWith(ScanOutcome.Failed(ScanError.PermissionDenied))
+            advanceUntilIdle()
+
+            verify(exactly = 0) { errorReporter.recordNonFatal(any()) }
+        }
+
+    @Test
+    fun `an engine failure without a message reports the same status`() =
+        runTest(testDispatcher) {
+            val viewModel = createViewModel()
+            advanceUntilIdle()
+
+            viewModel.onSendIntent(HomeIntent.LaunchScanner)
+            advanceUntilIdle()
+
+            documentScanner.finishWith(ScanOutcome.Failed(ScanError.Engine(RuntimeException())))
+            advanceUntilIdle()
+
+            verify(exactly = 1) {
+                analyticsHelper.logEvent(
+                    match {
+                        it.type == AnalyticsEvent.Types.SCAN_FAILED &&
+                            it.extras.single().value == "engine_error"
+                    }
+                )
             }
         }
 

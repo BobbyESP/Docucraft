@@ -14,12 +14,9 @@ document describes what the code does, including what it does not yet do.
 - **Events say what the user did, never what the document is.** Every parameter in the catalogue is
   a count, a length or a fixed identifier. No event carries a document's name, title, text, uuid,
   location, or what the user typed. The README promises the same to users.
-- **One exception to that rule is `scan_failed`.** Its `status` is a fixed identifier for three of
-  the four error kinds, but for an engine failure it is the exception's own message
-  (`cause.message`), which is free-form text from the scanning engine and the platform. It is
-  truncated to 100 characters by the helper, and it is not known to contain user content.
-- **Crashlytics collects crashes on its own.** The app adds no custom keys, logs, user id or
-  recorded exceptions.
+- **Crashlytics collects crashes on its own.** The app adds no custom keys, logs or user id. It
+  records one kind of survived failure, an engine failure of a scan, through `ErrorReporter`, so
+  that the cause (its class, message and stack trace) can be diagnosed there and not in an event.
 - **Firebase's own automatic events and identifiers are on**, such as `first_open`, `session_start`
   and the app instance id. The app does not turn automatic screen tracking off.
 - **There is no consent or opt-out.** No setting stops collection, and the app never calls
@@ -30,9 +27,10 @@ document describes what the code does, including what it does not yet do.
 | Piece | Where | Role |
 |---|---|---|
 | `AnalyticsHelper` | `:core:domain`, `repository/` | The port: `logEvent(AnalyticsEvent)`, and the extension `logScreenView(name)`. |
+| `ErrorReporter` | `:core:domain`, `repository/` | The port for a failure the app survived: `recordNonFatal(cause)`. `CrashlyticsErrorReporter` in `:core:data` implements it. |
 | `AnalyticsEvent` | `:core:domain`, `analytics/` | `type` and a list of `Param(key, value)`, both plain strings. `Types` and `ParamKeys` name the ones in use. |
 | `FirebaseAnalyticsHelperImpl` | `:core:data`, `remote/analytics/` | Sends the event to Firebase, cutting a key to 40 characters and a value to 100. Also writes it to logcat with `Log.d("Analytics", …)`. |
-| `analyticsModule` | `:core:data`, `di/AnalyticsModule.kt` | Binds `FirebaseAnalytics` and the helper as singletons. Registered in `App.kt`. |
+| `analyticsModule` | `:core:data`, `di/AnalyticsModule.kt` | Binds `FirebaseAnalytics`, `FirebaseCrashlytics` and the two helpers as singletons. Registered in `App.kt`. |
 | `LocalAnalyticsHelper` | `:core:ui`, `CompositionLocals.kt` | Gives a screen the helper. |
 
 - **A ViewModel logs what it decides.** It takes `AnalyticsHelper` through its constructor, bound in
@@ -50,7 +48,7 @@ document describes what the code does, including what it does not yet do.
 | `scan_started` | The scanner is launched, from Home or the scan widget | none |
 | `scan_completed` | A scan is saved to the catalogue | `page_count` |
 | `scan_cancelled` | The user leaves the scanner | none |
-| `scan_failed` | The scanner reports an error | `status`: `engine_unavailable`, `permission_denied`, `no_output_produced`, or the engine's message |
+| `scan_failed` | The scanner reports an error | `status`: `engine_unavailable`, `permission_denied`, `no_output_produced` or `engine_error`; `error_code`, only with `engine_error`, the engine's numeric status when it gives one |
 | `document_shared` | A document is handed to the share sheet | none |
 | `document_exported` | A document is saved to a place the user chose | none |
 | `document_deleted` | A document is sent to the bin | none |
@@ -63,6 +61,10 @@ document describes what the code does, including what it does not yet do.
 - **`filter_applied` is logged for a sort too**, under the same event name.
 - **The viewer's setting names and values are the engine's** (`ViewerFitMode` keeps the names
   analytics receives), so renaming one changes what is reported.
+- **An engine failure is one status, `engine_error`, whatever its cause**, because the cause is
+  free-form text from the scanning engine or the platform. Its detail goes to Crashlytics as a
+  non-fatal, and `error_code` (Play Services' status code, a number) tells the failures apart in
+  the event. The user still sees the message, through `StringProvider`.
 - **Some constants have no caller.** `select_item`, `button_click`, `submit_rating`,
   `button_id`, `item_id`, `item_name`, `rating_type`, `rating_content` and `file_size` are declared in
   `AnalyticsEvent` and logged nowhere.
