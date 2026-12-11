@@ -534,6 +534,57 @@ class HomeViewModelTest {
             }
         }
 
+    @Test
+    fun `an engine failure reports a fixed status, never the engine's message`() =
+        runTest(testDispatcher) {
+            val viewModel = createViewModel()
+            advanceUntilIdle()
+
+            viewModel.onSendIntent(HomeIntent.LaunchScanner)
+            advanceUntilIdle()
+
+            val engineError = ScanError.Engine(IllegalStateException("/data/user/0/secret.pdf"))
+            documentScanner.finishWith(ScanOutcome.Failed(engineError))
+            advanceUntilIdle()
+
+            verify(exactly = 1) {
+                analyticsHelper.logEvent(
+                    AnalyticsEvent(
+                        type = AnalyticsEvent.Types.SCAN_FAILED,
+                        extras =
+                            listOf(
+                                AnalyticsEvent.Param(
+                                    AnalyticsEvent.ParamKeys.STATUS,
+                                    "engine_error",
+                                )
+                            ),
+                    )
+                )
+            }
+        }
+
+    @Test
+    fun `an engine failure without a message reports the same status`() =
+        runTest(testDispatcher) {
+            val viewModel = createViewModel()
+            advanceUntilIdle()
+
+            viewModel.onSendIntent(HomeIntent.LaunchScanner)
+            advanceUntilIdle()
+
+            documentScanner.finishWith(ScanOutcome.Failed(ScanError.Engine(RuntimeException())))
+            advanceUntilIdle()
+
+            verify(exactly = 1) {
+                analyticsHelper.logEvent(
+                    match {
+                        it.type == AnalyticsEvent.Types.SCAN_FAILED &&
+                            it.extras.single().value == "engine_error"
+                    }
+                )
+            }
+        }
+
     /**
      * The home screen widget reaches the app as an Intent, not as a UI intent. Taking the request
      * is what stops a second state holder acting on the same one.

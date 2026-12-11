@@ -414,7 +414,7 @@ class HomeViewModel(
             ScanError.EngineUnavailable -> "engine_unavailable"
             ScanError.PermissionDenied -> "permission_denied"
             ScanError.NoOutputProduced -> "no_output_produced"
-            is ScanError.Engine -> cause.message ?: "engine_error"
+            is ScanError.Engine -> "engine_error"
         }
 
     // ---------------- ACTIONS ----------------
