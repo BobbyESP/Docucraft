@@ -31,7 +31,7 @@ sealed interface FolderChange {
 /**
  * The folders of the library, and which documents are in them.
  *
- * Every change is one transaction: a folder is never seen half moved, and a name is checked and
+ * Every change is one transaction, so a folder is never seen half moved, and a name is checked and
  * taken together.
  */
 interface FoldersRepository {

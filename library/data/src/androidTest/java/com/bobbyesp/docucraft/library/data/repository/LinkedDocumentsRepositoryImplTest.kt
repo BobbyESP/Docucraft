@@ -226,7 +226,7 @@ class LinkedDocumentsRepositoryImplTest {
         assertEquals(listOf("4096|abc|12|1|4000|3000"), factRows())
     }
 
-    // Asked on every opening of a file that almost never changes: a write here is heard by every
+    // Asked on every opening of a file that almost never changes, so a write here is heard by every
     // list of the library.
     @Test
     fun describingItTheSameWayAgainWritesNothing() = runBlocking {
@@ -386,7 +386,7 @@ class LinkedDocumentsRepositoryImplTest {
     }
 
     // What is in the bin is not in the library, and a reference to another app's file is not a
-    // copy of it: neither makes saving a duplicate.
+    // copy of it, so neither makes saving a duplicate.
     @Test
     fun theBinAndOtherAppsDocumentsDoNotCount() = runBlocking {
         save("binned", at = 1_000)

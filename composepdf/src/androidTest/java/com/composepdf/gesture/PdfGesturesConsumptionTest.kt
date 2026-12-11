@@ -71,7 +71,7 @@ class PdfGesturesConsumptionTest {
         }
     }
 
-    /** The control: the same swipe away from the overlay still scrolls. */
+    /** The control, in which the same swipe away from the overlay still scrolls. */
     @Test
     fun aDragElsewhereStillPansTheDocument() {
         show { Box(it.pointerInput(Unit) { detectDragGestures { change, _ -> change.consume() } }) }

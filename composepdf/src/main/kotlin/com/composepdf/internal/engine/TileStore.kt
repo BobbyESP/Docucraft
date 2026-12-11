@@ -92,7 +92,7 @@ internal class TileStore(
         }
     }
 
-    /** Applies a new plan: recompute what is published and trim the cache. */
+    /** Applies a new plan by recomputing what is published and trimming the cache. */
     fun applyPlan(plan: RenderPlan) {
         synchronized(lock) {
             lastPlan = plan

@@ -176,7 +176,7 @@ fun SortMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
             hazeState = hazeState,
-            // The two groups read as one menu: the halo follows their outer corners.
+            // The two groups read as one menu, so the halo follows their outer corners.
             shape = MenuDefaults.groupShape(index = 0, count = 1).shape,
         ) {
             val criteria = SortOption.Criteria.entries

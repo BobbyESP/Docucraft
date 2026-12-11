@@ -35,7 +35,7 @@ import org.junit.runner.RunWith
 
 /**
  * The native provider against the test PDFs, whose expected geometry the fixture generator wrote to
- * `fixtures/manifest.json` in the viewer's space: normalized to the displayed page, top-left
+ * `fixtures/manifest.json` in the viewer's space, normalized to the displayed page with a top-left
  * origin. What the provider returns is what the viewer will draw a highlight over, so matching the
  * manifest means matching what is on screen.
  */

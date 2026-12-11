@@ -7,8 +7,8 @@ package com.composepdf
  * Lets the caller take over touches the viewer would otherwise use to move the document, such as a
  * long press that starts a text selection and a drag that extends it.
  *
- * The viewer stays generic: it does not know what a claimed gesture is for. Every callback runs on
- * the main thread, inside the viewer's touch handling, so keep them short.
+ * The viewer stays generic, so it does not know what a claimed gesture is for. Every callback runs
+ * on the main thread, inside the viewer's touch handling, so keep them short.
  */
 interface PdfInteractionHandler {
     /**

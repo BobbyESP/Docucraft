@@ -119,7 +119,7 @@ class CatalogueFileProviderTest {
         }
     }
 
-    // The location the catalogue gives the document: the provider's URI for its file.
+    // The location the catalogue gives the document, which is the provider's URI for its file.
     private suspend fun location(): Uri =
         (repository.getDocument(Uuid) as Document.Managed).location.value.toUri()
 

@@ -9,8 +9,8 @@ import com.bobbyesp.docucraft.library.domain.repository.DocumentActivityReposito
 import kotlinx.coroutines.flow.first
 
 /**
- * Where to open a document: where the reader left it, if the app is remembering that. `null` opens
- * it at the start.
+ * Where to open a document, which is where the reader left it, if the app is remembering that.
+ * `null` opens it at the start.
  */
 class GetReadingPositionUseCase(
     private val settings: SettingsRepository,

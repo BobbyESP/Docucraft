@@ -287,8 +287,9 @@ fun TagFilterChip(
 }
 
 /**
- * The palette, as a row of swatches to pick one from: the theme's own color first, which is what no
- * color means. The chosen swatch turns from a circle into a rounded square and shows a check.
+ * The palette, as a row of swatches to pick one from, with the theme's own color first, which is
+ * what no color means. The chosen swatch turns from a circle into a rounded square and shows a
+ * check.
  */
 @Composable
 fun LabelColorPicker(

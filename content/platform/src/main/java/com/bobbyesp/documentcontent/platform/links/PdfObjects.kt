@@ -345,8 +345,9 @@ internal class PdfObjects(private val bytes: PdfBytes) {
     }
 
     /**
-     * A trailer for a file read by recovery: the last `trailer` dictionary naming a catalog, or the
-     * last cross-reference stream that does, or else the catalog itself, wherever it is.
+     * A trailer for a file read by recovery, taken as the last `trailer` dictionary naming a
+     * catalog, or the last cross-reference stream that does, or else the catalog itself, wherever
+     * it is.
      */
     private fun recoverTrailer(): PdfDict? {
         var trailer: PdfDict? = null

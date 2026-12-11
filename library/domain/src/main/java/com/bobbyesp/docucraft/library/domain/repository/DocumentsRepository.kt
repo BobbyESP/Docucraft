@@ -8,8 +8,8 @@ import com.bobbyesp.docucraft.library.domain.model.NewScan
 import kotlinx.coroutines.flow.Flow
 
 /**
- * The catalogue of scanned documents: what the app knows about them, as opposed to where their
- * bytes live, which is `DocumentStorage`'s business.
+ * The catalogue of scanned documents, meaning what the app knows about them, as opposed to where
+ * their bytes live, which is `DocumentStorage`'s business.
  */
 interface DocumentsRepository {
 
@@ -70,8 +70,8 @@ interface DocumentsRepository {
     suspend fun setFavorite(uuid: String, favorite: Boolean)
 
     /**
-     * The bin: the documents that were deleted and can still be brought back, the last one deleted
-     * first.
+     * The bin, meaning the documents that were deleted and can still be brought back, the last one
+     * deleted first.
      */
     fun observeBin(): Flow<List<Document.Managed>>
 
@@ -86,7 +86,8 @@ interface DocumentsRepository {
 
     /**
      * Brings a document back from the bin, to the folder it is in. That folder is one that still
-     * exists: deleting a folder moves what it holds, the bin's documents too, to the folder above.
+     * exists, because deleting a folder moves what it holds, the bin's documents too, to the folder
+     * above.
      *
      * @return Whether it came back: `false` for a document that is not in the bin.
      */

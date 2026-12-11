@@ -221,7 +221,7 @@ fun LinkedDocumentActionsContent(
     }
 }
 
-/** No preview: another app's file is not read to draw one. Its name, and whose it is. */
+/** No preview, since another app's file is not read to draw one. Its name, and whose it is. */
 @Composable
 private fun LinkedDocumentHeader(document: Document.Linked, modifier: Modifier = Modifier) {
     Column(

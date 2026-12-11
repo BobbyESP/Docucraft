@@ -153,7 +153,7 @@ sealed interface PdfViewerIntent {
     /** Go to the next or previous match, wrapping at either end. */
     data class SearchStep(val forward: Boolean) : PdfViewerIntent
 
-    /** The search is over: its matches and the text read for it are dropped. */
+    /** The search is over, so its matches and the text read for it are dropped. */
     data object CloseSearch : PdfViewerIntent
 
     /** Lights the matches of [query] without the find bar, as when arriving from a search. */

@@ -62,9 +62,9 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 /**
- * A selection being dragged by a long press or a handle: one end (the anchor) stays and the other
- * follows a point on screen. Near the content area's top or bottom the document scrolls under that
- * point, so the selection reaches pages not on screen even while the finger holds still.
+ * A selection being dragged by a long press or a handle, where one end (the anchor) stays and the
+ * other follows a point on screen. Near the content area's top or bottom the document scrolls under
+ * that point, so the selection reaches pages not on screen even while the finger holds still.
  */
 @Stable
 class SelectionDrag

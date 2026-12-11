@@ -158,7 +158,7 @@ internal class ViewerBarHeights {
     var bottomPx by mutableIntStateOf(0)
         private set
 
-    // Plain values: they are read to bring a match into view, never to draw.
+    // Plain values, because they are read to bring a match into view, never to draw.
     private var viewerSize = IntSize.Zero
     private var findToolbarPx = 0
 
@@ -179,8 +179,8 @@ internal class ViewerBarHeights {
     }
 
     /**
-     * Where something on the pages can be seen: below the top bar and above what covers the bottom
-     * (while searching, the find toolbar, which rises with the keyboard).
+     * Where something on the pages can be seen, which is below the top bar and above what covers
+     * the bottom (while searching, the find toolbar, which rises with the keyboard).
      */
     fun visibleArea(searching: Boolean): VisibleArea {
         val covered = if (searching) maxOf(bottomPx, findToolbarPx) else bottomPx

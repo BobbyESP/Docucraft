@@ -306,7 +306,7 @@ class PlatformContentTest {
         /** Enough to cover a table of contents and its targets without dumping 320 pages. */
         const val DUMP_PAGE_LIMIT = 30
 
-        /** Link rects come rounded to whole points: about 1 pt of slack on a 595 pt page. */
+        /** Link rects are rounded to whole points, leaving about 1 pt of slack on a 595 pt page. */
         const val LINK_TOLERANCE = 0.004f
 
         /**

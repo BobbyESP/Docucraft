@@ -61,7 +61,7 @@ internal interface ViewerController {
     fun snapTargetPage(velocity: Offset): Int?
 
     /**
-     * Runs [block] holding the shared transform mutation slot: starting another animation or a
+     * Runs [block] holding the shared transform mutation slot, so starting another animation or a
      * touch gesture cancels it. All programmatic and gesture-driven animations go through here.
      */
     suspend fun transform(block: suspend () -> Unit)

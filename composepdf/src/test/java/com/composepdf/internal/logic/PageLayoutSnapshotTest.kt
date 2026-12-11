@@ -105,7 +105,7 @@ class PageLayoutSnapshotTest {
     }
 
     /**
-     * The reason anchors exist: a rotation brings a different viewport and therefore a different
+     * Anchors exist because a rotation brings a different viewport and therefore a different
      * layout, where the old pan would point somewhere else. The anchor comes back unchanged.
      */
     @Test

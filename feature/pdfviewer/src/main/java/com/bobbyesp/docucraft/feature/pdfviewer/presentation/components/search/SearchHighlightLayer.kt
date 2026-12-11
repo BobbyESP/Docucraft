@@ -96,8 +96,8 @@ fun PdfOverlayScope.SearchHighlightLayer(
 @Immutable private class HighlightLook(val match: Color, val current: Color, val edge: Color)
 
 /**
- * Theme colors distinct from the selection's: matches take the tertiary accent, the active match
- * the primary one.
+ * Theme colors distinct from the selection's, where matches take the tertiary accent and the active
+ * match the primary one.
  */
 @Composable
 private fun highlightLook(nightMode: Boolean): HighlightLook {

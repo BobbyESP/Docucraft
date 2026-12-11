@@ -16,7 +16,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Guards the fixtures themselves: they are written by hand-rolled code in
+ * Guards the fixtures themselves. They are written by hand-rolled code in
  * `testing/pdf-fixtures/generate_fixtures.py`, so before any test relies on them this checks that
  * the platform renderer reads each one as the manifest says it should.
  */

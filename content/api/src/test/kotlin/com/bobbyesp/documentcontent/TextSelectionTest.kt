@@ -137,7 +137,7 @@ class TextSelectionTest {
 
     @Test
     fun `measured glyphs are used where the provider gives them`() {
-        // A proportional word: a wide "m", then a narrow "il".
+        // A proportional word, with a wide "m" and then a narrow "il".
         val word =
             TextWord(
                 "mil",
@@ -214,7 +214,7 @@ class TextSelectionTest {
         assertEquals(0, rtl.caretAt(NormalizedPoint(0.80f, 0.12f)))
         // The leftmost edge is where it ends.
         assertEquals(rtl.text.length, rtl.caretAt(NormalizedPoint(0.50f, 0.12f)))
-        // One character in from the right: after א.
+        // One character in from the right, which is after א.
         assertEquals(1, rtl.caretAt(NormalizedPoint(0.74f, 0.12f)))
         // A start handle at the right edge of its first character.
         assertClose(0.76f, rtl.startHandle(0)!!.x)

@@ -67,7 +67,7 @@ class IndexDocumentTextUseCase(
     private suspend fun managed(documentUuid: String): Document.Managed? =
         runCatching { documents.getDocument(documentUuid) }.getOrNull() as? Document.Managed
 
-    /** One pass over a document: its sessions, opened when first needed and closed together. */
+    /** One pass over a document, with its sessions opened when first needed and closed together. */
     private inner class Reading(private val document: Document.Managed) : AutoCloseable {
         private val source = DocumentSource(document.location.value)
         private var own: PageContentSession? = null
@@ -170,7 +170,7 @@ class IndexDocumentTextUseCase(
         )
     }
 
-    /** In reading order, a line to a line. A blank line stays: it separates paragraphs. */
+    /** In reading order, a line to a line. A blank line stays, because it separates paragraphs. */
     private fun PageText.toPlainText(): String =
         lines.joinToString("\n") { line -> line.words.joinToString(" ") { it.text } }.trim()
 

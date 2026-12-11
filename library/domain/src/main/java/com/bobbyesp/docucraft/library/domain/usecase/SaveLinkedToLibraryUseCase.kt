@@ -31,13 +31,13 @@ sealed interface SaveToLibraryOutcome {
      */
     data object NotReadable : SaveToLibraryOutcome
 
-    /** There is no linked document to save: it is gone, or was saved already. */
+    /** There is no linked document to save, because it is gone or was saved already. */
     data object NothingToSave : SaveToLibraryOutcome
 }
 
 /**
- * Saves a document of another app into the library: copies its file and turns the reference into a
- * document the app keeps. It is the same document afterwards, with the uuid it had, when it was
+ * Saves a document of another app into the library. It copies its file and turns the reference into
+ * a document the app keeps. It is the same document afterwards, with the uuid it had, when it was
  * opened and where it was left; it only stops depending on the other app.
  *
  * The file first, then the catalogue, as when a scan is saved, so a row never points at a file that

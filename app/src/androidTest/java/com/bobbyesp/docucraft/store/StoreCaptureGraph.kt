@@ -33,7 +33,7 @@ import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.dsl.module
 
-/** The file of the catalogue the screenshots are taken with: never the library's own. */
+/** The file of the catalogue the screenshots are taken with, never the library's own. */
 internal const val CAPTURE_DATABASE = "store_captures.db"
 
 /**

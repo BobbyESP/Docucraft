@@ -71,8 +71,8 @@ interface LinkedDocumentsRepository {
      * Turns the linked document with this [uuid] into one the app keeps, whose file is [stored]: an
      * imported document of the library, with a page for each of its pages. All of it or none of it.
      *
-     * It is the same document, changed in place: its uuid, when it was opened and where it was left
-     * stay as they were, and where it came from is remembered.
+     * It is the same document, changed in place, so its uuid, when it was opened and where it was
+     * left stay as they were, and where it came from is remembered.
      *
      * @param recognizeText Whether the text of its image-only pages is to be recognized, which only
      *   a document the app keeps can have.

@@ -37,7 +37,8 @@ class FolderTest {
         assertTrue(FolderTree.wouldContainItself("a", pathToNewParent = listOf("a")))
     }
 
-    // The loop the database's own rules cannot see: a goes into c, which is inside b, inside a.
+    // The loop the database's own rules cannot see, where a goes into c, which is inside b,
+    // inside a.
     @Test
     fun `a folder cannot go inside a folder that is inside it`() {
         assertTrue(FolderTree.wouldContainItself("a", pathToNewParent = listOf("a", "b", "c")))

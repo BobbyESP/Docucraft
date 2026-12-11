@@ -85,7 +85,7 @@ internal data class PdfName(val value: String)
 
 /**
  * A string's bytes, undecoded. [key] reads them one char per byte, which keeps them comparable with
- * names, and orders them as the name trees of the format do: byte by byte.
+ * names, and orders them as the name trees of the format do, byte by byte.
  */
 internal class PdfString(val bytes: ByteArray) {
     val key: String

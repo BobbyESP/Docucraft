@@ -293,8 +293,8 @@ internal class PlanComputer(private val tileSize: Int = TILE_SIZE) {
         const val MAX_BITMAP_PX = 2048
 
         /**
-         * Target base-page bitmap size: layout width at the (zoom-capped-at-1) step, oversampled by
-         * [quality], clamped to [MAX_BITMAP_PX] on both axes.
+         * Target base-page bitmap size, taken as the layout width at the (zoom-capped-at-1) step,
+         * oversampled by [quality], clamped to [MAX_BITMAP_PX] on both axes.
          */
         fun basePageTargetSize(
             baseWidth: Float,

@@ -321,8 +321,8 @@ private fun TextWord.measuredFlow(): Flow? {
 }
 
 /**
- * Which way a word reads with nothing but itself to go by: along the page's height if it is much
- * taller than wide (margin text is most often turned to read upwards), else by its letters.
+ * Which way a word reads with nothing but itself to go by, which is along the page's height if it
+ * is much taller than wide (margin text is most often turned to read upwards), else by its letters.
  */
 private fun TextWord.guessedFlow(): Flow =
     when {

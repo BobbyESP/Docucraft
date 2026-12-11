@@ -62,7 +62,7 @@ sealed interface SuggestionOutcome {
     /** Its pages were read and say nothing. */
     data object NoText : SuggestionOutcome
 
-    /** Possibly an empty proposal: the text was there, and nothing came of it. */
+    /** Possibly an empty proposal, since the text was there and nothing came of it. */
     data class Suggested(val suggestions: DocumentSuggestions) : SuggestionOutcome
 
     data object Failed : SuggestionOutcome

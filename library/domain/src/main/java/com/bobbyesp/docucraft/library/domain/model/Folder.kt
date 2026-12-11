@@ -48,7 +48,7 @@ data class Folder(
 data class Tag(val uuid: String, val name: String, val color: String?, val homePosition: Int?)
 
 /**
- * A name as it is compared with other names: without the spaces around it or repeated inside it, in
+ * A name as it is compared with other names, without the spaces around it or repeated inside it, in
  * lower case and without accents. Two folders with the same parent, and two tags, cannot have names
  * that are the same once normalized, so "Facturas", "facturas " and "FACTURAS" are one name.
  */
@@ -57,7 +57,7 @@ fun normalizedNameOf(name: String): String =
         .replace(Marks, "")
         .lowercase()
 
-/** A name as it is kept and shown: as the user wrote it, without stray spaces. */
+/** A name as it is kept and shown, as the user wrote it, without stray spaces. */
 fun tidyNameOf(name: String): String = name.trim().replace(Whitespace, " ")
 
 private val Whitespace = Regex("\\s+")
@@ -78,9 +78,9 @@ object FolderTree {
         folderUuid in pathToNewParent
 
     /**
-     * A name for [name] that none of [taken] has: itself when it is free, else "Name (2)", "Name
-     * (3)" and so on. For a folder that lands among others by something the user did not ask for by
-     * name, such as its parent being deleted.
+     * A name for [name] that none of [taken] has, which is itself when it is free, else "Name (2)",
+     * "Name (3)" and so on. For a folder that lands among others by something the user did not ask
+     * for by name, such as its parent being deleted.
      *
      * @param taken The normalized names already in use where the folder is going.
      */

@@ -60,7 +60,7 @@ class OrganizationUseCasesTest {
 
     @Test
     fun `no folder is created deeper than the app lets folders go`() = runTest {
-        // A chain as deep as allowed: each folder inside the one before it.
+        // A chain as deep as allowed, with each folder inside the one before it.
         val chain =
             (1..FolderDepth.MAX).map { depth ->
                 testFolder("f$depth", parentUuid = if (depth == 1) null else "f${depth - 1}")

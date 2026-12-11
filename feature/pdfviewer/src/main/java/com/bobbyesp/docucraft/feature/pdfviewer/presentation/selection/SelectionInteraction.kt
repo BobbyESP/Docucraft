@@ -67,7 +67,7 @@ data class PagePoint(val page: Int, val position: NormalizedPoint)
 
 /**
  * What touches do to a selection, given the pages whose text is known. It behaves like the
- * reference viewers (Google Drive's among them): a long press selects the word under the finger,
+ * reference viewers (Google Drive's among them), so a long press selects the word under the finger,
  * and from then on the ends move character by character, whether the same finger drags on or a
  * handle is dragged later.
  *
