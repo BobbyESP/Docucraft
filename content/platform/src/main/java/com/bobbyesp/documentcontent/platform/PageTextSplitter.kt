@@ -4,7 +4,7 @@
 package com.bobbyesp.documentcontent.platform
 
 /**
- * A word of a page's text and where it is in that text: the character indices the platform's
+ * A word of a page's text and where it is in that text, as the character indices the platform's
  * `selectContent` takes to measure it.
  */
 internal data class WordSpan(val text: String, val start: Int, val endExclusive: Int)

@@ -45,8 +45,8 @@ import kotlinx.coroutines.withContext
  * and is given as a fraction of the page, the same space the document's own text uses, so nothing
  * above this knows the two apart.
  *
- * The model is Google Play services': it is fetched once, by Play services, and a page read before
- * it has arrived fails and is read again later.
+ * The model is Google Play services', fetched once by Play services, so a page read before it has
+ * arrived fails and is read again later.
  */
 class MlKitTextRecognitionProvider(context: Context) : PageContentProvider {
 
@@ -62,15 +62,15 @@ class MlKitTextRecognitionProvider(context: Context) : PageContentProvider {
         )
 
     companion object {
-        /** What read the text, as it is noted with each page: ML Kit's Latin-script model. */
+        /** The engine noted with each page, ML Kit's Latin-script model. */
         const val ENGINE = "mlkit-latin"
     }
 }
 
 /**
- * The document is opened for each page and closed again, rather than held: a renderer that is kept
- * has to take turns with every other one on Android 7, which only the engine arranges, and a page
- * is recognized far more slowly than a document is opened.
+ * Opens the document for each page and closes it again, because a renderer that is kept has to take
+ * turns with every other one on Android 7, which only the engine arranges, and a page is
+ * recognized far more slowly than a document is opened.
  */
 private class RecognitionSession(
     private val context: Context,
@@ -78,7 +78,7 @@ private class RecognitionSession(
     private val recognizer: TextRecognizer,
 ) : PageContentSession {
 
-    /** One page at a time: each is a bitmap of several megabytes. */
+    /** One page at a time, because each is a bitmap of several megabytes. */
     private val mutex = Mutex()
 
     @Volatile private var closed = false
@@ -128,7 +128,7 @@ private class RecognitionSession(
     }
 
     private companion object {
-        /** About 200 dpi: a page's size is in points, 72 to the inch. */
+        /** About 200 dpi, since a page's size is in points, 72 to the inch. */
         const val TargetScale = 200f / 72f
 
         /** The longest side a page is drawn at. A poster at 200 dpi would not fit in memory. */
@@ -141,7 +141,6 @@ private class RecognitionSession(
     }
 }
 
-/** What ML Kit found, in the words of the contract. A page with no words has no text. */
 private fun Text.toResult(bitmap: Bitmap): PageContentResult {
     val width = bitmap.width.toFloat()
     val height = bitmap.height.toFloat()
@@ -173,7 +172,6 @@ private fun Text.toResult(bitmap: Bitmap): PageContentResult {
                 origin = ContentOrigin.RECOGNIZED,
                 confidence = confidences.average().toFloat().coerceIn(0f, 1f),
                 engine = MlKitTextRecognitionProvider.ENGINE,
-                // The language most of the words were read in.
                 language = languages.maxByOrNull { it.value }?.key,
             ),
         links = emptyList(),

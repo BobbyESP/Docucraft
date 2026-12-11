@@ -8,18 +8,14 @@ import java.util.zip.DataFormatException
 import java.util.zip.Inflater
 
 /**
- * The objects of a PDF, by number: the cross-reference of ISO 32000-1, in every form a writer may
- * leave it (tables, cross-reference streams, both at once, several revisions), and objects stored
- * compressed in object streams.
+ * The objects of a PDF by number, through the cross-reference of ISO 32000-1 in every form (tables,
+ * streams, both at once, several revisions) and objects stored in object streams.
  *
- * A file whose cross-reference is missing or points to the wrong places is read the way PDF
- * renderers read it, pdfium included: by finding every `n g obj` in the file. A document the
- * renderer shows should not lose its links because its offsets are off.
+ * A file whose cross-reference is missing or wrong is read as pdfium reads it, by finding every
+ * `n g obj`, so a document the renderer shows does not lose its links because its offsets are off.
  *
- * Encrypted documents are read only as far as encryption leaves them readable: dictionaries,
- * arrays, names and numbers, which is what explicit destinations are made of. Their strings and
- * streams are not decrypted, so a named destination or an object kept in an object stream is not
- * found ([encrypted] says so).
+ * Encrypted documents are read only as far as encryption allows (dictionaries, arrays, names and
+ * numbers), so a named destination or an object in an object stream is not found ([encrypted]).
  */
 internal class PdfObjects(private val bytes: PdfBytes) {
 
@@ -125,8 +121,6 @@ internal class PdfObjects(private val bytes: PdfBytes) {
         return data
     }
 
-    // ------------------------------------------------------------------------- reading objects
-
     private fun read(number: Int): Any? {
         val entry = entries[number]
         if (entry == null) return readAt(recoveredOffsets()[number] ?: return null, number)
@@ -161,7 +155,7 @@ internal class PdfObjects(private val bytes: PdfBytes) {
     }
 
     private fun stream(dict: PdfDict, afterKeyword: Long, afterDict: Long): PdfStream {
-        // The data starts after the end of line that follows the keyword: CRLF or LF.
+        // The data starts after the end of line that follows the keyword, which is CRLF or LF.
         var start = afterKeyword
         if (bytes[start] == '\r'.code) start++
         if (bytes[start] == '\n'.code) start++
@@ -222,12 +216,10 @@ internal class PdfObjects(private val bytes: PdfBytes) {
         return ObjectStream(data, numbers, offsets)
     }
 
-    // --------------------------------------------------------------------- the cross-reference
-
     /**
      * Reads every revision, newest first, so the newest entry for an object wins. Free entries are
-     * not kept: a hybrid file lists the objects of its object streams as free in its table, and
-     * they must be found in its cross-reference stream.
+     * not kept because a hybrid file lists the objects of its object streams as free in its table,
+     * and they must be found in its cross-reference stream.
      */
     private fun readCrossReference(): PdfDict? {
         var offset: Long? = findStartXref() ?: return null
@@ -317,8 +309,6 @@ internal class PdfObjects(private val bytes: PdfBytes) {
         return value
     }
 
-    // ------------------------------------------------------------------------------- recovery
-
     /** Every `n g obj` in the file, the last of each number winning, as a later revision does. */
     private fun recoveredOffsets(): Map<Int, Long> =
         recovered
@@ -331,7 +321,7 @@ internal class PdfObjects(private val bytes: PdfBytes) {
                 recovered = found
             }
 
-    /** For an `obj` at [at]: the number before it and where that number starts, if it is one. */
+    /** The number before an `obj` at [at] and where it starts, or `null` if there is none. */
     private fun objectStartBefore(at: Long): Pair<Int, Long>? {
         if (PdfParser.isRegular(bytes[at + OBJ.size])) return null
         var p = at - 1
@@ -403,8 +393,6 @@ internal class PdfObjects(private val bytes: PdfBytes) {
         }
         return null
     }
-
-    // -------------------------------------------------------------------------------- filters
 
     private fun inflate(data: ByteArray): ByteArray? {
         val inflater = Inflater()

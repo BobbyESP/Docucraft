@@ -15,7 +15,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The half of process-death recovery that lives here: a result whose caller no longer exists has to
+ * The half of process-death recovery that lives here. A result whose caller no longer exists has to
  * be kept, and a caller that comes back on a stale belief has to be told there is nothing to wait
  * for rather than waiting forever.
  */
@@ -47,7 +47,7 @@ class ActivityResultHostImplTest {
     }
 
     /**
-     * The registry re-delivers after the process is rebuilt; the claim may come first or second.
+     * The registry re-delivers after the process is rebuilt, and the claim may come before or after.
      */
     @Test
     fun `a restored launch waits for the result still to arrive`() = runTest {

@@ -6,8 +6,8 @@ package com.bobbyesp.scanner
 /**
  * How a capture session ended.
  *
- * Deliberately not a `Result`: walking away from the scanner is an ordinary outcome, not an error,
- * and modelling it as one is exactly how it used to reach the UI disguised as a failure.
+ * Not a `Result`, because walking away from the scanner is an ordinary outcome and not an error,
+ * and modelling it as one makes it reach the UI disguised as a failure.
  */
 sealed interface ScanOutcome {
 
@@ -24,7 +24,7 @@ sealed interface ScanOutcome {
 /** Why a capture session could not be carried out. */
 sealed interface ScanError {
 
-    /** The engine is missing and cannot be obtained, e.g. no Google Play Services on the device. */
+    /** The engine is missing and cannot be obtained, such as no Google Play Services. */
     data object EngineUnavailable : ScanError
 
     /** The engine needs a permission the app does not hold. */

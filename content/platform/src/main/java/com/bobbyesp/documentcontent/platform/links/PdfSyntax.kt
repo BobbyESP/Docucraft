@@ -8,8 +8,8 @@ import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
 
 /**
- * A PDF's bytes, read at any position. A file is read through a small block cache: the parser goes
- * a byte at a time, and the objects it needs (pages, annotations) are scattered over the file.
+ * A PDF's bytes, read at any position. A file is read through a small block cache because the
+ * parser goes a byte at a time and the objects it needs (pages, annotations) are scattered.
  */
 internal interface PdfBytes {
     val size: Long
@@ -78,8 +78,6 @@ internal class ChannelBytes(private val channel: FileChannel) : PdfBytes {
     }
 }
 
-// ----------------------------------------------------------------------------------------- objects
-//
 // A PDF object is a Kotlin value: `null`, Boolean, Long (integers), Double (reals), List<Any?>
 // (arrays), or one of the classes below.
 
@@ -102,7 +100,7 @@ internal class PdfDict(private val entries: Map<String, Any?>) {
     fun name(key: String): String? = (entries[key] as? PdfName)?.value
 }
 
-/** A stream's dictionary and where its data is in the file; the data is read only when needed. */
+/** A stream's dictionary and where its data is in the file, read only when needed. */
 internal class PdfStream(val dict: PdfDict, val dataStart: Long, val length: Int)
 
 internal class PdfSyntaxException(message: String) : Exception(message)
@@ -121,12 +119,10 @@ internal fun Any?.asInt(): Int? =
         else -> null
     }
 
-// ------------------------------------------------------------------------------------------ parser
-
 /**
- * Reads PDF objects from [bytes], starting at [position]: the syntax of ISO 32000-1, forgiving
- * where real files are sloppy (an odd hex string, a stray keyword), and bounded where a damaged one
- * could make it run away (nesting, string length).
+ * Reads PDF objects from [bytes], starting at [position], in the syntax of ISO 32000-1. It is
+ * forgiving where real files are sloppy (an odd hex string, a stray keyword), and bounded where a
+ * damaged one could make it run away (nesting, string length).
  */
 internal class PdfParser(private val bytes: PdfBytes, var position: Long = 0) {
 
@@ -144,9 +140,7 @@ internal class PdfParser(private val bytes: PdfBytes, var position: Long = 0) {
         return null
     }
 
-    /**
-     * The next keyword (`obj`, `stream`, `xref`, `trailer`…), or `null` if something else is next.
-     */
+    /** The next keyword (`obj`, `stream`, `xref`…), or `null` if something else is next. */
     fun readKeyword(): String? {
         skipSpace()
         val start = position
@@ -247,7 +241,7 @@ internal class PdfParser(private val bytes: PdfBytes, var position: Long = 0) {
             text.toLongOrNull()?.let {
                 return it
             }
-        // Writers produce "--5", "5.", "-.5" and the like: read what can be read, as viewers do.
+        // Writers produce "--5", "5.", "-.5" and the like, and the parser reads what can be read, as viewers do.
         return text.trimStart('+').replace("--", "-").toDoubleOrNull() ?: 0L
     }
 

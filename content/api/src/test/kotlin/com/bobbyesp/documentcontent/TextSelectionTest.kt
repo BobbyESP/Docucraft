@@ -30,14 +30,10 @@ class TextSelectionTest {
         )
     private val selection = TextSelection(page)
 
-    // ------------------------------------------------------------------ the page's text
-
     @Test
     fun `the page text is what would be pasted`() {
         assertEquals("The quick brown\nfox jumps\nover the lazy\n\nDog.", selection.text)
     }
-
-    // ------------------------------------------------------------------ long press: a word
 
     @Test
     fun `a long press on a word selects the whole word`() {
@@ -56,8 +52,6 @@ class TextSelectionTest {
     fun `a long press far from every word finds nothing`() {
         assertNull(selection.wordAt(NormalizedPoint(0.9f, 0.9f)))
     }
-
-    // ------------------------------------------------------------------ carets: characters
 
     @Test
     fun `a handle lands between characters, inside a word`() {
@@ -87,8 +81,6 @@ class TextSelectionTest {
         assertEquals(selection.text.length, selection.caretAt(NormalizedPoint(0.9f, 0.99f)))
     }
 
-    // ------------------------------------------------------------------ copied text
-
     @Test
     fun `a selection can start and end inside words`() {
         val start = selection.text.indexOf("uick")
@@ -106,8 +98,6 @@ class TextSelectionTest {
     fun `all covers every word on the page`() {
         assertEquals(selection.text, selection.text(selection.all()!!))
     }
-
-    // ------------------------------------------------------------------ highlights and handles
 
     @Test
     fun `the highlight runs from the first selected character to the last, one box a line`() {
@@ -143,13 +133,11 @@ class TextSelectionTest {
 
     @Test
     fun `a handle on a space goes to the character beside it`() {
-        // Caret 3 is after "The", before the space: the end handle belongs after "e"; a start
-        // there belongs before the "q" of "quick".
+        // Caret 3 is after "The", before the space, so the end handle belongs after "e" and a
+        // start there belongs before the "q" of "quick".
         assertClose(boundsOf("The").right, selection.endHandle(3)!!.x)
         assertClose(boundsOf("quick").left, selection.startHandle(3)!!.x)
     }
-
-    // ------------------------------------------------------------------ glyphs
 
     @Test
     fun `measured glyphs are used where the provider gives them`() {
@@ -173,7 +161,7 @@ class TextSelectionTest {
         assertClose(0.16f, measured.endHandle(1)!!.x)
     }
 
-    /** Ink boxes follow the letters: an "o" is shorter than a "d". The highlight must not. */
+    /** Ink boxes follow the letters, so an "o" is shorter than a "d", and the highlight must not. */
     @Test
     fun `a highlight is as tall as its line, whatever the letters`() {
         val word =
@@ -204,8 +192,6 @@ class TextSelectionTest {
         assertNull(blank.caretAt(NormalizedPoint(0.5f, 0.5f)))
     }
 
-    // ------------------------------------------------------------------ right to left
-
     @Test
     fun `a right-to-left line is read, copied and handled in reading order`() {
         // Reading order: אחת, שתיים, laid out from the right edge leftwards, evenly shared.
@@ -235,8 +221,6 @@ class TextSelectionTest {
         // A start handle at the right edge of its first character.
         assertClose(0.76f, rtl.startHandle(0)!!.x)
     }
-
-    // ------------------------------------------------------------------ margins and columns
 
     /**
      * An invented page shaped like a real invoice: a margin note set vertically, reading upwards,
@@ -315,7 +299,7 @@ class TextSelectionTest {
 
     @Test
     fun `a one-letter word reads as the words beside it`() {
-        // "A" alone says nothing; its line reads upwards, so it does too: its box is not split
+        // "A" alone says nothing; its line reads upwards, so it does too and its box is not split
         // along x, and a finger below it is before it.
         val line =
             TextSelection(
@@ -330,8 +314,6 @@ class TextSelectionTest {
             )
         assertEquals(line.text.indexOf("A", 1), line.caretAt(NormalizedPoint(0.035f, 0.749f)))
     }
-
-    // ------------------------------------------------------------------ helpers
 
     /** A word set vertically, reading upwards from [bottom], 0.01 a character, at x 0.03..0.04. */
     private fun upwards(text: String, bottom: Float): TextWord {

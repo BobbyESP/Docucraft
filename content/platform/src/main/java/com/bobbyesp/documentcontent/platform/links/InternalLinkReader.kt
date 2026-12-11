@@ -10,21 +10,12 @@ import com.bobbyesp.documentcontent.PageLink
 /**
  * The links of a PDF that lead to another place in it, read from the file itself.
  *
- * The platform reports none: `getGotoLinks()` comes back empty for every form of internal link (see
- * `PlatformContentTest`), so a table of contents could be seen but not followed. This reads each
- * page's `/Link` annotations (ISO 32000-1) and where they lead:
- * - an explicit destination, `[page /XYZ left top zoom]` and other forms;
- * - a named one, looked up in the catalog's `/Dests` or in its `/Names` tree, which is how LaTeX
- *   and most word processors write them;
- * - a `/GoTo` action, or a `/Named` action to the next, previous, first or last page.
- *
- * Everything is placed as the platform places what it reports: over the page as displayed, with its
- * crop box and rotation applied, in `[0,1]²` from the top left. The target page's geometry comes
- * from the page tree, so where on it a link leads is known without opening that page.
- *
- * Web links are not read here: the platform reports those.
- *
- * Not thread-safe; the content session reads one page at a time.
+ * The platform's `getGotoLinks()` comes back empty for every form of internal link (see
+ * `PlatformContentTest`), so this reads each page's `/Link` annotations (ISO 32000-1): explicit and
+ * named destinations (the catalog's `/Dests` or `/Names` tree), `/GoTo` actions and `/Named` page
+ * actions. Everything is placed over the page as displayed, in `[0,1]²` from the top left, using
+ * the geometry of the page tree. Web links are left to the platform. Not thread-safe, since the
+ * content session reads one page at a time. See docs/text-and-links.md.
  */
 internal class InternalLinkReader(bytes: PdfBytes) {
 
@@ -63,11 +54,9 @@ internal class InternalLinkReader(bytes: PdfBytes) {
         }
     }
 
-    // ------------------------------------------------------------------------------- the pages
-
     /**
      * The pages in order, each with the boxes and rotation it inherits, walked without recursion
-     * and without visiting a node twice: a damaged tree can loop.
+     * and without visiting a node twice, because a damaged tree can loop.
      */
     private fun readPageTree(): List<PageNode> {
         val root = objects.catalog?.get("Pages") ?: return emptyList()
@@ -106,7 +95,7 @@ internal class InternalLinkReader(bytes: PdfBytes) {
                 rotate = objects.number(dict["Rotate"])?.toInt() ?: rotate,
             )
 
-        /** As pdfium sizes a page: the crop box within the media box, US Letter if neither. */
+        /** As pdfium sizes a page, from the crop box within the media box, else US Letter. */
         fun geometry(): PageGeometry {
             val media = mediaBox ?: PdfBox(0.0, 0.0, 612.0, 792.0)
             val visible = cropBox?.intersect(media)?.takeIf { !it.isEmpty } ?: media
@@ -125,8 +114,6 @@ internal class InternalLinkReader(bytes: PdfBytes) {
         )
     }
 
-    // -------------------------------------------------------------------------- the link's area
-
     /**
      * One box per quadrilateral when the link lists them (`/QuadPoints`, a link over two lines),
      * otherwise its `/Rect`.
@@ -144,8 +131,6 @@ internal class InternalLinkReader(bytes: PdfBytes) {
         }
         return listOfNotNull(box(annotation["Rect"])?.let(geometry::rect))
     }
-
-    // ---------------------------------------------------------------------------- where it leads
 
     private class Target(val page: Int, val position: PdfPosition?)
 
@@ -278,12 +263,12 @@ internal data class PdfBox(
         )
 }
 
-/** A point in user space; a side the destination leaves unchanged is `null`. */
+/** A point in user space, where a side the destination leaves unchanged is `null`. */
 internal data class PdfPosition(val x: Double?, val y: Double?)
 
 /**
  * A page's visible box and rotation, and the way from its user space to the displayed page,
- * normalized: the same space the platform reports links in, and the viewer places everything in.
+ * normalized, which is the space the platform reports links in and the viewer places content in.
  *
  * @param rotate Clockwise, 0, 90, 180 or 270.
  */
@@ -304,7 +289,7 @@ internal class PageGeometry(private val box: PdfBox, private val rotate: Int) {
         return NormalizedRect(left, top, right, bottom).takeIf { right > left && bottom > top }
     }
 
-    /** A side left unchanged reads as the page's own edge: its left, or its top. */
+    /** A side left unchanged reads as the page's own edge, its left or its top. */
     fun point(position: PdfPosition): NormalizedPoint {
         val (x, y) = normalize(position.x ?: box.left, position.y ?: box.top)
         return NormalizedPoint(x.coerceIn(0f, 1f), y.coerceIn(0f, 1f))

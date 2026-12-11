@@ -10,7 +10,7 @@ import org.junit.Test
 
 class TextSearchTest {
 
-    /** The texts matched, cut from [text] by the spans found: what the reader would see lit. */
+    /** The texts matched, cut from [text] by the spans found, as the reader would see them lit. */
     private fun found(text: String, query: String): List<String> {
         val needle = TextSearch.needle(query) ?: return emptyList()
         return TextSearch.find(FoldedText.of(text), needle).map { text.substring(it.start, it.end) }

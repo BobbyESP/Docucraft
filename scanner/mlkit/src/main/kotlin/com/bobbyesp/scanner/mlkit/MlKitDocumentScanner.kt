@@ -23,10 +23,9 @@ import kotlinx.coroutines.tasks.await
 /**
  * [DocumentScanner] backed by the ML Kit document scanner that ships with Google Play Services.
  *
- * The whole point of this class is that it is the only one that knows any of that. Capture runs in
- * the Play Services process and answers through an activity result, so the IntentSender round trip
- * is folded back into a single suspending call here rather than being spread across the Activity, a
- * bus and a ViewModel.
+ * Capture runs in the Play Services process and answers through an activity result, so the
+ * IntentSender round trip is folded into a single suspending call here rather than spread across
+ * the Activity, a bus and a ViewModel.
  */
 class MlKitDocumentScanner(
     private val host: ActivityResultHost,
@@ -60,8 +59,8 @@ class MlKitDocumentScanner(
 
     /**
      * The Play Services scanner keeps running after this process is killed for memory, and the
-     * activity result registry re-delivers once the app is rebuilt. This claims that result so the
-     * scan the user actually finished is not thrown away.
+     * activity result registry re-delivers once the app is rebuilt, so this claims that result and
+     * the scan the user finished is not thrown away.
      */
     override suspend fun resumePendingScan(): ScanOutcome? = host.awaitPendingResult()?.toOutcome()
 
@@ -105,7 +104,7 @@ private fun ScanOutputFormat.toResultFormat(): Int =
 
 /**
  * Play Services reports a missing or unusable module as an [ApiException] carrying a
- * [ConnectionResult] code. That case is worth naming, because no retry will fix it; everything else
+ * [ConnectionResult] code. That case is named because no retry will fix it, and everything else
  * is opaque engine trouble.
  */
 private fun Throwable.toScanError(): ScanError =

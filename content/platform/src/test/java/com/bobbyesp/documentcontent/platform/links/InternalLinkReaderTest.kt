@@ -14,8 +14,6 @@ import org.junit.Test
 
 class InternalLinkReaderTest {
 
-    // ------------------------------------------------------------------------ the shared fixtures
-
     @Test
     fun `the fixture's three internal links, where the manifest puts them`() {
         val links = reader(fixture("text-and-links.pdf")).links(0)
@@ -23,14 +21,14 @@ class InternalLinkReaderTest {
         assertEquals(3, links.size)
         // "goto-xyz": /XYZ 72 500 on an A4 page.
         assertLink(links[0], NormalizedRect(0.4114f, 0.2627f, 0.5244f, 0.2758f), 2, A4_72_500)
-        // "goto-fit": the page, nowhere in particular.
+        // "goto-fit" leads to the page, nowhere in particular.
         assertLink(links[1], NormalizedRect(0.4114f, 0.296f, 0.5244f, 0.309f), 2, null)
         assertLink(links[2], NormalizedRect(0.3832f, 0.3292f, 0.5385f, 0.3423f), 2, A4_72_500)
     }
 
     @Test
     fun `web links are left to the platform`() {
-        // Page 0 also has five web links, a mailto and a tel: none of them is read here.
+        // Page 0 also has five web links, a mailto and a tel, and none of them is read here.
         val reader = reader(fixture("text-and-links.pdf"))
         assertTrue(
             (0 until reader.pageCount).flatMap { reader.links(it) }.all { it.pageIndex == 2 }
@@ -39,7 +37,7 @@ class InternalLinkReaderTest {
 
     @Test
     fun `a table of contents written by another tool leads to pages the document has`() {
-        // prueba_motor_pdf.pdf comes from ReportLab: its contents and "back to index" links are
+        // prueba_motor_pdf.pdf comes from ReportLab, and its contents and "back to index" links are
         // explicit /XYZ destinations.
         val reader = reader(fixture("prueba_motor_pdf.pdf"))
         val links = (0 until reader.pageCount).flatMap { reader.links(it) }
@@ -52,8 +50,6 @@ class InternalLinkReaderTest {
             assertTrue(link.bounds.single().width > 0f)
         }
     }
-
-    // ---------------------------------------------------------------------------- destinations
 
     @Test
     fun `an explicit destination, placed on the page as displayed`() {
@@ -122,12 +118,10 @@ class InternalLinkReaderTest {
         pdf.catalog()
 
         val reader = reader(pdf.classic(ROOT))
-        // No page before the first: that one is left out, and so is the web link.
+        // There is no page before the first, so that link is left out, and so is the web link.
         assertEquals(listOf(1, 1), reader.links(0).map { it.pageIndex })
         assertEquals(listOf(0, 1), reader.links(1).map { it.pageIndex })
     }
-
-    // -------------------------------------------------------------------------------- geometry
 
     @Test
     fun `a rotated, cropped page places the link and its target as it is displayed`() {
@@ -165,8 +159,6 @@ class InternalLinkReaderTest {
         assertRect(NormalizedRect(50f / 595f, 192f / 842f, 300f / 595f, 212f / 842f), bounds[0])
         assertRect(NormalizedRect(50f / 595f, 222f / 842f, 120f / 595f, 242f / 842f), bounds[1])
     }
-
-    // ------------------------------------------------------------------------- damaged files
 
     @Test
     fun `offsets that point to the wrong places are recovered`() {
@@ -230,8 +222,6 @@ class InternalLinkReaderTest {
         val bytes = "Not a PDF at all".toByteArray()
         assertTrue(runCatching { InternalLinkReader(ByteArrayBytes(bytes)) }.isFailure)
     }
-
-    // ---------------------------------------------------------------------------------- helpers
 
     private fun reader(bytes: ByteArray) = InternalLinkReader(ByteArrayBytes(bytes))
 

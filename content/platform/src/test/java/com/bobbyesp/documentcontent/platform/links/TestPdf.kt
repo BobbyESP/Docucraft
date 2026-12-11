@@ -11,13 +11,13 @@ import java.util.zip.Deflater
  * a cross-reference table, and a compressed one, with its dictionaries in an object stream and a
  * cross-reference stream behind a PNG predictor, as pdfTeX and most modern writers leave them.
  *
- * Objects are given as their PDF source, without `n 0 obj`; streams are not supported, since the
+ * Objects are given as their PDF source, without `n 0 obj`. Streams are not supported because the
  * reader only needs dictionaries and arrays.
  */
 internal class TestPdf {
     private val bodies = ArrayList<String?>()
 
-    /** How many objects there are; the last one's number. */
+    /** How many objects there are, which is the last one's number. */
     val size: Int
         get() = bodies.size
 

@@ -19,7 +19,7 @@ enum class ContentOrigin {
 }
 
 /**
- * A word and where it is on the page. Words are the common ground: every provider can give them,
+ * A word and where it is on the page. Words are the common ground because every provider can give them,
  * text recognition included, and a long press selects one.
  *
  * @param glyphs Where each character is, one box per character of [text], in reading order, when
@@ -31,7 +31,7 @@ data class TextWord(
     val glyphs: List<NormalizedRect>? = null,
 )
 
-/** A line of words, in reading order. A blank line has none; it still separates paragraphs. */
+/** A line of words, in reading order. A blank line has none but still separates paragraphs. */
 data class TextLine(val words: List<TextWord>)
 
 /**
@@ -48,7 +48,7 @@ data class PageText(
     val engine: String? = null,
     val language: String? = null,
 ) {
-    /** True when the page has no words: an image-only page, such as a camera scan. */
+    /** True when the page has no words, as with an image-only page such as a camera scan. */
     val isBlank: Boolean
         get() = lines.all { it.words.isEmpty() }
 }
@@ -74,8 +74,8 @@ sealed interface PageLink {
 }
 
 /**
- * What a provider could make of a page. "No text" and "cannot read" are not failures: the viewer
- * tells the reader differently about each, so they are results of their own rather than errors.
+ * What a provider could make of a page. "No text" and "cannot read" are not failures because the
+ * viewer tells the reader differently about each, so they are results of their own, not errors.
  */
 sealed interface PageContentResult {
     /**
@@ -85,7 +85,7 @@ sealed interface PageContentResult {
      */
     data class Available(val text: PageText?, val links: List<PageLink>) : PageContentResult
 
-    /** An image-only page: there is nothing to select. */
+    /** An image-only page, so there is nothing to select. */
     data object NoText : PageContentResult
 
     /** This device cannot read the page's content. */
