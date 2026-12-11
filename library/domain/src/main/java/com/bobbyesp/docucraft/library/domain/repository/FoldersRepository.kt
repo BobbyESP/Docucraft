@@ -21,7 +21,7 @@ sealed interface FolderChange {
     /** The name is empty once the spaces around it are gone. */
     data object NameEmpty : FolderChange
 
-    /** The folder, or the folder it was to go into, is not there any more. */
+    /** The folder, or the folder it was to go into, is gone. */
     data object NotFound : FolderChange
 
     /** The folder was to go inside itself, or inside a folder that is inside it. */
@@ -77,7 +77,7 @@ interface FoldersRepository {
     suspend fun setSort(uuid: String, sort: SortOption?)
 
     /**
-     * Deletes a folder and never a document: everything directly in it, documents in the bin and
+     * Deletes a folder but never a document. Everything directly in it, documents in the bin and
      * subfolders included, goes to the folder it was in, or to the root. A subfolder that arrives
      * where its name is taken is renamed "Name (2)".
      */
@@ -85,10 +85,10 @@ interface FoldersRepository {
 
     /**
      * Deletes a folder together with what it holds: the folders inside it, however deep, and their
-     * documents, which go to the bin. Asked for by name, and never what [delete] does.
+     * documents, which go to the bin. Asked for by name, unlike [delete].
      *
-     * No document is deleted here either. Those sent to the bin, and those that were already there,
-     * are left in the folder this one was in, which is where they come back to if restored.
+     * No document is deleted here either. Those sent to the bin, and those already there, are left
+     * in the folder this one was in, which is where they return to if restored.
      */
     suspend fun deleteWithContents(uuid: String)
 

@@ -19,9 +19,8 @@ data class SearchResult(val document: Document.Managed, val passage: SearchPassa
  * Searches the library, and answers with documents rather than with the index's hits.
  *
  * The index says which documents match and in what order; what each of them is comes from
- * [documents], the library as its screen is observing it. So a result is never staler than the
- * list, and a search repeated when the library changes follows a rename or a deletion without the
- * query being typed again.
+ * [documents], the library as its screen observes it, so a result is never staler than the list and
+ * a search repeated when the library changes follows a rename or a deletion.
  */
 class SearchDocumentsUseCase(private val searchIndex: SearchIndex) {
 
@@ -37,7 +36,7 @@ class SearchDocumentsUseCase(private val searchIndex: SearchIndex) {
 
         val byUuid = documents.associateBy { it.uuid }
         return searchIndex.search(query).mapNotNull { hit ->
-            // A hit for a document the library no longer lists was deleted between the two reads.
+            // A hit for a document the library does not list was deleted between the two reads.
             byUuid[hit.documentUuid]?.let { SearchResult(document = it, passage = hit.passage) }
         }
     }

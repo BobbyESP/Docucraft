@@ -22,7 +22,7 @@ class FakeDocumentsRepository(
 
     val documents = MutableStateFlow(documents)
 
-    /** The documents of other apps: in the catalogue, and in none of the library's lists. */
+    /** The documents of other apps, in the catalogue but in none of the library's lists. */
     val linked = MutableStateFlow(linked)
 
     /** Every scan the catalogue was asked to add, in order. */

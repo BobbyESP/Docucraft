@@ -23,8 +23,6 @@ class OrganizationUseCasesTest {
     private fun tag(uuid: String, homePosition: Int? = null) =
         Tag(uuid = uuid, name = uuid, color = null, homePosition = homePosition)
 
-    // ---------------- folders ----------------
-
     @Test
     fun `a new folder is created with its color and icon`() = runTest {
         val folders = FakeFoldersRepository()
@@ -76,8 +74,6 @@ class OrganizationUseCasesTest {
         assertNull(folders.getFolder("new"))
     }
 
-    // ---------------- tags ----------------
-
     @Test
     fun `creating a tag with a name another has is refused`() = runTest {
         val tags = FakeTagsRepository(tags = listOf(tag("Invoices")))
@@ -108,8 +104,6 @@ class OrganizationUseCasesTest {
         assertEquals(1, tags.tags.value.size)
         assertEquals(setOf("Invoices"), tags.assignments.value["doc"])
     }
-
-    // ---------------- Home ----------------
 
     @Test
     fun `a tag given a section goes after the ones that have one`() = runTest {

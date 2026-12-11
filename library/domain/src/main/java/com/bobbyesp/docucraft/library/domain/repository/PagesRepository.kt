@@ -25,7 +25,7 @@ data class Page(
 )
 
 /**
- * How far reading a document's text has got, counted from its pages. It is not kept anywhere: it is
+ * How far reading a document's text has got, counted from its pages. It is not stored, since it is
  * what the pages say at the moment.
  *
  * @property recognized Pages whose text came from text recognition.
@@ -49,7 +49,7 @@ data class DocumentTextStatus(
  * @property engine What read it, such as `platform`.
  * @property language BCP 47 tag of its language, when it could be told.
  * @property layout Where each word is on the page. Kept for recognized text only, so that it can be
- *   selected without recognizing the page again; a PDF's own text is read from the PDF.
+ *   selected without recognizing the page again. A PDF's own text is read from the PDF.
  */
 data class PageTextRecord(
     val text: String,
@@ -63,7 +63,7 @@ data class PageTextRecord(
 /**
  * The pages of the documents the app keeps, and the text read from them.
  *
- * Every write is to one page and is whole: its text and how far reading it got change together, so
+ * Every write is to one page and is whole. Its text and how far reading it got change together, so
  * that a page is never found read without its text, or the other way round.
  */
 interface PagesRepository {
@@ -85,8 +85,8 @@ interface PagesRepository {
     /**
      * Gives a document whose pages were never counted its [count] pages, all still to be read.
      *
-     * @return `false` when nothing was done: the document is gone, is not one the app keeps, has
-     *   its pages already, or [count] is not a number of pages.
+     * @return `false` when nothing was done because the document is gone, is not one the app keeps,
+     *   has its pages already, or [count] is not a number of pages.
      */
     suspend fun createPages(documentUuid: String, count: Int): Boolean
 
@@ -94,7 +94,7 @@ interface PagesRepository {
      * Writes down the text of a page, which makes it findable.
      *
      * @param extractorVersion The version of what read it.
-     * @return `false` when the page is not there: its document was deleted meanwhile.
+     * @return `false` when the page is not there because its document was deleted meanwhile.
      */
     suspend fun storeText(
         documentUuid: String,
@@ -129,7 +129,7 @@ interface PagesRepository {
 
     /**
      * The text of a document's pages, in order, whichever way each was read. Only the pages that
-     * have text: one that has none, or is still to be read, is not in the list.
+     * have text, so one that has none, or is still to be read, is not in the list.
      */
     suspend fun textOf(documentUuid: String): List<String>
 

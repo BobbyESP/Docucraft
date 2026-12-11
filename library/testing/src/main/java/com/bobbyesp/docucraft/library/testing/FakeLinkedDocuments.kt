@@ -57,7 +57,7 @@ class FakeLinkedDocumentsRepository : LinkedDocumentsRepository {
     /** What was kept in the library, in order. */
     val kept = mutableListOf<Pair<String, StoredDocument>>()
 
-    /** What [keepInLibrary] answers: `false` for a document that is no longer linked. */
+    /** What [keepInLibrary] answers: `false` for a document that is not linked. */
     var keeps = true
 
     /** Thrown by [keepInLibrary] when set. */

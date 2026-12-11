@@ -21,6 +21,8 @@ data class NewLinkedDocument(
 )
 
 /**
+ * What registering a linked document produced.
+ *
  * @property uuid The document's, new or the one it already had.
  * @property forgotten Where the documents that had to be forgotten to make room were.
  */
@@ -40,8 +42,8 @@ data class LinkedDocumentFacts(
 )
 
 /**
- * The documents the catalogue only refers to: PDFs of other apps that were opened here. Nothing in
- * here touches their files, which are not the app's to change or delete.
+ * The documents the catalogue only refers to, which are PDFs of other apps opened here. Nothing in
+ * it touches their files, which are not the app's to change or delete.
  */
 interface LinkedDocumentsRepository {
 
@@ -50,12 +52,12 @@ interface LinkedDocumentsRepository {
      * that location, or a new one. Opening the same location twice is one document.
      *
      * No more than [limit] are kept. When a new one goes over, the ones used longest ago are
-     * forgotten, and returned so that what was held for them can be let go.
+     * forgotten and returned, so that what was held for them can be released.
      */
     suspend fun register(link: NewLinkedDocument, limit: Int): LinkRegistration
 
     /**
-     * Forgets the linked document with this [uuid]: the reference, never the file.
+     * Forgets the linked document with this [uuid], which drops the reference and never the file.
      *
      * @return Where it was, or `null` when the catalogue has no linked document with this uuid. A
      *   document the app keeps is never forgotten through here.

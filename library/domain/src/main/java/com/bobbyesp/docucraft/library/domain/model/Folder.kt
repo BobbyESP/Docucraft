@@ -8,7 +8,7 @@ import java.text.Normalizer
 
 /**
  * A folder of the library. A document is in one folder at most, and a document in none is in the
- * root: the root is not a folder, it is the absence of one.
+ * root, which is not a folder but the absence of one.
  *
  * Folders nest without a limit here. How deep the app lets the user go is the interface's decision.
  *
@@ -19,7 +19,7 @@ import java.text.Normalizer
  * @property pinnedAtEpochMillis When it was pinned to Home, which is also where it goes among the
  *   pinned folders; `null` when it is not pinned.
  * @property sort How its contents are ordered, if the user chose.
- * @property documentCount The library's documents directly in it: not those of its subfolders, and
+ * @property documentCount The library's documents directly in it, not those of its subfolders and
  *   not those in the bin.
  * @property folderCount The folders directly in it.
  */
@@ -50,7 +50,7 @@ data class Tag(val uuid: String, val name: String, val color: String?, val homeP
 /**
  * A name as it is compared with other names: without the spaces around it or repeated inside it, in
  * lower case and without accents. Two folders with the same parent, and two tags, cannot have names
- * that are the same once normalized: "Facturas", "facturas " and "FACTURAS" are one name.
+ * that are the same once normalized, so "Facturas", "facturas " and "FACTURAS" are one name.
  */
 fun normalizedNameOf(name: String): String =
     Normalizer.normalize(name.trim().replace(Whitespace, " "), Normalizer.Form.NFD)

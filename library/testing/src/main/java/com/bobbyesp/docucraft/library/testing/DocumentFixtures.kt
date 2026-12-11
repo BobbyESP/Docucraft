@@ -99,7 +99,7 @@ class FakeDocumentThumbnails : DocumentThumbnails {
     }
 }
 
-/** Settings that only ever say [preferences]: what a use case reads before it decides. */
+/** Settings that only ever say [preferences], which is what a use case reads before it decides. */
 fun testSettings(preferences: UserPreferences = UserPreferences()): SettingsRepository = mockk {
     every { settings } returns flowOf(preferences)
 }

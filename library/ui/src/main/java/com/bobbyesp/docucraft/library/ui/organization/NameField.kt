@@ -17,8 +17,8 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import com.bobbyesp.docucraft.library.ui.R
 
 /**
- * The field a folder or a tag is named in. What is wrong with the name is said under it, in place:
- * it is something the user typed, not a failure.
+ * The field a folder or a tag is named in. What is wrong with the name is said under it, in place,
+ * because it is something the user typed and not a failure.
  *
  * @param takenMessage What to say when another one has the name, which differs by what is named.
  */

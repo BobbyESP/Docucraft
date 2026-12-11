@@ -22,7 +22,7 @@ import org.junit.Test
 
 /**
  * Saving another app's document into the library. Whatever happens, the library is never left with
- * half of it: a file nothing refers to, or a document whose file is not there.
+ * half of it, such as a file nothing refers to or a document whose file is not there.
  */
 class SaveLinkedToLibraryUseCaseTest {
 
@@ -51,7 +51,7 @@ class SaveLinkedToLibraryUseCaseTest {
         assertEquals(3, stored.pageCount)
     }
 
-    /** It is in the library now, where documents are found by what they say. */
+    /** It is in the library, where documents are found by what they say. */
     @Test
     fun `once kept it is queued to have its text read, and not before`() = runTest {
         storage.pageCount = null
@@ -84,8 +84,6 @@ class SaveLinkedToLibraryUseCaseTest {
         assertEquals(listOf("release" to LOCATION), access.calls)
     }
 
-    // --- already there ---
-
     @Test
     fun `a document the library already has is not saved again without asking`() = runTest {
         documents.hashes["doc-1"] = "hash-of-$LINKED"
@@ -96,7 +94,7 @@ class SaveLinkedToLibraryUseCaseTest {
         assertTrue(linked.kept.isEmpty())
         // The copy made to compare it is not left behind.
         assertTrue(storage.files.isEmpty())
-        // It is still another app's: what is held for it stays held.
+        // It is still another app's, so what is held for it stays held.
         assertTrue(access.calls.isEmpty())
     }
 
@@ -111,9 +109,7 @@ class SaveLinkedToLibraryUseCaseTest {
         assertEquals(LINKED, linked.kept.single().first)
     }
 
-    // --- what cannot be kept ---
-
-    /** Protected or damaged: the library only keeps what it can show. */
+    /** Protected or damaged, since the library only keeps what it can show. */
     @Test
     fun `a file that cannot be opened is not kept`() = runTest {
         storage.pageCount = null
@@ -141,8 +137,6 @@ class SaveLinkedToLibraryUseCaseTest {
         assertEquals(SaveToLibraryOutcome.NotReadable, save(LINKED))
         assertTrue(storage.files.isEmpty())
     }
-
-    // --- nothing to save ---
 
     @Test
     fun `a document the app already keeps is left alone`() = runTest {

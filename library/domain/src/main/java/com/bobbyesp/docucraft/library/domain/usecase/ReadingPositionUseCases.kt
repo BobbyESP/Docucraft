@@ -26,7 +26,7 @@ class GetReadingPositionUseCase(
 
 /**
  * Keeps where the reader is in a document, for the next time it is opened. Does nothing while the
- * user has that turned off: a position is not kept in case they turn it back on.
+ * user has that turned off, so no position is kept in case they turn it back on.
  */
 class RememberReadingPositionUseCase(
     private val settings: SettingsRepository,
@@ -50,7 +50,7 @@ class SetReadingPositionMemoryUseCase(
     private val activity: DocumentActivityRepository,
 ) {
     suspend operator fun invoke(enabled: Boolean) {
-        // The setting first: a position written between the two would otherwise outlive them.
+        // Writes the setting first, because a position written between the two would outlive them.
         settings.setRememberReadingPosition(enabled)
         if (!enabled) activity.forgetReadingPositions()
     }

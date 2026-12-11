@@ -3,12 +3,7 @@
  */
 package com.bobbyesp.docucraft.library.ui.details
 
-/**
- * Represents the UI state for the document editing sheet.
- *
- * This state class holds all the necessary information to render and manage the user interface when
- * a user is modifying document metadata or properties within the document scanner feature.
- */
+/** The state of the sheet that edits a document's title and description. */
 data class EditDocumentUiState(
     val title: String = "",
     val description: String = "",

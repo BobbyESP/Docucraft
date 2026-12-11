@@ -14,10 +14,8 @@ import kotlinx.coroutines.flow.Flow
 interface DocumentsRepository {
 
     /**
-     * Every catalogued document, newest first, emitted again on every change — a scan saved, a
-     * document deleted, a title edited.
-     *
-     * The flow does not end on its own.
+     * Every catalogued document, newest first, emitted again on every change, such as a scan saved,
+     * a document deleted or a title edited. The flow never completes.
      */
     fun observeDocuments(): Flow<List<Document.Managed>>
 
@@ -29,17 +27,16 @@ interface DocumentsRepository {
 
     /**
      * One document, emitted again whenever it changes, and `null` once it is deleted or sent to the
-     * bin: for everything but the bin itself, a document that is there is one that is gone.
+     * bin, since to everything but the bin itself a binned document is gone.
      *
-     * For screens that outlive an edit: reading once would leave them showing what was true when
-     * they opened.
+     * For screens that outlive an edit, which reading once would leave showing stale data.
      */
     fun observeDocument(uuid: String): Flow<Document?>
 
     /**
-     * A document of the library with exactly this content, or `null`. The oldest, when there are
-     * several: importing a duplicate is allowed. Documents in the bin and documents of other apps
-     * do not count.
+     * A document of the library with exactly this content, or `null`. The oldest when there are
+     * several, since importing a duplicate is allowed. Documents in the bin and documents of other
+     * apps do not count.
      *
      * @param contentHash SHA-256 of the file, in hexadecimal.
      */
@@ -49,8 +46,8 @@ interface DocumentsRepository {
      * Adds a scan to the catalogue, with everything a document cannot be without: its activity and
      * a page for each of its pages. All of it or none of it.
      *
-     * The file is expected to already be whole at [NewScan.filePath]: a document is catalogued
-     * after its file is stored, never before. It causes [observeDocuments] to emit again.
+     * The file must already be whole at [NewScan.filePath], because a document is catalogued after
+     * its file is stored. It causes [observeDocuments] to emit again.
      *
      * @throws Exception if the catalogue already has a document with that uuid or that file. The
      *   one it has is left as it is.
@@ -60,8 +57,7 @@ interface DocumentsRepository {
     /**
      * Replaces the two fields the user can write.
      *
-     * Both are replaced outright: passing `null` **clears** that field rather than leaving it
-     * alone, which is what the edit dialog needs when someone empties a box.
+     * Both are replaced outright, so passing `null` clears that field rather than leaving it alone.
      *
      * @throws NoSuchElementException If the catalogue holds no document with this [uuid].
      */
@@ -101,10 +97,10 @@ interface DocumentsRepository {
 
     /**
      * Deletes a document of the bin for good, with everything the catalogue kept about it. Only the
-     * catalogue entry goes; removing the file is storage's job, afterwards.
+     * catalogue entry goes, and removing the file is storage's job afterwards.
      *
-     * A document that is not in the bin is left alone, whatever asked: nothing but the user naming
-     * a document deletes one from the library.
+     * A document that is not in the bin is left alone, whatever asked, because nothing but the user
+     * naming a document deletes one from the library.
      *
      * @return Whether it was deleted.
      */
@@ -116,10 +112,10 @@ interface DocumentsRepository {
     /**
      * Forgets the document with this [uuid], and everything the catalogue kept about it.
      *
-     * Only the catalogue entry goes; removing the document itself is storage's job.
+     * Only the catalogue entry goes, and removing the document itself is storage's job.
      *
-     * By uuid, which is the one thing that identifies a document. Where it is stored does not: two
-     * entries could point at one file, and deleting by location took both.
+     * By uuid, the one thing that identifies a document, because two entries could point at one
+     * file and deleting by location would take both.
      *
      * @throws NoSuchElementException If the catalogue holds no document with this [uuid].
      */

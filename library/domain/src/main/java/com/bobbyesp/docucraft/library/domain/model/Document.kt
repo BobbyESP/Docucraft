@@ -13,9 +13,8 @@ import com.bobbyesp.scanner.ContentRef
  * lists them together, and two types inside it because almost everything else can only be done to
  * the first: a linked document is not organized, searched or sent to the bin.
  *
- * Identified by [uuid] alone, which never changes: not when the document is renamed, moved, or
- * saved into the library. The catalogue keeps a row id of its own, but nothing above the data layer
- * has ever needed it, so it does not travel.
+ * Identified by [uuid] alone, which never changes when the document is renamed, moved or saved into
+ * the library. The catalogue keeps a row id of its own, which does not travel above the data layer.
  *
  * @property originalName The name the scanner or the other app gave it, without extension.
  * @property title What the user called it, if they did.

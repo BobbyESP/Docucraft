@@ -8,15 +8,16 @@ package com.bobbyesp.docucraft.library.domain.model
  *
  * The write-side counterpart of [Document.Managed]. It carries what only the save knows: the
  * identity the document was given before its file was written, since the file is named after it,
- * and where that file went. The title and the description are missing on purpose: the user writes
- * those, a scan never does.
+ * and where that file went. The title and the description are missing on purpose, because the user
+ * writes those and a scan never does.
  *
  * @property originalName Name without extension, e.g. `Scan_20260919_142530`.
  * @property filePath Where the file is, relative to the app's files directory.
  * @property contentHash SHA-256 of the file, in hexadecimal.
  * @property pageCount Pages in the document: at least one.
  * @property capturedAtEpochMillis When it was scanned.
- * @property recognizeText Whether the text of its pages is to be recognized: a scan is images.
+ * @property recognizeText Whether the text of its pages is to be recognized, since a scan is
+ *   images.
  */
 data class NewScan(
     val uuid: String,

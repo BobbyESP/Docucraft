@@ -14,7 +14,7 @@ data class MeasuredFile(val sizeBytes: Long, val contentHash: String)
 
 /**
  * Reaching the files of other apps. They lend a file with the intent that opens it, and the loan
- * ends when they say: whether it can be made to last, and giving it back, are the platform's
+ * ends when they say. Whether it can be made to last, and giving it back, are the platform's
  * business.
  */
 interface ExternalDocumentAccess {
@@ -22,7 +22,7 @@ interface ExternalDocumentAccess {
     /**
      * Tries to keep the permission to read [document] after the app that lent it is gone.
      *
-     * @return Whether it is kept. Most apps do not allow it, and a shared file never does: the
+     * @return Whether it is kept. Most apps do not allow it and a shared file never does, so the
      *   document then only opens for as long as the loan lasts.
      */
     fun keep(document: ContentRef): Boolean

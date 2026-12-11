@@ -57,7 +57,7 @@ class SaveScanDraftUseCaseTest {
         assertEquals(1_700_000_000_000L, scan.capturedAtEpochMillis)
     }
 
-    /** A scan is images: whether it is found by what it says is the user's to choose. */
+    /** A scan is images, so whether it is found by what it says is the user's to choose. */
     @Test
     fun `a scan has its text recognized if that is what the user chose for new documents`() =
         runTest {

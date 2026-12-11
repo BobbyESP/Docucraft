@@ -11,7 +11,7 @@ import com.bobbyesp.docucraft.library.ui.R
 
 /**
  * How a [SortOption] is named. Kept out of the model, which only orders documents. Its direction
- * has no icon of its own: Home turns a single arrow, so the change reads as one motion.
+ * has no icon of its own because Home turns a single arrow, so the change reads as one motion.
  */
 @Composable
 fun SortOption.Criteria.label(): String =

@@ -36,7 +36,7 @@ interface TagsRepository {
 
     /**
      * The tag called [name], created if there is none. A name that only differs from an existing
-     * tag's in case, accents or spaces is that tag: typing "facturas " finds "Facturas".
+     * tag's in case, accents or spaces is that tag, so typing "facturas " finds "Facturas".
      *
      * @param uuid The identity a new tag is given.
      * @return The tag, or `null` when [name] is empty.
@@ -56,8 +56,9 @@ interface TagsRepository {
     suspend fun untag(documentUuid: String, tagUuid: String)
 
     /**
-     * Which tags have a section of their own in Home, and in what order: those of [tagUuids], in
-     * that order. Every other tag has none. Written at once, so no two sections share a place.
+     * Which tags have a section of their own in Home, and in what order, namely those of
+     * [tagUuids], in that order. Every other tag has none. Written at once, so no two sections
+     * share a place.
      */
     suspend fun setHomeSections(tagUuids: List<String>)
 }

@@ -29,8 +29,6 @@ class LinkedDocumentUseCasesTest {
     private val register = RegisterLinkedDocumentUseCase(access, linked)
     private val forget = ForgetLinkedDocumentUseCase(linked, access)
 
-    // --- registering ---
-
     @Test
     fun `a document of another app is registered by where it is and what it is called`() = runTest {
         val uuid = register(SHARED, "Contract 2026.pdf")
@@ -42,7 +40,7 @@ class LinkedDocumentUseCasesTest {
         )
     }
 
-    /** As every document's name: the extension is the file's, not the document's. */
+    /** As every document's name, since the extension is the file's and not the document's. */
     @Test
     fun `its name loses the extension whatever its case, and nothing else`() = runTest {
         register(SHARED, "SCAN.PDF")
@@ -88,8 +86,6 @@ class LinkedDocumentUseCasesTest {
         assertEquals(register(SHARED, "a.pdf"), register(SHARED, "a.pdf"))
     }
 
-    // --- forgetting ---
-
     @Test
     fun `forgetting a document gives back what was held for it`() = runTest {
         val uuid = register(SHARED, "a.pdf")
@@ -107,8 +103,6 @@ class LinkedDocumentUseCasesTest {
         assertTrue(access.calls.isEmpty())
     }
 
-    // --- describing ---
-
     @Test
     fun `a linked document is read once it has opened, and what was found is noted`() = runTest {
         val document = testLinkedDocument(uuid = "linked-1", location = SHARED)
@@ -123,7 +117,7 @@ class LinkedDocumentUseCasesTest {
         )
     }
 
-    /** It asked for a password: it was reached, and nothing more can be said of it. */
+    /** It asked for a password, so it was reached and nothing more can be said of it. */
     @Test
     fun `a protected document is noted as such even when it cannot be read`() = runTest {
         val document = testLinkedDocument(uuid = "linked-1", location = SHARED)
@@ -149,7 +143,7 @@ class LinkedDocumentUseCasesTest {
         assertTrue(linked.described.isEmpty())
     }
 
-    /** The file is read whole to describe it: that is when its content can be compared. */
+    /** The file is read whole to describe it, which is when its content can be compared. */
     @Test
     fun `describing one says which document of the library has the same content`() = runTest {
         val document = testLinkedDocument(uuid = "linked-1", location = SHARED)
@@ -174,7 +168,7 @@ class LinkedDocumentUseCasesTest {
             )
         documents.hashes["doc-1"] = "abc"
 
-        // Out of reach: nothing is known of its content.
+        // Out of reach, so nothing is known of its content.
         assertNull(describeFor(documents)("linked-1", null, isProtected = true))
 
         access.files[SHARED] = MeasuredFile(sizeBytes = 2_048, contentHash = "xyz")

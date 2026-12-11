@@ -7,8 +7,8 @@ package com.bobbyesp.docucraft.library.domain.search
  * Finds the documents of the library that a text is about, in what they are called and described
  * as, and in what their pages say.
  *
- * A port, so that how the search is done is one binding: today SQLite's FTS4 with Room; substring
- * or CJK search would be another implementation, with nothing above it changing.
+ * A port, so that how the search is done is one binding. Today it is SQLite's FTS4 with Room, and
+ * substring or CJK search would be another implementation with nothing above it changing.
  *
  * What every implementation promises:
  * - **Only the library.** Not the bin, and not other apps' documents.

@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.first
 /** What came of saving another app's document into the library. Each one is an answer. */
 sealed interface SaveToLibraryOutcome {
 
-    /** It is now a document the app keeps, with the same uuid. */
+    /** It is a document the app keeps, with the same uuid. */
     data object Saved : SaveToLibraryOutcome
 
     /**
@@ -26,8 +26,8 @@ sealed interface SaveToLibraryOutcome {
     data class AlreadyInLibrary(val existingUuid: String) : SaveToLibraryOutcome
 
     /**
-     * It could not be copied, or what was copied cannot be opened: the file is out of reach,
-     * protected with a password or damaged. The library only keeps what it can show.
+     * It could not be copied, or what was copied cannot be opened, because the file is out of
+     * reach, protected with a password or damaged. The library only keeps what it can show.
      */
     data object NotReadable : SaveToLibraryOutcome
 
@@ -40,8 +40,8 @@ sealed interface SaveToLibraryOutcome {
  * document the app keeps. It is the same document afterwards, with the uuid it had, when it was
  * opened and where it was left; it only stops depending on the other app.
  *
- * The file first, then the catalogue, as when a scan is saved: a row never points at a file that is
- * not whole. If the catalogue then fails, the copy is removed.
+ * The file first, then the catalogue, as when a scan is saved, so a row never points at a file that
+ * is not whole. If the catalogue then fails, the copy is removed.
  */
 class SaveLinkedToLibraryUseCase(
     private val documents: DocumentsRepository,
@@ -106,7 +106,7 @@ class SaveLinkedToLibraryUseCase(
 
         // The app reads its own copy from here on.
         access.release(document.location)
-        // It can be searched now, so its text is read. If it cannot be queued here, it is when
+        // It can be searched, so its text is read. If it cannot be queued here, it is when
         // the app starts.
         runCatching { indexQueue.enqueue(documentUuid) }
 

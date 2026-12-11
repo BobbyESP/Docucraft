@@ -4,8 +4,8 @@
 package com.bobbyesp.docucraft.library.domain.model
 
 /**
- * The colors a folder or a tag can be given. A closed set of names, never a color value: the
- * catalogue keeps the [key], and the theme decides what that color looks like in light, in dark and
+ * The colors a folder or a tag can be given. A closed set of names, never a color value, so the
+ * catalogue keeps the [key] and the theme decides what that color looks like in light, in dark and
  * beside the user's own colors.
  *
  * A key the app does not know, written by a version that had more of them, is read as no color at
@@ -30,8 +30,8 @@ enum class LabelColor(val key: String) {
 }
 
 /**
- * The icons a folder can be given, kept by [key] for the same reason as [LabelColor]: an id of a
- * drawable changes from one build to the next.
+ * The icons a folder can be given, kept by [key] and not by drawable id, which changes from one
+ * build to the next.
  */
 enum class FolderIcon(val key: String) {
     FOLDER("folder"),

@@ -12,11 +12,11 @@ import com.bobbyesp.docucraft.library.domain.storage.ExternalDocumentAccess
 import com.bobbyesp.scanner.ContentRef
 
 /**
- * Makes a PDF of another app, opened here, a document of the catalogue: one it only refers to, so
+ * Makes a PDF of another app, opened here, a document of the catalogue that it only refers to, so
  * that it can be found again in Recents. Opening the same location again is the same document.
  *
- * The app keeps a reference and never a copy: its file stays where it is, the other app's to change
- * or delete. Keeping it is something the user asks for (`SaveLinkedToLibraryUseCase`).
+ * The app keeps a reference and never a copy, so the file stays where it is, the other app's to
+ * change or delete. Keeping it is something the user asks for (`SaveLinkedToLibraryUseCase`).
  */
 class RegisterLinkedDocumentUseCase(
     private val access: ExternalDocumentAccess,
@@ -27,7 +27,7 @@ class RegisterLinkedDocumentUseCase(
      * @return The document's uuid.
      */
     suspend operator fun invoke(location: ContentRef, displayName: String): String {
-        // First, while the other app's loan is certain to be standing.
+        // Keeps the permission first, while the other app's loan is certain to be standing.
         val kept = access.keep(location)
 
         val registration =
@@ -40,8 +40,8 @@ class RegisterLinkedDocumentUseCase(
                 limit = MAX_LINKED_DOCUMENTS,
             )
 
-        // The platform keeps a limited number of permissions for an app. One held for a document
-        // that is no longer referred to is one fewer for the next.
+        // The platform grants an app a limited number of permissions, so one held for a document
+        // that is not referred to is one fewer for the next.
         registration.forgotten.forEach(access::release)
 
         return registration.uuid
@@ -52,9 +52,9 @@ class RegisterLinkedDocumentUseCase(
 
     companion object {
         /**
-         * How many documents of other apps are referred to at once. They are only ever listed in
-         * Recents, which shows a handful: without a limit they would pile up unseen, each holding a
-         * permission.
+         * How many documents of other apps are referred to at once. They are only listed in
+         * Recents, which shows a handful, so without a limit they would pile up unseen, each
+         * holding a permission.
          */
         const val MAX_LINKED_DOCUMENTS = 50
 
@@ -63,7 +63,8 @@ class RegisterLinkedDocumentUseCase(
 }
 
 /**
- * Takes a document of another app out of Recents. Only the reference goes: the file is not ours.
+ * Takes a document of another app out of Recents. Only the reference goes, since the file is not
+ * the app's.
  */
 class ForgetLinkedDocumentUseCase(
     private val linked: LinkedDocumentsRepository,
@@ -79,9 +80,8 @@ class ForgetLinkedDocumentUseCase(
  * hash of its content and whether it is protected. Its file is another app's and can change between
  * two openings, so this is done on each.
  *
- * It reads the whole file, which is why it is not part of registering: the document is shown first.
- * That is also the moment it can be told whether the library already has this content, so it is
- * answered here rather than by reading the file a second time.
+ * It reads the whole file, so it is not part of registering and the document is shown first. It
+ * also answers whether the library already has this content, to avoid reading the file twice.
  */
 class DescribeLinkedDocumentUseCase(
     private val documents: DocumentsRepository,
@@ -91,7 +91,7 @@ class DescribeLinkedDocumentUseCase(
     /**
      * @param pageCount Its pages, when it could be opened.
      * @param isProtected Whether it asked for a password.
-     * @return The uuid of a document of the library with the same content, or `null`: there is
+     * @return The uuid of a document of the library with the same content, or `null` when there is
      *   none, the file could not be read, or this is not a linked document.
      */
     suspend operator fun invoke(
