@@ -13,7 +13,7 @@ with one command:
 - **the feature graphic**, 1024 × 500: the promise on the left, a stretch of the same paper trail
   on the right.
 
-The design is the *Store screenshots* page of the Figma file (reasoning in *Panoramic Screenshots
+The design is the *Play Store* page of the Figma file (reasoning in *Panoramic Screenshots
 0.3*). These scripts produce the files, since Figma cannot be driven from a build.
 
 ## The source: `store_listing.xml`
