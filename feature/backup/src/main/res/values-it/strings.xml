@@ -4,7 +4,6 @@
     <string name="yes">Sì</string>
     <string name="no">No</string>
     <string name="none">Niente</string>
-    <string name="no_file_picker">Questo dispositivo non ha app per scegliere i file</string>
     <string name="backup_by_hand">Manuale</string>
     <string name="backup_now">Esegui backup ora</string>
     <string name="backup_now_desc">Salva una copia dove preferisci</string>
@@ -30,7 +29,6 @@
     <string name="backup_writing">Salvataggio dei documenti</string>
     <string name="backup_verifying">Verifica del backup</string>
     <string name="backup_restoring">Ripristino dei documenti</string>
-    <string name="progress_of">%1$d di %2$d</string>
     <string name="backup_created">Backup eseguito e verificato</string>
     <string name="backup_created_without_files">Backup eseguito. Documenti il cui file mancava già: %1$d</string>
     <string name="backup_failed">Impossibile eseguire il backup</string>

@@ -4,7 +4,6 @@
     <string name="yes">Ja</string>
     <string name="no">Nee</string>
     <string name="none">Niets</string>
-    <string name="no_file_picker">Dit apparaat heeft geen app om bestanden te kiezen</string>
     <string name="backup_by_hand">Handmatig</string>
     <string name="backup_now">Nu een back-up maken</string>
     <string name="backup_now_desc">Sla een kopie op waar u wilt</string>
@@ -30,7 +29,6 @@
     <string name="backup_writing">Documenten worden opgeslagen</string>
     <string name="backup_verifying">De back-up wordt gecontroleerd</string>
     <string name="backup_restoring">Documenten worden teruggezet</string>
-    <string name="progress_of">%1$d van %2$d</string>
     <string name="backup_created">Back-up gemaakt en gecontroleerd</string>
     <string name="backup_created_without_files">Back-up gemaakt. Documenten waarvan het bestand al ontbrak: %1$d</string>
     <string name="backup_failed">De back-up kon niet worden gemaakt</string>

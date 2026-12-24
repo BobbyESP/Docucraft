@@ -45,4 +45,6 @@
     <string name="icon_heart">Heart</string>
     <string name="icon_star">Star</string>
     <string name="doc_file_not_found">File not found</string>
+    <string name="no_file_picker">This device has no app to choose files with</string>
+    <string name="progress_of">%1$d of %2$d</string>
 </resources>

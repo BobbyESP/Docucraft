@@ -36,6 +36,9 @@ import com.bobbyesp.docucraft.library.domain.backup.AutomaticBackupFailure
 import com.bobbyesp.docucraft.library.domain.backup.BackupFrequency
 import com.bobbyesp.docucraft.library.domain.backup.BackupProgress
 import com.bobbyesp.docucraft.library.domain.backup.WrittenBackup
+import com.bobbyesp.docucraft.library.ui.work.NoticeCard
+import com.bobbyesp.docucraft.library.ui.work.ProgressCard
+import com.bobbyesp.docucraft.library.ui.work.WorkScaffold
 
 /** Making a backup, going to restore one, and how the automatic one works. */
 @Composable
@@ -54,7 +57,7 @@ fun BackupScreen(
 ) {
     val automatic = state.automatic
 
-    BackupScaffold(
+    WorkScaffold(
         title = stringResource(DesignsystemR.string.backup),
         subtitle = stringResource(DesignsystemR.string.backup_desc),
         onBack = onBack,
@@ -64,7 +67,9 @@ fun BackupScreen(
         if (state.creation != null) {
             item(key = "progress", contentType = "progress") {
                 ProgressCard(
-                    progress = state.creation,
+                    title = stringResource(state.creation.step.label),
+                    done = state.creation.done,
+                    total = state.creation.total,
                     onCancel = onCancelBackup,
                     modifier =
                         Modifier.settingsContentWidth()
