@@ -50,4 +50,5 @@
     <string name="folder_delete_with_contents">Auch den Inhalt löschen</string>
     <string name="folder_delete_with_contents_note">Die darin liegenden Ordner werden ebenfalls gelöscht, und alle ihre Dokumente wandern in den Papierkorb.</string>
     <string name="folder_deleted_with_contents">Ordner gelöscht. Seine Dokumente sind im Papierkorb</string>
+    <string name="selection_tags_desc">Tippen Sie auf ein Tag, um es allen %1$d Dokumenten zuzuweisen oder es zu entfernen, wenn alle es haben.</string>
 </resources>

@@ -8,15 +8,18 @@ import com.bobbyesp.docucraft.core.navigation.keys.AboutSettings
 import com.bobbyesp.docucraft.core.navigation.keys.AppearanceSettings
 import com.bobbyesp.docucraft.core.navigation.keys.BackupSettings
 import com.bobbyesp.docucraft.core.navigation.keys.DeleteDocument
+import com.bobbyesp.docucraft.core.navigation.keys.DeleteSelection
 import com.bobbyesp.docucraft.core.navigation.keys.DocumentActions
 import com.bobbyesp.docucraft.core.navigation.keys.DocumentViewerSettings
 import com.bobbyesp.docucraft.core.navigation.keys.EditDocument
 import com.bobbyesp.docucraft.core.navigation.keys.ImportDocuments
+import com.bobbyesp.docucraft.core.navigation.keys.MoveToFolder
 import com.bobbyesp.docucraft.core.navigation.keys.PdfViewer
 import com.bobbyesp.docucraft.core.navigation.keys.RestoreBackup
 import com.bobbyesp.docucraft.core.navigation.keys.RestoreConflict
 import com.bobbyesp.docucraft.core.navigation.keys.RestoreConflicts
 import com.bobbyesp.docucraft.core.navigation.keys.ScanningSettings
+import com.bobbyesp.docucraft.core.navigation.keys.SelectionTags
 import com.bobbyesp.docucraft.core.navigation.keys.Settings
 import com.bobbyesp.docucraft.feature.home.navigation.Home
 import com.bobbyesp.docucraft.feature.pdfviewer.domain.model.ViewerDocumentRef
@@ -103,6 +106,9 @@ class NavKeySerializationTest {
                 DocumentActions(documentUuid = "uuid"),
                 EditDocument(documentUuid = "uuid"),
                 DeleteDocument(documentUuid = "uuid"),
+                DeleteSelection,
+                SelectionTags,
+                MoveToFolder(isSelection = true),
                 Settings,
                 AppearanceSettings,
                 ScanningSettings,

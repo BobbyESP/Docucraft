@@ -50,4 +50,5 @@
     <string name="folder_delete_with_contents">Удалить и её содержимое</string>
     <string name="folder_delete_with_contents_note">Вложенные папки тоже удаляются, а все документы в них отправляются в корзину.</string>
     <string name="folder_deleted_with_contents">Папка удалена. Её документы в корзине</string>
+    <string name="selection_tags_desc">Нажмите на тег, чтобы добавить его ко всем выбранным документам (%1$d) или убрать, если он есть у всех.</string>
 </resources>

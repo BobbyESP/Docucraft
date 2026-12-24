@@ -22,6 +22,8 @@ import com.bobbyesp.docucraft.library.domain.FilterOptions
 import com.bobbyesp.docucraft.library.domain.model.Document
 import com.bobbyesp.docucraft.library.domain.model.RecentDocument
 import com.bobbyesp.docucraft.library.domain.repository.TagsRepository
+import com.bobbyesp.docucraft.library.domain.selection.DocumentSelection
+import com.bobbyesp.docucraft.library.domain.selection.SelectionPlace
 import com.bobbyesp.docucraft.library.domain.usecase.ObserveDocumentsUseCase
 import com.bobbyesp.docucraft.library.domain.usecase.ObserveHomeSectionsUseCase
 import com.bobbyesp.docucraft.library.domain.usecase.ObserveLibraryUseCase
@@ -50,6 +52,7 @@ class HomeViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val documentScanner: DocumentScanner,
     private val scanRequests: ScanRequestBus,
+    private val selection: DocumentSelection,
     private val observeDocumentsUseCase: ObserveDocumentsUseCase,
     private val observeRecentDocumentsUseCase: ObserveRecentDocumentsUseCase,
     private val observeLibraryUseCase: ObserveLibraryUseCase,
@@ -192,6 +195,7 @@ class HomeViewModel(
                 sendUiEvent(UiEvent.ShowMessage(message, NotificationType.Error))
             }
             .collect { (sorted, recent, hasDocuments) ->
+                selection.retain(SelectionPlace.Library, sorted.map { it.uuid })
                 setState {
                     copy(
                         visibleDocuments = sorted,

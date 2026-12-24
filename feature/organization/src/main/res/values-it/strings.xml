@@ -50,4 +50,5 @@
     <string name="folder_delete_with_contents">Elimina anche il contenuto</string>
     <string name="folder_delete_with_contents_note">Vengono eliminate anche le cartelle al suo interno, e tutti i loro documenti vanno nel cestino.</string>
     <string name="folder_deleted_with_contents">Cartella eliminata. I suoi documenti sono nel cestino</string>
+    <string name="selection_tags_desc">Tocca un\'etichetta per metterla sui %1$d documenti o per toglierla quando ce l\'hanno tutti.</string>
 </resources>

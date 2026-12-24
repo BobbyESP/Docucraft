@@ -65,12 +65,18 @@ import com.bobbyesp.docucraft.core.designsystem.util.contentRevealTransform
 import com.bobbyesp.docucraft.feature.organization.R
 import com.bobbyesp.docucraft.library.domain.model.Folder
 import com.bobbyesp.docucraft.library.domain.model.LabelColor
+import com.bobbyesp.docucraft.library.ui.R as LibraryR
 import com.bobbyesp.docucraft.library.ui.card.ScannedDocumentListItem
 import com.bobbyesp.docucraft.library.ui.list.SortMenu
 import com.bobbyesp.docucraft.library.ui.list.rememberFabExpansionState
 import com.bobbyesp.docucraft.library.ui.organization.FolderListItem
 import com.bobbyesp.docucraft.library.ui.organization.LabelColorTheme
 import com.bobbyesp.docucraft.library.ui.preview.DocumentPreviewData
+import com.bobbyesp.docucraft.library.ui.selection.DocumentSelectionUi
+import com.bobbyesp.docucraft.library.ui.selection.SelectAllButton
+import com.bobbyesp.docucraft.library.ui.selection.SelectionCloseButton
+import com.bobbyesp.docucraft.library.ui.selection.SelectionIntent
+import com.bobbyesp.docucraft.library.ui.selection.SelectionToolbar
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
@@ -94,6 +100,7 @@ fun FolderContentsScreen(
     viewModel: FolderContentsViewModel,
     navigation: FolderContentsNavigation,
     modifier: Modifier = Modifier,
+    selection: DocumentSelectionUi = DocumentSelectionUi(),
     selectedDocumentId: String? = null,
 ) {
     val uiState by viewModel.state.collectAsStateWithLifecycle()
@@ -114,6 +121,7 @@ fun FolderContentsScreen(
             onAction = viewModel::onSendIntent,
             navigation = navigation,
             modifier = modifier,
+            selection = selection,
             selectedDocumentId = selectedDocumentId,
         )
     }
@@ -135,6 +143,7 @@ fun FolderContentsContent(
     onAction: (FolderContentsIntent) -> Unit,
     navigation: FolderContentsNavigation,
     modifier: Modifier = Modifier,
+    selection: DocumentSelectionUi = DocumentSelectionUi(),
     selectedDocumentId: String? = null,
 ) {
     val listState = rememberLazyListState()
@@ -160,7 +169,10 @@ fun FolderContentsContent(
                 .nestedScroll(fabExpansion.nestedScrollConnection),
         topBar = {
             FrostedLargeTopAppBar(
-                title = folder?.name ?: stringResource(DesignsystemR.string.folders),
+                title =
+                    if (selection.isActive)
+                        stringResource(LibraryR.string.selected, selection.count)
+                    else folder?.name ?: stringResource(DesignsystemR.string.folders),
                 // Where the folder is, which its name alone does not say two levels down.
                 subtitle =
                     uiState.path
@@ -171,6 +183,10 @@ fun FolderContentsContent(
                 scrollBehavior = scrollBehavior,
                 hazeState = hazeState,
                 navigationIcon = {
+                    if (selection.isActive) {
+                        SelectionCloseButton(selection)
+                        return@FrostedLargeTopAppBar
+                    }
                     IconButton(onClick = navigation.onBack, shapes = IconButtonDefaults.shapes()) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
@@ -179,6 +195,14 @@ fun FolderContentsContent(
                     }
                 },
                 actions = {
+                    if (selection.isActive) {
+                        SelectAllButton(
+                            selection = selection,
+                            documentUuids = { uiState.documents.map { it.uuid } },
+                            total = uiState.documents.size,
+                        )
+                        return@FrostedLargeTopAppBar
+                    }
                     IconButton(
                         onClick = navigation.onImport,
                         shapes = IconButtonDefaults.shapes(),
@@ -234,67 +258,78 @@ fun FolderContentsContent(
         floatingActionButton = {
             NewFolderButton(
                 // The empty state carries its own button.
-                visible = uiState.canCreateFolder && page == FolderPage.Contents,
+                visible =
+                    uiState.canCreateFolder && page == FolderPage.Contents && !selection.isActive,
                 expanded = fabExpansion.isExpanded,
                 onClick = navigation.onCreateFolder,
                 hazeState = hazeState,
             )
         },
     ) { padding ->
-        AnimatedContent(
-            modifier = Modifier.fillMaxSize().hazeSource(hazeState),
-            targetState = page,
-            transitionSpec = { motionScheme.contentRevealTransform() },
-            label = "FolderPage",
-        ) { targetPage ->
-            val centered = Modifier.fillMaxSize().padding(padding)
-            when (targetPage) {
-                FolderPage.Loading ->
-                    Box(modifier = centered, contentAlignment = Alignment.Center) {
-                        LoadingIndicator()
-                    }
+        Box(modifier = Modifier.fillMaxSize()) {
+            AnimatedContent(
+                modifier = Modifier.fillMaxSize().hazeSource(hazeState),
+                targetState = page,
+                transitionSpec = { motionScheme.contentRevealTransform() },
+                label = "FolderPage",
+            ) { targetPage ->
+                val centered = Modifier.fillMaxSize().padding(padding)
+                when (targetPage) {
+                    FolderPage.Loading ->
+                        Box(modifier = centered, contentAlignment = Alignment.Center) {
+                            LoadingIndicator()
+                        }
 
-                FolderPage.Empty ->
-                    Box(modifier = centered, contentAlignment = Alignment.Center) {
-                        ScreenPlaceholderCard(
-                            modifier = Modifier.padding(24.dp),
-                            title =
-                                stringResource(
-                                    if (uiState.isRoot) R.string.folders_none_title
-                                    else R.string.folder_empty_title
+                    FolderPage.Empty ->
+                        Box(modifier = centered, contentAlignment = Alignment.Center) {
+                            ScreenPlaceholderCard(
+                                modifier = Modifier.padding(24.dp),
+                                title =
+                                    stringResource(
+                                        if (uiState.isRoot) R.string.folders_none_title
+                                        else R.string.folder_empty_title
+                                    ),
+                                description =
+                                    stringResource(
+                                        if (uiState.isRoot) R.string.folders_none_desc
+                                        else R.string.folder_empty_desc
+                                    ),
+                                icon = Icons.Rounded.FolderOpen,
+                                actionText =
+                                    stringResource(DesignsystemR.string.folder_new).takeIf {
+                                        uiState.canCreateFolder
+                                    },
+                                iconAction = Icons.Rounded.CreateNewFolder,
+                                onAction = navigation.onCreateFolder,
+                            )
+                        }
+
+                    FolderPage.Contents ->
+                        FolderContentsList(
+                            uiState = uiState,
+                            onAction = onAction,
+                            navigation = navigation,
+                            selection = selection,
+                            listState = listState,
+                            selectedDocumentId = selectedDocumentId,
+                            contentPadding =
+                                PaddingValues(
+                                    start = padding.calculateStartPadding(layoutDirection),
+                                    top = padding.calculateTopPadding() + 8.dp,
+                                    end = padding.calculateEndPadding(layoutDirection),
+                                    bottom = padding.calculateBottomPadding() + FabClearance,
                                 ),
-                            description =
-                                stringResource(
-                                    if (uiState.isRoot) R.string.folders_none_desc
-                                    else R.string.folder_empty_desc
-                                ),
-                            icon = Icons.Rounded.FolderOpen,
-                            actionText =
-                                stringResource(DesignsystemR.string.folder_new).takeIf {
-                                    uiState.canCreateFolder
-                                },
-                            iconAction = Icons.Rounded.CreateNewFolder,
-                            onAction = navigation.onCreateFolder,
+                            hazeState = hazeState,
                         )
-                    }
-
-                FolderPage.Contents ->
-                    FolderContentsList(
-                        uiState = uiState,
-                        onAction = onAction,
-                        navigation = navigation,
-                        listState = listState,
-                        selectedDocumentId = selectedDocumentId,
-                        contentPadding =
-                            PaddingValues(
-                                start = padding.calculateStartPadding(layoutDirection),
-                                top = padding.calculateTopPadding() + 8.dp,
-                                end = padding.calculateEndPadding(layoutDirection),
-                                bottom = padding.calculateBottomPadding() + FabClearance,
-                            ),
-                        hazeState = hazeState,
-                    )
+                }
             }
+            SelectionToolbar(
+                selection = selection,
+                hazeState = hazeState,
+                modifier =
+                    Modifier.align(Alignment.BottomCenter)
+                        .padding(bottom = padding.calculateBottomPadding() + 16.dp),
+            )
         }
     }
 }
@@ -306,6 +341,7 @@ private fun FolderContentsList(
     uiState: FolderContentsUiState,
     onAction: (FolderContentsIntent) -> Unit,
     navigation: FolderContentsNavigation,
+    selection: DocumentSelectionUi,
     listState: LazyListState,
     selectedDocumentId: String?,
     contentPadding: PaddingValues,
@@ -384,7 +420,12 @@ private fun FolderContentsList(
                             index = index,
                             count = documents.size,
                         ),
-                    selected = document.uuid == selectedDocumentId,
+                    // Selecting takes over the mark of the document that is open beside the list.
+                    selected =
+                        if (selection.isActive) document.uuid in selection.state.selected
+                        else document.uuid == selectedDocumentId,
+                    isSelecting = selection.isActive,
+                    onSelect = { selection.onIntent(SelectionIntent.Toggle(document.uuid)) },
                     fileMissing = document.uuid in uiState.notFoundUuids,
                     onItemClick = navigation.onOpenDocument,
                     onItemLongClick = { navigation.onOpenDocumentActions(document.uuid) },

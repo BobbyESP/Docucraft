@@ -37,10 +37,10 @@ sheet or a dialog, or a way into the app from outside. Code: `:core:navigation`,
   |---|---|---|---|
   | `:feature:home` | `HomeKey.kt` | `Home` | `:feature:home` |
   | `:core:navigation` | `DocumentSearchKey.kt` | `DocumentSearch` | `:feature:search` |
-  | `:core:navigation` | `DocumentActionKeys.kt` | `DocumentActions`, `EditDocument`, `DeleteDocument` | `:feature:document-actions` |
+  | `:core:navigation` | `DocumentActionKeys.kt` | `DocumentActions`, `EditDocument`, `DeleteDocument`, `DeleteSelection` | `:feature:document-actions` |
   | `:core:navigation` | `ScanKeys.kt` | `ReviewScan` | `:feature:scan` |
   | `:core:navigation` | `BinKeys.kt` | `Bin`, `BinDocumentActions`, `DeleteForever`, `EmptyBin` | `:feature:bin` |
-  | `:core:navigation` | `OrganizationKeys.kt` | `FolderContents`, `FolderEditor`, `FolderActions`, `DeleteFolder`, `MoveToFolder`, `DocumentTags`, `ManageTags`, `TagEditor`, `DeleteTag` | `:feature:organization` |
+  | `:core:navigation` | `OrganizationKeys.kt` | `FolderContents`, `FolderEditor`, `FolderActions`, `DeleteFolder`, `MoveToFolder`, `DocumentTags`, `SelectionTags`, `ManageTags`, `TagEditor`, `DeleteTag` | `:feature:organization` |
   | `:core:navigation` | `PdfViewerKey.kt` | `PdfViewer`, the one other features open | `:feature:pdfviewer` |
   | `:feature:pdfviewer` | `ViewerKeys.kt` | `ExternalPdfViewer`, `PdfDocumentDetails`, `SaveCopyToLibrary`, `GoToPage` | `:feature:pdfviewer` |
   | `:core:navigation` | `SettingsKeys.kt` | `Settings`, `AppearanceSettings`, `ScanningSettings`, `DocumentViewerSettings`, `AboutSettings` | `:feature:settings` |

@@ -7,6 +7,8 @@ import androidx.lifecycle.SavedStateHandle
 import com.bobbyesp.docucraft.core.domain.StringProvider
 import com.bobbyesp.docucraft.library.domain.SortOption
 import com.bobbyesp.docucraft.library.domain.model.FolderIcon
+import com.bobbyesp.docucraft.library.domain.selection.DocumentSelection
+import com.bobbyesp.docucraft.library.domain.selection.SelectionPlace
 import com.bobbyesp.docucraft.library.domain.usecase.FolderDepth
 import com.bobbyesp.docucraft.library.domain.usecase.ObserveNotFoundDocumentsUseCase
 import com.bobbyesp.docucraft.library.domain.usecase.ProcessDocumentsUseCase
@@ -42,6 +44,7 @@ class FolderViewModelsTest {
     private val testDispatcher = StandardTestDispatcher()
     private val stringProvider: StringProvider = mockk(relaxed = true)
     private val activity = FakeDocumentActivityRepository()
+    private val selection = DocumentSelection()
 
     @Before
     fun setUp() {
@@ -59,6 +62,7 @@ class FolderViewModelsTest {
             folders = folders,
             processDocuments = ProcessDocumentsUseCase(),
             observeNotFoundDocuments = ObserveNotFoundDocumentsUseCase(activity),
+            selection = selection,
             defaultDispatcher = testDispatcher,
         )
 
@@ -79,13 +83,17 @@ class FolderViewModelsTest {
         folders: FakeFoldersRepository,
         documentUuid: String? = null,
         folderUuid: String? = null,
+        isSelection: Boolean = false,
     ) =
         MoveToFolderViewModel(
             documentUuid = documentUuid,
             movedFolderUuid = folderUuid,
+            isSelection = isSelection,
+            selection = selection,
             savedStateHandle = SavedStateHandle(),
             folders = folders,
             stringProvider = stringProvider,
+            analytics = mockk(relaxed = true),
         )
 
     private fun <T> TestScope.collect(flow: kotlinx.coroutines.flow.Flow<T>): List<T> {
@@ -311,6 +319,72 @@ class FolderViewModelsTest {
 
             assertEquals("a", folders.documentFolders.value["doc"])
             assertEquals(listOf<MoveToFolderEffect>(MoveToFolderEffect.Close), effects)
+        }
+
+    @Test
+    fun `the documents selected in a folder move together, and the selection ends`() =
+        runTest(testDispatcher) {
+            val folders =
+                FakeFoldersRepository(
+                    folders = listOf(testFolder("a"), testFolder("b")),
+                    documents = listOf(testDocument("one"), testDocument("two"), testDocument("x")),
+                    documentFolders = mapOf("one" to "a", "two" to "a", "x" to "a"),
+                )
+            selection.select(SelectionPlace.Folder("a"), listOf("one", "two"))
+            val viewModel = move(folders, isSelection = true)
+            advanceUntilIdle()
+            assertEquals("a", viewModel.state.value.location?.uuid)
+            assertFalse(viewModel.state.value.canMoveHere)
+
+            viewModel.onSendIntent(MoveToFolderIntent.Browse("b"))
+            advanceUntilIdle()
+            viewModel.onSendIntent(MoveToFolderIntent.MoveHere)
+            advanceUntilIdle()
+
+            assertEquals(
+                mapOf("one" to "b", "two" to "b", "x" to "a"),
+                folders.documentFolders.value,
+            )
+            assertNull(selection.current.value)
+        }
+
+    // They may each be in a folder of its own, so the root is a change for some of them.
+    @Test
+    fun `the documents selected in Home can move to the root`() =
+        runTest(testDispatcher) {
+            selection.select(SelectionPlace.Library, listOf("one"))
+
+            val viewModel = move(FakeFoldersRepository(), isSelection = true)
+            advanceUntilIdle()
+
+            assertTrue(viewModel.state.value.canMoveHere)
+        }
+
+    @Test
+    fun `the picker has nothing to move once the selection is gone`() =
+        runTest(testDispatcher) {
+            assertTrue(
+                move(FakeFoldersRepository(), isSelection = true).state.value.isNothingToMove
+            )
+        }
+
+    @Test
+    fun `a document that leaves the folder leaves its selection`() =
+        runTest(testDispatcher) {
+            val folders =
+                FakeFoldersRepository(
+                    folders = listOf(testFolder("a")),
+                    documents = listOf(testDocument("one"), testDocument("two")),
+                    documentFolders = mapOf("one" to "a", "two" to "a"),
+                )
+            contents(folders, "a")
+            selection.select(SelectionPlace.Folder("a"), listOf("one", "two"))
+            advanceUntilIdle()
+
+            folders.moveDocuments(listOf("one"), null)
+            advanceUntilIdle()
+
+            assertEquals(setOf("two"), selection.current.value?.uuids)
         }
 
     @Test

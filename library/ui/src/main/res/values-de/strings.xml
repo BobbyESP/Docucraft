@@ -45,4 +45,8 @@
     <string name="doc_file_not_found">Datei nicht gefunden</string>
     <string name="no_file_picker">Auf diesem Gerät gibt es keine App zur Dateiauswahl</string>
     <string name="progress_of">%1$d von %2$d</string>
+    <string name="select">Auswählen</string>
+    <string name="selected">%1$d ausgewählt</string>
+    <string name="selection_close">Auswahl beenden</string>
+    <string name="tag_on_some">Bei einigen</string>
 </resources>

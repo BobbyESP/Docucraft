@@ -15,6 +15,7 @@ val homeViewModels = module {
             savedStateHandle = get(),
             documentScanner = get(),
             scanRequests = get(),
+            selection = get(),
             observeDocumentsUseCase = get(),
             observeRecentDocumentsUseCase = get(),
             observeLibraryUseCase = get(),

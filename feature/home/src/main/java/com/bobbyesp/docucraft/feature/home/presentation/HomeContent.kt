@@ -127,6 +127,7 @@ import com.bobbyesp.docucraft.library.domain.model.FolderIcon
 import com.bobbyesp.docucraft.library.domain.model.RecentDocument
 import com.bobbyesp.docucraft.library.domain.model.Tag
 import com.bobbyesp.docucraft.library.domain.model.labelColor
+import com.bobbyesp.docucraft.library.ui.R as LibraryR
 import com.bobbyesp.docucraft.library.ui.card.Measurements
 import com.bobbyesp.docucraft.library.ui.card.ScannedDocumentListItem
 import com.bobbyesp.docucraft.library.ui.list.SortMenu
@@ -137,6 +138,11 @@ import com.bobbyesp.docucraft.library.ui.organization.TagDot
 import com.bobbyesp.docucraft.library.ui.organization.TagFilterChip
 import com.bobbyesp.docucraft.library.ui.preview.DocumentPreviewData
 import com.bobbyesp.docucraft.library.ui.search.DocumentSearchBarButton
+import com.bobbyesp.docucraft.library.ui.selection.DocumentSelectionUi
+import com.bobbyesp.docucraft.library.ui.selection.SelectAllButton
+import com.bobbyesp.docucraft.library.ui.selection.SelectionCloseButton
+import com.bobbyesp.docucraft.library.ui.selection.SelectionIntent
+import com.bobbyesp.docucraft.library.ui.selection.SelectionToolbar
 import com.skydoves.landscapist.ImageOptions
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
@@ -175,6 +181,7 @@ fun HomeContent(
     onRestoreBackup: () -> Unit = {},
     onImport: () -> Unit = {},
     organization: HomeOrganizationActions = HomeOrganizationActions(),
+    selection: DocumentSelectionUi = DocumentSelectionUi(),
     selectedDocumentId: String? = null,
     actionsInTopBar: Boolean = false,
 ) {
@@ -197,11 +204,23 @@ fun HomeContent(
                 .nestedScroll(scanButtonExpansion.nestedScrollConnection),
         topBar = {
             FrostedLargeTopAppBar(
-                title = stringResource(id = DesignsystemR.string.app_name),
+                title =
+                    if (selection.isActive)
+                        stringResource(LibraryR.string.selected, selection.count)
+                    else stringResource(id = DesignsystemR.string.app_name),
                 isContentScrolled = listState.canScrollBackward,
                 scrollBehavior = scrollBehavior,
                 hazeState = hazeState,
+                navigationIcon = { if (selection.isActive) SelectionCloseButton(selection) },
                 actions = {
+                    if (selection.isActive) {
+                        SelectAllButton(
+                            selection = selection,
+                            documentUuids = { uiState.visibleDocuments.map { it.uuid } },
+                            total = uiState.visibleDocuments.size,
+                        )
+                        return@FrostedLargeTopAppBar
+                    }
                     if (actionsInTopBar && page == HomePage.Documents) {
                         TopBarDocumentActions(
                             isScanning = uiState.isScanning,
@@ -232,7 +251,7 @@ fun HomeContent(
             if (!actionsInTopBar) {
                 HomeBottomActions(
                     // The empty state carries its own scan button, and there is nothing to search.
-                    visible = page == HomePage.Documents,
+                    visible = page == HomePage.Documents && !selection.isActive,
                     isScanning = uiState.isScanning,
                     isScanButtonExpanded = scanButtonExpansion.isExpanded,
                     onOpenSearch = onOpenSearch,
@@ -242,61 +261,73 @@ fun HomeContent(
             }
         },
     ) { padding ->
-        AnimatedContent(
-            modifier = Modifier.fillMaxSize().hazeSource(hazeState),
-            targetState = page,
-            transitionSpec = { motionScheme.contentRevealTransform() },
-            label = "HomePage",
-        ) { targetPage ->
-            val centered = Modifier.fillMaxSize().padding(padding)
-            when (targetPage) {
-                HomePage.Loading ->
-                    Box(modifier = centered, contentAlignment = Alignment.Center) {
-                        LoadingIndicator()
-                    }
+        Box(modifier = Modifier.fillMaxSize()) {
+            AnimatedContent(
+                modifier = Modifier.fillMaxSize().hazeSource(hazeState),
+                targetState = page,
+                transitionSpec = { motionScheme.contentRevealTransform() },
+                label = "HomePage",
+            ) { targetPage ->
+                val centered = Modifier.fillMaxSize().padding(padding)
+                when (targetPage) {
+                    HomePage.Loading ->
+                        Box(modifier = centered, contentAlignment = Alignment.Center) {
+                            LoadingIndicator()
+                        }
 
-                HomePage.Error ->
-                    Box(modifier = centered, contentAlignment = Alignment.Center) {
-                        ErrorContent(errorMessage = uiState.errorMessage)
-                    }
+                    HomePage.Error ->
+                        Box(modifier = centered, contentAlignment = Alignment.Center) {
+                            ErrorContent(errorMessage = uiState.errorMessage)
+                        }
 
-                HomePage.Empty ->
-                    Box(
-                        // Taller than a phone held sideways.
-                        modifier =
-                            Modifier.fillMaxSize()
-                                .verticalScroll(rememberScrollState())
-                                .padding(padding),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        EmptyStateScreen(
-                            onScanDocument = { onAction(HomeIntent.LaunchScanner) },
-                            onRestoreBackup = onRestoreBackup,
-                            onImport = onImport,
+                    HomePage.Empty ->
+                        Box(
+                            // Taller than a phone held sideways.
+                            modifier =
+                                Modifier.fillMaxSize()
+                                    .verticalScroll(rememberScrollState())
+                                    .padding(padding),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            EmptyStateScreen(
+                                onScanDocument = { onAction(HomeIntent.LaunchScanner) },
+                                onRestoreBackup = onRestoreBackup,
+                                onImport = onImport,
+                            )
+                        }
+
+                    HomePage.Documents -> {
+                        val bottomClearance =
+                            if (actionsInTopBar && !selection.isActive) 16.dp
+                            else BottomActionsClearance
+                        DocumentsPage(
+                            uiState = uiState,
+                            onAction = onAction,
+                            organization = organization,
+                            selection = selection,
+                            onOpenDocument = onOpenDocument,
+                            onOpenDocumentActions = onOpenDocumentActions,
+                            listState = listState,
+                            selectedDocumentId = selectedDocumentId,
+                            contentPadding =
+                                PaddingValues(
+                                    start = padding.calculateStartPadding(layoutDirection),
+                                    top = padding.calculateTopPadding() + 8.dp,
+                                    end = padding.calculateEndPadding(layoutDirection),
+                                    bottom = padding.calculateBottomPadding() + bottomClearance,
+                                ),
+                            hazeState = hazeState,
                         )
                     }
-
-                HomePage.Documents -> {
-                    val bottomClearance = if (actionsInTopBar) 16.dp else BottomActionsClearance
-                    DocumentsPage(
-                        uiState = uiState,
-                        onAction = onAction,
-                        organization = organization,
-                        onOpenDocument = onOpenDocument,
-                        onOpenDocumentActions = onOpenDocumentActions,
-                        listState = listState,
-                        selectedDocumentId = selectedDocumentId,
-                        contentPadding =
-                            PaddingValues(
-                                start = padding.calculateStartPadding(layoutDirection),
-                                top = padding.calculateTopPadding() + 8.dp,
-                                end = padding.calculateEndPadding(layoutDirection),
-                                bottom = padding.calculateBottomPadding() + bottomClearance,
-                            ),
-                        hazeState = hazeState,
-                    )
                 }
             }
+            SelectionToolbar(
+                selection = selection,
+                hazeState = hazeState,
+                modifier =
+                    Modifier.align(Alignment.BottomCenter)
+                        .padding(bottom = padding.calculateBottomPadding() + 16.dp),
+            )
         }
     }
 }
@@ -475,6 +506,7 @@ private fun DocumentsPage(
     uiState: HomeUiState,
     onAction: (HomeIntent) -> Unit,
     organization: HomeOrganizationActions,
+    selection: DocumentSelectionUi,
     onOpenDocument: (String) -> Unit,
     onOpenDocumentActions: (String) -> Unit,
     listState: LazyListState,
@@ -617,7 +649,14 @@ private fun DocumentsPage(
                         index = index,
                         count = documents.size,
                     ),
-                selected = scannedDocument.uuid == selectedDocumentId,
+                // Selecting takes over the mark of the document that is open beside the list.
+                selected =
+                    if (selection.isActive) scannedDocument.uuid in selection.state.selected
+                    else scannedDocument.uuid == selectedDocumentId,
+                isSelecting = selection.isActive,
+                onSelect = {
+                    selection.onIntent(SelectionIntent.Toggle(scannedDocument.uuid))
+                },
                 fileMissing = scannedDocument.uuid in uiState.notFoundUuids,
                 onItemClick = onOpenDocument,
                 onItemLongClick = { onOpenDocumentActions(scannedDocument.uuid) },

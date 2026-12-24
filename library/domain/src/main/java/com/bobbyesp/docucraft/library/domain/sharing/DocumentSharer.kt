@@ -5,7 +5,9 @@ package com.bobbyesp.docucraft.library.domain.sharing
 
 import com.bobbyesp.scanner.ContentRef
 
-/** Hands a document to whatever the user picks to receive it. */
-fun interface DocumentSharer {
+/** Hands documents to whatever the user picks to receive them. */
+interface DocumentSharer {
     fun share(document: ContentRef)
+
+    fun shareAll(documents: List<ContentRef>)
 }

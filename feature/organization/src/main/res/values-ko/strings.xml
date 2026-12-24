@@ -50,4 +50,5 @@
     <string name="folder_delete_with_contents">폴더의 내용도 삭제</string>
     <string name="folder_delete_with_contents_note">안에 있는 폴더도 삭제되며, 그 안의 모든 문서는 휴지통으로 이동합니다.</string>
     <string name="folder_deleted_with_contents">폴더가 삭제되었습니다. 문서는 휴지통에 있습니다</string>
+    <string name="selection_tags_desc">태그를 탭하면 문서 %1$d개 모두에 추가되고, 모두에 있으면 제거됩니다.</string>
 </resources>

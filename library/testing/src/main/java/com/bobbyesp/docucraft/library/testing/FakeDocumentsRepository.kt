@@ -86,6 +86,12 @@ class FakeDocumentsRepository(
         }
     }
 
+    override suspend fun setFavorite(uuids: List<String>, favorite: Boolean) = uuids.forEach {
+        setFavorite(it, favorite)
+    }
+
+    override suspend fun moveToBin(uuids: List<String>): Int = uuids.count { moveToBin(it) }
+
     /** When each document of the bin went there, by uuid. The clock is [now]. */
     var now = 1_000L
 

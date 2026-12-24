@@ -9,6 +9,8 @@ import com.bobbyesp.docucraft.library.domain.SortOption
 import com.bobbyesp.docucraft.library.domain.model.Document
 import com.bobbyesp.docucraft.library.domain.model.Folder
 import com.bobbyesp.docucraft.library.domain.repository.FoldersRepository
+import com.bobbyesp.docucraft.library.domain.selection.DocumentSelection
+import com.bobbyesp.docucraft.library.domain.selection.SelectionPlace
 import com.bobbyesp.docucraft.library.domain.usecase.FolderDepth
 import com.bobbyesp.docucraft.library.domain.usecase.ObserveNotFoundDocumentsUseCase
 import com.bobbyesp.docucraft.library.domain.usecase.ProcessDocumentsUseCase
@@ -62,6 +64,7 @@ class FolderContentsViewModel(
     private val folders: FoldersRepository,
     private val processDocuments: ProcessDocumentsUseCase,
     private val observeNotFoundDocuments: ObserveNotFoundDocumentsUseCase,
+    private val selection: DocumentSelection,
     private val defaultDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) :
     BaseViewModel<FolderContentsIntent, FolderContentsUiState, FolderContentsEffect>(
@@ -106,6 +109,10 @@ class FolderContentsViewModel(
                 .collect { state ->
                     if (state != null) {
                         wasLoaded = true
+                        selection.retain(
+                            SelectionPlace.Folder(folderUuid),
+                            state.documents.map { it.uuid },
+                        )
                         setState { state }
                     } else if (wasLoaded) {
                         sendEffect(FolderContentsEffect.Close)

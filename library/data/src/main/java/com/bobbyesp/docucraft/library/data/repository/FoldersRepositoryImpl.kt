@@ -5,6 +5,7 @@ package com.bobbyesp.docucraft.library.data.repository
 
 import androidx.room.withTransaction
 import com.bobbyesp.docucraft.library.data.db.DocumentsDatabase
+import com.bobbyesp.docucraft.library.data.db.MaxValuesPerStatement
 import com.bobbyesp.docucraft.library.data.db.dao.FolderDao
 import com.bobbyesp.docucraft.library.data.db.dao.FolderRow
 import com.bobbyesp.docucraft.library.data.db.entity.FolderEntity
@@ -223,7 +224,10 @@ class FoldersRepositoryImpl(
             if (folderUuid == null) null
             else folderDao.byUuid(folderUuid)?.id ?: return@withTransaction FolderChange.NotFound
 
-        folderDao.moveDocuments(documentUuids, folderId, updatedAt = now())
+        val movedAt = now()
+        for (some in documentUuids.chunked(MaxValuesPerStatement)) {
+            folderDao.moveDocuments(some, folderId, updatedAt = movedAt)
+        }
         FolderChange.Done
     }
 

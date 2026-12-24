@@ -12,4 +12,5 @@
     <string name="doc_bin_confirmation">“%1$s”将移到回收站。</string>
     <string name="doc_bin_note">它会在那里保留 %1$d 天，在此之前可以恢复。</string>
     <string name="doc_moved_to_bin">已移到回收站</string>
+    <string name="selection_bin_confirmation">将移到回收站的文档：%1$d</string>
 </resources>

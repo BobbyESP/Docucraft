@@ -50,4 +50,5 @@
     <string name="folder_delete_with_contents">Excluir também o conteúdo</string>
     <string name="folder_delete_with_contents_note">As pastas dentro dela também são excluídas, e todos os documentos nelas vão para a lixeira.</string>
     <string name="folder_deleted_with_contents">Pasta excluída. Os documentos dela estão na lixeira</string>
+    <string name="selection_tags_desc">Toque em uma etiqueta para colocá-la nos %1$d documentos ou para tirá-la quando todos a tiverem.</string>
 </resources>

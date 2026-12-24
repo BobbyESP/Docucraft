@@ -40,6 +40,10 @@ object BinRetention {
 class MoveDocumentToBinUseCase(private val documents: DocumentsRepository) {
     /** @return Whether it went: `false` for a document that was already there, or is gone. */
     suspend operator fun invoke(documentUuid: String): Boolean = documents.moveToBin(documentUuid)
+
+    /** @return How many went. */
+    suspend operator fun invoke(documentUuids: List<String>): Int =
+        documents.moveToBin(documentUuids)
 }
 
 /**

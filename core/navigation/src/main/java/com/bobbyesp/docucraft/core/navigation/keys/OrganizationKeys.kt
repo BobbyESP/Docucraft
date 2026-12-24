@@ -25,12 +25,22 @@ data class FolderEditor(val folderUuid: String? = null, val parentUuid: String? 
 /** Confirming a folder's deletion. */
 @Serializable data class DeleteFolder(val folderUuid: String) : NavKey
 
-/** Choosing the folder a document, or a folder, goes into. One of the two is set. */
+/**
+ * Choosing the folder something goes into, which is one document, a folder, or the documents that
+ * are selected.
+ */
 @Serializable
-data class MoveToFolder(val documentUuid: String? = null, val folderUuid: String? = null) : NavKey
+data class MoveToFolder(
+    val documentUuid: String? = null,
+    val folderUuid: String? = null,
+    val isSelection: Boolean = false,
+) : NavKey
 
 /** The tags of one document. */
 @Serializable data class DocumentTags(val documentUuid: String) : NavKey
+
+/** The tags of the documents that are selected. */
+@Serializable data object SelectionTags : NavKey
 
 /** Every tag, to rename, color and delete them and to choose which have a section in Home. */
 @Serializable data object ManageTags : NavKey

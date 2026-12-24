@@ -88,6 +88,9 @@ class ObserveHomeSectionsUseCase(
 class SetDocumentFavoriteUseCase(private val documents: DocumentsRepository) {
     suspend operator fun invoke(documentUuid: String, favorite: Boolean) =
         documents.setFavorite(documentUuid, favorite)
+
+    suspend operator fun invoke(documentUuids: List<String>, favorite: Boolean) =
+        documents.setFavorite(documentUuids, favorite)
 }
 
 /**
@@ -171,9 +174,12 @@ class TagDocumentByNameUseCase(
     private val newUuid: () -> String = { UUID.randomUUID().toString() },
 ) {
     /** @return The tag, or `null` when [name] is empty. */
-    suspend operator fun invoke(documentUuid: String, name: String): Tag? {
+    suspend operator fun invoke(documentUuid: String, name: String): Tag? =
+        invoke(listOf(documentUuid), name)
+
+    suspend operator fun invoke(documentUuids: List<String>, name: String): Tag? {
         val tag = tags.getOrCreate(newUuid(), name) ?: return null
-        tags.tag(documentUuid, tag.uuid)
+        tags.tag(documentUuids, tag.uuid)
         return tag
     }
 }

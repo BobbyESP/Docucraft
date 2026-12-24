@@ -17,4 +17,5 @@
     <string name="doc_bin_confirmation">“%1$s” will go to the bin.</string>
     <string name="doc_bin_note">It stays there for %1$d days and can be restored until then.</string>
     <string name="doc_moved_to_bin">Moved to the bin</string>
+    <string name="selection_bin_confirmation">Documents that will go to the bin: %1$d</string>
 </resources>

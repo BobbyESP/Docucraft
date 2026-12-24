@@ -50,4 +50,5 @@
     <string name="folder_delete_with_contents">इसकी सामग्री भी हटाएं</string>
     <string name="folder_delete_with_contents_note">इसके अंदर के फ़ोल्डर भी हट जाते हैं, और उनके सभी दस्तावेज़ ट्रैश में चले जाते हैं।</string>
     <string name="folder_deleted_with_contents">फ़ोल्डर हटाया गया। इसके दस्तावेज़ ट्रैश में हैं</string>
+    <string name="selection_tags_desc">सभी %1$d दस्तावेज़ों पर टैग लगाने के लिए उस पर टैप करें, या जब सभी पर हो तो हटाने के लिए।</string>
 </resources>

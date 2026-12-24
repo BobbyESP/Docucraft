@@ -18,6 +18,7 @@ import com.bobbyesp.docucraft.library.domain.SortOption
 import com.bobbyesp.docucraft.library.domain.model.Document
 import com.bobbyesp.docucraft.library.domain.model.RecentDocument
 import com.bobbyesp.docucraft.library.domain.model.Tag
+import com.bobbyesp.docucraft.library.domain.selection.DocumentSelection
 import com.bobbyesp.docucraft.library.domain.usecase.ObserveDocumentsUseCase
 import com.bobbyesp.docucraft.library.domain.usecase.ObserveHomeSectionsUseCase
 import com.bobbyesp.docucraft.library.domain.usecase.ObserveLibraryUseCase
@@ -134,6 +135,7 @@ class HomeViewModelTest {
             savedStateHandle = savedState,
             documentScanner = documentScanner,
             scanRequests = scanRequests,
+            selection = DocumentSelection(),
             observeDocumentsUseCase = observeDocumentsUseCase,
             observeRecentDocumentsUseCase =
                 ObserveRecentDocumentsUseCase(FakeDocumentActivityRepository(recents)),

@@ -24,6 +24,7 @@ import com.bobbyesp.docucraft.feature.backup.presentation.AutomaticBackupNotice
 import com.bobbyesp.docucraft.feature.backup.presentation.backupSection
 import com.bobbyesp.docucraft.feature.bin.presentation.binSection
 import com.bobbyesp.docucraft.feature.documentactions.presentation.documentActionsSection
+import com.bobbyesp.docucraft.feature.documentactions.presentation.selectionActionsSection
 import com.bobbyesp.docucraft.feature.home.navigation.Home
 import com.bobbyesp.docucraft.feature.home.presentation.homeSection
 import com.bobbyesp.docucraft.feature.importing.presentation.importSection
@@ -80,6 +81,7 @@ fun EntryProviderScope<NavKey>.docucraftSections(navigator: Navigator, openDocum
     homeSection(navigator, selectedDocumentId = openDocumentId)
     documentSearchSection(navigator, selectedDocumentId = openDocumentId)
     documentActionsSection(navigator)
+    selectionActionsSection(navigator)
     foldersSection(navigator, selectedDocumentId = openDocumentId)
     tagsSection(navigator)
     binSection(navigator)

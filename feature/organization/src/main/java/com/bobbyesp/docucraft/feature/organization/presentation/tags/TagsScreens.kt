@@ -110,6 +110,7 @@ fun DocumentTagsForm(
     onAddByName: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    description: String = stringResource(R.string.document_tags_desc),
 ) {
     val hapticFeedback = LocalHapticFeedback.current
     val wanted = normalizedNameOf(query)
@@ -125,7 +126,7 @@ fun DocumentTagsForm(
         icon = Icons.AutoMirrored.Rounded.Label,
         onDismiss = onDismiss,
         modifier = modifier,
-        description = stringResource(R.string.document_tags_desc),
+        description = description,
         dismissText = stringResource(R.string.done),
     ) {
         OutlinedTextField(
@@ -166,6 +167,7 @@ fun DocumentTagsForm(
                 TagFilterChip(
                     tag = tag,
                     selected = tag.uuid in state.assigned,
+                    isPartial = tag.uuid in state.partly,
                     onClick = {
                         hapticFeedback.performHapticFeedback(HapticFeedbackType.SegmentTick)
                         onToggle(tag.uuid)

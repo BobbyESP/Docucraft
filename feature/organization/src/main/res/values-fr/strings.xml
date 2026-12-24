@@ -50,4 +50,5 @@
     <string name="folder_delete_with_contents">Supprimer aussi son contenu</string>
     <string name="folder_delete_with_contents_note">Les dossiers qu\'il contient sont aussi supprimés, et tous leurs documents vont dans la corbeille.</string>
     <string name="folder_deleted_with_contents">Dossier supprimé. Ses documents sont dans la corbeille</string>
+    <string name="selection_tags_desc">Touchez une étiquette pour la mettre sur les %1$d documents, ou pour l\'enlever quand ils l\'ont tous.</string>
 </resources>

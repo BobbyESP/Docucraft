@@ -15,6 +15,7 @@ import com.bobbyesp.docucraft.core.ui.common.LocalNotificationsService
 import com.bobbyesp.docucraft.core.ui.events.UiEvent
 import com.bobbyesp.docucraft.feature.home.presentation.contract.HomeIntent
 import com.bobbyesp.docucraft.feature.home.presentation.viewmodel.HomeViewModel
+import com.bobbyesp.docucraft.library.ui.selection.DocumentSelectionUi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import org.koin.androidx.compose.koinViewModel
@@ -31,6 +32,7 @@ fun HomeScreen(
     onRestoreBackup: () -> Unit = {},
     onImport: () -> Unit = {},
     organization: HomeOrganizationActions = HomeOrganizationActions(),
+    selection: DocumentSelectionUi = DocumentSelectionUi(),
     viewModel: HomeViewModel = koinViewModel(),
     selectedDocumentId: String? = null,
     actionsInTopBar: Boolean = false,
@@ -64,6 +66,7 @@ fun HomeScreen(
         onRestoreBackup = onRestoreBackup,
         onImport = onImport,
         organization = organization,
+        selection = selection,
         selectedDocumentId = selectedDocumentId,
         actionsInTopBar = actionsInTopBar,
     )

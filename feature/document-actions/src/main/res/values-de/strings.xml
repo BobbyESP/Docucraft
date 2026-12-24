@@ -12,4 +12,5 @@
     <string name="doc_bin_confirmation">„%1$s“ wird in den Papierkorb verschoben.</string>
     <string name="doc_bin_note">Es bleibt %1$d Tage dort und kann bis dahin wiederhergestellt werden.</string>
     <string name="doc_moved_to_bin">In den Papierkorb verschoben</string>
+    <string name="selection_bin_confirmation">Dokumente, die in den Papierkorb kommen: %1$d</string>
 </resources>

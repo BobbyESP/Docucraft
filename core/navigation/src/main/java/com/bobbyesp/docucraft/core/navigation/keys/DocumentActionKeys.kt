@@ -21,3 +21,6 @@ import kotlinx.serialization.Serializable
 
 /** Confirming a document's deletion. */
 @Serializable data class DeleteDocument(val documentUuid: String) : NavKey
+
+/** Confirming that the documents that are selected go to the bin. */
+@Serializable data object DeleteSelection : NavKey

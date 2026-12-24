@@ -4,6 +4,7 @@
 package com.bobbyesp.docucraft.library.data.repository
 
 import androidx.room.Room
+import androidx.room.withTransaction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.bobbyesp.docucraft.library.data.db.DatabaseTriggers
@@ -185,6 +186,29 @@ class FoldersRepositoryImplTest {
         assertEquals(FolderChange.Done, folders.moveDocuments(listOf("one"), null))
         assertEquals(listOf("one"), documentsIn(null))
         assertEquals(FolderChange.NotFound, folders.moveDocuments(listOf("one"), "gone"))
+    }
+
+    // More than SQLite takes in one statement up to Android 11.
+    @Test
+    fun moreDocumentsThanAStatementTakesAreMovedMarkedAndDeletedTogether() = runBlocking {
+        val uuids = (1..1_500).map { "doc-$it" }
+        database.withTransaction { for (uuid in uuids + "other") document(uuid) }
+        folders.create("a", "Facturas", null)
+
+        folders.moveDocuments(uuids, "a")
+        documents.setFavorite(uuids, true)
+
+        assertEquals(1_500, documentsIn("a").size)
+        assertEquals(listOf("other"), documentsIn(null))
+        assertEquals(1_500, db.long("SELECT COUNT(*) FROM documents WHERE is_favorite = 1"))
+        assertEquals(
+            1,
+            db.long("SELECT COUNT(DISTINCT updated_at) FROM documents WHERE folder_id IS NOT NULL"),
+        )
+
+        assertEquals(1_500, documents.moveToBin(uuids + "gone"))
+        assertEquals(0, documents.moveToBin(uuids))
+        assertEquals(emptyList<String>(), documentsIn("a"))
     }
 
     @Test

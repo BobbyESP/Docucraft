@@ -6,6 +6,8 @@ package com.bobbyesp.docucraft.feature.organization.presentation.tags
 import com.bobbyesp.docucraft.core.domain.StringProvider
 import com.bobbyesp.docucraft.library.domain.model.LabelColor
 import com.bobbyesp.docucraft.library.domain.model.Tag
+import com.bobbyesp.docucraft.library.domain.selection.DocumentSelection
+import com.bobbyesp.docucraft.library.domain.selection.SelectionPlace
 import com.bobbyesp.docucraft.library.domain.usecase.ArrangeHomeSectionsUseCase
 import com.bobbyesp.docucraft.library.domain.usecase.SaveTagUseCase
 import com.bobbyesp.docucraft.library.domain.usecase.TagDocumentByNameUseCase
@@ -88,6 +90,39 @@ class TagsViewModelsTest {
 
             assertEquals(listOf("Invoices"), viewModel.state.value.tags.map { it.name })
             assertEquals(setOf("new"), viewModel.state.value.assigned)
+        }
+
+    // The third one is not selected, so its tags count for nothing.
+    @Test
+    fun `a tag that only some of the selected have goes on all, and only then comes off`() =
+        runTest(testDispatcher) {
+            val tags =
+                FakeTagsRepository(
+                    tags = listOf(tag("a"), tag("b"), tag("c")),
+                    assignments =
+                        mapOf("one" to setOf("a", "b"), "two" to setOf("a"), "x" to setOf("c")),
+                )
+            val selection = DocumentSelection()
+            selection.select(SelectionPlace.Library, listOf("one", "two"))
+            val viewModel =
+                SelectionTagsViewModel(
+                    selection,
+                    tags,
+                    TagDocumentByNameUseCase(tags, { "new" }),
+                    mockk(relaxed = true),
+                )
+            advanceUntilIdle()
+            assertEquals(2, viewModel.state.value.documentCount)
+            assertEquals(setOf("a"), viewModel.state.value.tags.assigned)
+            assertEquals(setOf("b"), viewModel.state.value.tags.partly)
+
+            viewModel.onSendIntent(DocumentTagsIntent.Toggle("b"))
+            viewModel.onSendIntent(DocumentTagsIntent.Toggle("a"))
+            viewModel.onSendIntent(DocumentTagsIntent.AddByName("Bills"))
+            advanceUntilIdle()
+
+            assertEquals(setOf("b", "new"), viewModel.state.value.tags.assigned)
+            assertEquals(setOf("c"), tags.assignments.value["x"])
         }
 
     @Test

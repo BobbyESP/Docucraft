@@ -8,6 +8,7 @@ import com.bobbyesp.docucraft.feature.organization.presentation.folders.FolderCo
 import com.bobbyesp.docucraft.feature.organization.presentation.folders.FolderViewModel
 import com.bobbyesp.docucraft.feature.organization.presentation.folders.MoveToFolderViewModel
 import com.bobbyesp.docucraft.feature.organization.presentation.tags.DocumentTagsViewModel
+import com.bobbyesp.docucraft.feature.organization.presentation.tags.SelectionTagsViewModel
 import com.bobbyesp.docucraft.feature.organization.presentation.tags.TagsViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
@@ -21,6 +22,7 @@ val organizationViewModels = module {
             folders = get(),
             processDocuments = get(),
             observeNotFoundDocuments = get(),
+            selection = get(),
         )
     }
 
@@ -38,14 +40,26 @@ val organizationViewModels = module {
         MoveToFolderViewModel(
             documentUuid = key.documentUuid,
             movedFolderUuid = key.folderUuid,
+            isSelection = key.isSelection,
+            selection = get(),
             savedStateHandle = get(),
             folders = get(),
             stringProvider = get(),
+            analytics = get(),
         )
     }
 
     viewModel { (documentUuid: String) ->
         DocumentTagsViewModel(documentUuid = documentUuid, tags = get(), tagByName = get())
+    }
+
+    viewModel {
+        SelectionTagsViewModel(
+            selection = get(),
+            tags = get(),
+            tagByName = get(),
+            analytics = get(),
+        )
     }
 
     viewModel { (tag: TagRef) ->

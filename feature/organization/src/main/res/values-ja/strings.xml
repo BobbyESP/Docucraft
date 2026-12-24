@@ -50,4 +50,5 @@
     <string name="folder_delete_with_contents">中身も削除する</string>
     <string name="folder_delete_with_contents_note">中のフォルダも削除され、その中のドキュメントはすべてゴミ箱に移動します。</string>
     <string name="folder_deleted_with_contents">フォルダを削除しました。ドキュメントはゴミ箱にあります</string>
+    <string name="selection_tags_desc">タグをタップすると %1$d 件すべてに付き、すべてに付いている場合は外れます。</string>
 </resources>

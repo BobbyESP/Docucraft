@@ -58,6 +58,7 @@ document describes what the code does, including what it does not yet do.
 | `backup_finished` | A backup made by hand ends | `status`: `created` or `failed`; `document_count`, only with `created` |
 | `restore_finished` | The restoration of a backup ends | `status`: `restored`, `not_enough_space` or `failed`; with `restored`, `document_count` (the documents added) and `conflict_count` (the documents that differed) |
 | `documents_imported` | An import ends or is cancelled | `status`: `complete`, `incomplete` (some could not be imported) or `cancelled`; `document_count`, the documents added |
+| `selection_used` | Something is done to the documents selected in a list | `status`: `moved`, `tagged`, `untagged`, `favorited`, `unfavorited`, `shared` or `deleted`; `document_count`, how many they were |
 | `automatic_backup_changed` | The automatic backup is turned on or off, or its folder or frequency changed | `setting_value`: `daily`, `weekly` or `monthly`, how often it runs, or `off` |
 
 - **`search_performed` is logged on every change of the query**, so typing a word logs it once per

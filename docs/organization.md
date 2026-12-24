@@ -76,8 +76,9 @@ screens are in `:feature:bin`, entered from the root of the folders because the 
 | `FolderEditor(folderUuid?, parentUuid?)` | Name, color and icon of a folder or a new one | Sheet or dialog |
 | `FolderActions(folderUuid)` | Edit, pin, move, delete | Sheet |
 | `DeleteFolder(folderUuid)` | Confirmation | Sheet or dialog |
-| `MoveToFolder(documentUuid?, folderUuid?)` | Choosing where a document or a folder goes | Sheet or dialog |
-| `DocumentTags(documentUuid)` | The tags of a document | Sheet or dialog |
+| `MoveToFolder(documentUuid?, folderUuid?, isSelection)` | Choosing where a document, a folder or the selection goes | Sheet or dialog |
+| `DocumentTags(documentUuid)`, `SelectionTags` | The tags of a document, or of the selection | Sheet or dialog |
+| `DeleteSelection` | Confirmation (`:feature:document-actions`) | Sheet or dialog |
 | `ManageTags` | Every tag, and which have a section in Home | A screen |
 | `TagEditor(tagUuid?)`, `DeleteTag(tagUuid)` | Name and color, and the confirmation | Sheet or dialog |
 | `Bin` | What was deleted, each with the days it has left | A screen |
@@ -95,6 +96,26 @@ screens are in `:feature:bin`, entered from the root of the folders because the 
   this path, and the confirmation, the actions sheet under it and the folder's screen each notice.
 - **One ViewModel serves one navigation entry.** `FolderViewModel` serves the editor, actions and
   confirmation of one folder, and `TagsViewModel` the tags screen and what acts on one tag.
+
+## Several documents at once
+
+A long press on a document in Home or in a folder selects it. From then on a tap selects too, the app
+bar counts them, and `SelectionToolbar` takes the place of the list's floating button. A document's
+own actions are on the button at the end of its row, and going back ends the selection.
+
+- **What is selected is in `DocumentSelection`** (`:library:domain`), one for the process, because
+  moving, tagging and deleting are destinations and a key carries no list. It belongs to one list at
+  a time (`SelectionPlace`), and selecting in another drops it. It does not survive the process, so a
+  destination restored without it closes itself.
+- **What leaves a list leaves the selection.** Home and a folder call `retain` with what they show, so
+  a filter or a deletion never leaves a document selected that the user cannot see.
+- **One ViewModel serves both lists.** `SelectionViewModel` and what it draws are in
+  `library/ui/selection/`, and each list builds it with its own place.
+- **A change to several is one transaction**, all of them or none. SQLite takes 999 values in a
+  statement up to Android 11, so the DAOs are given them in parts (`MaxValuesPerStatement`).
+- **A tag that only some have shows a dash.** A tap puts it on all of them, and only a tag that all of
+  them have is taken off.
+- **Search and the bin have no selection.** A long press there opens the document's actions.
 
 ## What every list of documents shares
 

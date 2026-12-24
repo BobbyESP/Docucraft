@@ -122,6 +122,8 @@ ports' implementations), `presentation/` (ViewModels, screens, components), `di/
 - **Transitions live in `NavigationMotion.kt`.** Screens contribute nothing to them; a shared element
   uses `SharedElementMotion` and `Modifier.sharedBoundsAcrossDestinations`, and a destination that
   interrupts the user uses `RisingMotion`.
+- **What is done to several documents reads them from `DocumentSelection`**, never from a key
+  ([why](docs/organization.md#several-documents-at-once)).
 - **Anything outside the UI that needs a destination leaves a standing request** (`ScanRequestBus`,
   `LibraryEntryRequests`, `ViewerPageRequests`) that the shell acts on, never a one-shot event.
 - **App-wide services reach the UI as composition locals** (`CompositionLocals.kt`).
@@ -163,6 +165,8 @@ ports' implementations), `presentation/` (ViewModels, screens, components), `di/
   a migration moves no files.
 - **Rules the tables cannot state are triggers in `DatabaseTriggers.ALL`**, the one list used for a
   new database and by migrations (`SchemaParityTest` compares them).
+- **A statement with a list of values gets it in parts of `MaxValuesPerStatement`**, inside one
+  transaction, because SQLite takes 999 up to Android 11.
 - **SQL runs on API 24's SQLite (3.9)**: no UPSERT, window functions, generated columns,
   `RENAME COLUMN`, or `WITH` inside a trigger.
 - **Paths are stored relative to the files directory**, never as `FileProvider` URIs or absolute

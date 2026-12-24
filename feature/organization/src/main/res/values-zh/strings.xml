@@ -50,4 +50,5 @@
     <string name="folder_delete_with_contents">同时删除其中的内容</string>
     <string name="folder_delete_with_contents_note">其中的文件夹也会被删除，里面的所有文档都会移到回收站。</string>
     <string name="folder_deleted_with_contents">文件夹已删除。其中的文档在回收站中</string>
+    <string name="selection_tags_desc">点按标签可将其添加到全部 %1$d 个文档；如果全部都有，则会移除。</string>
 </resources>

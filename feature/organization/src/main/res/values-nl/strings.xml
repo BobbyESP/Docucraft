@@ -50,4 +50,5 @@
     <string name="folder_delete_with_contents">Ook de inhoud verwijderen</string>
     <string name="folder_delete_with_contents_note">De mappen erin worden ook verwijderd, en alle documenten daarin gaan naar de prullenbak.</string>
     <string name="folder_deleted_with_contents">Map verwijderd. De documenten staan in de prullenbak</string>
+    <string name="selection_tags_desc">Tik op een label om het op alle %1$d documenten te zetten, of om het te verwijderen als ze het allemaal hebben.</string>
 </resources>

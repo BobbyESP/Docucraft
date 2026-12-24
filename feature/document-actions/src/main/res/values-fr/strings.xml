@@ -12,4 +12,5 @@
     <string name="doc_bin_confirmation">« %1$s » ira dans la corbeille.</string>
     <string name="doc_bin_note">Il y reste %1$d jours et peut être restauré d\'ici là.</string>
     <string name="doc_moved_to_bin">Placé dans la corbeille</string>
+    <string name="selection_bin_confirmation">Documents qui iront à la corbeille : %1$d</string>
 </resources>

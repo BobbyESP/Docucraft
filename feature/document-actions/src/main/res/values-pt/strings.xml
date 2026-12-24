@@ -12,4 +12,5 @@
     <string name="doc_bin_confirmation">“%1$s” irá para a lixeira.</string>
     <string name="doc_bin_note">Ele fica lá por %1$d dias e pode ser restaurado até então.</string>
     <string name="doc_moved_to_bin">Movido para a lixeira</string>
+    <string name="selection_bin_confirmation">Documentos que irão para a lixeira: %1$d</string>
 </resources>
