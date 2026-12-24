@@ -6,11 +6,15 @@ package com.bobbyesp.docucraft.navigation
 import androidx.navigation3.runtime.NavKey
 import com.bobbyesp.docucraft.core.navigation.keys.AboutSettings
 import com.bobbyesp.docucraft.core.navigation.keys.AppearanceSettings
+import com.bobbyesp.docucraft.core.navigation.keys.BackupSettings
 import com.bobbyesp.docucraft.core.navigation.keys.DeleteDocument
 import com.bobbyesp.docucraft.core.navigation.keys.DocumentActions
 import com.bobbyesp.docucraft.core.navigation.keys.DocumentViewerSettings
 import com.bobbyesp.docucraft.core.navigation.keys.EditDocument
 import com.bobbyesp.docucraft.core.navigation.keys.PdfViewer
+import com.bobbyesp.docucraft.core.navigation.keys.RestoreBackup
+import com.bobbyesp.docucraft.core.navigation.keys.RestoreConflict
+import com.bobbyesp.docucraft.core.navigation.keys.RestoreConflicts
 import com.bobbyesp.docucraft.core.navigation.keys.ScanningSettings
 import com.bobbyesp.docucraft.core.navigation.keys.Settings
 import com.bobbyesp.docucraft.feature.home.navigation.Home
@@ -102,6 +106,10 @@ class NavKeySerializationTest {
                 AppearanceSettings,
                 ScanningSettings,
                 DocumentViewerSettings,
+                BackupSettings,
+                RestoreBackup,
+                RestoreConflicts,
+                RestoreConflict(documentUuid = "uuid"),
                 AboutSettings,
             )
     }

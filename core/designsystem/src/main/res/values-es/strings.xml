@@ -38,4 +38,7 @@
     <string name="favorite">Favorito</string>
     <string name="bin">Papelera</string>
     <string name="folder">Carpeta</string>
+    <string name="backup">Copia de seguridad</string>
+    <string name="backup_desc">Guarda tu biblioteca y recupérala</string>
+    <string name="restore_backup">Restaurar una copia</string>
 </resources>

@@ -26,9 +26,11 @@ import androidx.navigation3.runtime.NavKey
 import com.bobbyesp.docucraft.core.navigation.Navigator
 import com.bobbyesp.docucraft.core.navigation.keys.AboutSettings
 import com.bobbyesp.docucraft.core.navigation.keys.AppearanceSettings
+import com.bobbyesp.docucraft.core.navigation.keys.BackupSettings
 import com.bobbyesp.docucraft.core.navigation.keys.DocumentViewerSettings
 import com.bobbyesp.docucraft.core.navigation.keys.ScanningSettings
 import com.bobbyesp.docucraft.core.navigation.keys.Settings
+import com.bobbyesp.docucraft.core.navigation.keys.SettingsScene
 import com.bobbyesp.docucraft.core.navigation.pane.LocalPaneContext
 import com.bobbyesp.docucraft.feature.settings.R
 import com.bobbyesp.docucraft.feature.settings.presentation.about.AboutScreen
@@ -56,6 +58,7 @@ fun EntryProviderScope<NavKey>.settingsSection(navigator: Navigator) {
             onOpenAppearance = { navigator.goTo(AppearanceSettings) },
             onOpenScanning = { navigator.goTo(ScanningSettings) },
             onOpenDocumentViewer = { navigator.goTo(DocumentViewerSettings) },
+            onOpenBackup = { navigator.goTo(BackupSettings) },
             onOpenAbout = { navigator.goTo(AboutSettings) },
             onBack = navigator::leaveSettings,
         )
@@ -103,14 +106,12 @@ internal fun Navigator.leaveSettings() {
         it is AppearanceSettings ||
             it is ScanningSettings ||
             it is DocumentViewerSettings ||
+            it is BackupSettings ||
             it is AboutSettings
     }
 
     goBack()
 }
-
-// Without its own scene key, settings would fold into the document list's scene as its detail.
-private const val SettingsScene = "settings"
 
 @Composable
 private fun NoSettingOpenPane(modifier: Modifier = Modifier) {

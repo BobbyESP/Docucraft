@@ -37,4 +37,7 @@
     <string name="favorite">Избранное</string>
     <string name="bin">Корзина</string>
     <string name="folder">Папка</string>
+    <string name="backup">Резервная копия</string>
+    <string name="backup_desc">Сохраните библиотеку, чтобы её можно было вернуть</string>
+    <string name="restore_backup">Восстановить копию</string>
 </resources>

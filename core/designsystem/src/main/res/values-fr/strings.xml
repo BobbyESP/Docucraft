@@ -37,4 +37,7 @@
     <string name="favorite">Favori</string>
     <string name="bin">Corbeille</string>
     <string name="folder">Dossier</string>
+    <string name="backup">Sauvegarde</string>
+    <string name="backup_desc">Enregistrez votre bibliothèque et récupérez-la</string>
+    <string name="restore_backup">Restaurer une sauvegarde</string>
 </resources>

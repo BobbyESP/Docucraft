@@ -17,6 +17,7 @@ import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.DocumentScanner
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.SettingsBackupRestore
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -48,6 +49,7 @@ fun SettingsScreen(
     onOpenAppearance: () -> Unit,
     onOpenScanning: () -> Unit,
     onOpenDocumentViewer: () -> Unit,
+    onOpenBackup: () -> Unit,
     onOpenAbout: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -78,6 +80,12 @@ fun SettingsScreen(
                 supportingText = stringResource(R.string.document_viewer_desc),
                 icon = Icons.Rounded.Description,
                 onClick = onOpenDocumentViewer,
+            ),
+            SettingsItem(
+                title = stringResource(DesignsystemR.string.backup),
+                supportingText = stringResource(DesignsystemR.string.backup_desc),
+                icon = Icons.Rounded.SettingsBackupRestore,
+                onClick = onOpenBackup,
             ),
         )
 
@@ -145,6 +153,7 @@ private fun SettingsScreenPreview() {
             onOpenAppearance = {},
             onOpenScanning = {},
             onOpenDocumentViewer = {},
+            onOpenBackup = {},
             onOpenAbout = {},
             onBack = {},
         )

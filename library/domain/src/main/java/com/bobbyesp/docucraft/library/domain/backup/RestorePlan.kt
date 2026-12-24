@@ -57,6 +57,15 @@ data class RestorePlan(
     val additions: List<DocumentAddition>,
     val repairs: List<DocumentRepair>,
 ) {
+    val isEmpty: Boolean
+        get() =
+            folders.isEmpty() &&
+                tags.isEmpty() &&
+                updates.isEmpty() &&
+                recover.isEmpty() &&
+                additions.isEmpty() &&
+                repairs.isEmpty()
+
     /** The bytes the files to add take. */
     val bytesToAdd: Long
         get() =

@@ -46,4 +46,7 @@
     <string name="favorite">Favorite</string>
     <string name="bin">Bin</string>
     <string name="folder">Folder</string>
+    <string name="backup">Backup</string>
+    <string name="backup_desc">Save your library and bring it back</string>
+    <string name="restore_backup">Restore a backup</string>
 </resources>

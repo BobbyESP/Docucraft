@@ -37,4 +37,7 @@
     <string name="favorite">مفضَّل</string>
     <string name="bin">سلة المحذوفات</string>
     <string name="folder">المجلد</string>
+    <string name="backup">النسخ الاحتياطي</string>
+    <string name="backup_desc">احفظ مكتبتك واستعدها</string>
+    <string name="restore_backup">استعادة نسخة احتياطية</string>
 </resources>

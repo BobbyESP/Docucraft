@@ -37,4 +37,7 @@
     <string name="favorite">पसंदीदा</string>
     <string name="bin">ट्रैश</string>
     <string name="folder">फ़ोल्डर</string>
+    <string name="backup">बैकअप</string>
+    <string name="backup_desc">अपनी लाइब्रेरी सहेजें और वापस पाएं</string>
+    <string name="restore_backup">बैकअप वापस लाएं</string>
 </resources>

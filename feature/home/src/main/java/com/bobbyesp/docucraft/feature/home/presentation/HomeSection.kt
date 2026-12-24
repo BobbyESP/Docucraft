@@ -15,6 +15,7 @@ import com.bobbyesp.docucraft.core.navigation.keys.FolderContents
 import com.bobbyesp.docucraft.core.navigation.keys.FolderEditor
 import com.bobbyesp.docucraft.core.navigation.keys.ManageTags
 import com.bobbyesp.docucraft.core.navigation.keys.PdfViewer
+import com.bobbyesp.docucraft.core.navigation.keys.RestoreBackup
 import com.bobbyesp.docucraft.core.navigation.keys.ReviewScan
 import com.bobbyesp.docucraft.core.navigation.keys.Settings
 import com.bobbyesp.docucraft.core.navigation.pane.LocalPaneContext
@@ -41,6 +42,7 @@ fun EntryProviderScope<NavKey>.homeSection(
             onOpenSettings = { navigator.goTo(Settings) },
             onOpenSearch = { navigator.goTo(DocumentSearch) },
             onOpenDocumentActions = { uuid -> navigator.goTo(DocumentActions(uuid)) },
+            onRestoreBackup = { navigator.goTo(RestoreBackup) },
             onReviewScan = { uuid -> navigator.goTo(ReviewScan(uuid)) },
             organization =
                 HomeOrganizationActions(

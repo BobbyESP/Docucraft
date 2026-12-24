@@ -27,7 +27,9 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Label
 import androidx.compose.material.icons.rounded.CameraAlt
@@ -169,6 +171,7 @@ fun HomeContent(
     onOpenSearch: () -> Unit,
     onOpenDocumentActions: (String) -> Unit,
     modifier: Modifier = Modifier,
+    onRestoreBackup: () -> Unit = {},
     organization: HomeOrganizationActions = HomeOrganizationActions(),
     selectedDocumentId: String? = null,
     actionsInTopBar: Boolean = false,
@@ -246,8 +249,18 @@ fun HomeContent(
                     }
 
                 HomePage.Empty ->
-                    Box(modifier = centered, contentAlignment = Alignment.Center) {
-                        EmptyStateScreen(onScanDocument = { onAction(HomeIntent.LaunchScanner) })
+                    Box(
+                        // Taller than a phone held sideways.
+                        modifier =
+                            Modifier.fillMaxSize()
+                                .verticalScroll(rememberScrollState())
+                                .padding(padding),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        EmptyStateScreen(
+                            onScanDocument = { onAction(HomeIntent.LaunchScanner) },
+                            onRestoreBackup = onRestoreBackup,
+                        )
                     }
 
                 HomePage.Documents -> {
@@ -980,7 +993,11 @@ private fun titleBackdropBlur(titleVisibility: Float): BlurRadiusSpec =
     )
 
 @Composable
-private fun EmptyStateScreen(onScanDocument: () -> Unit, modifier: Modifier = Modifier) {
+private fun EmptyStateScreen(
+    onScanDocument: () -> Unit,
+    onRestoreBackup: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     ScreenPlaceholderCard(
         modifier = modifier.padding(24.dp),
         title = stringResource(R.string.no_scanned_documents),
@@ -989,6 +1006,11 @@ private fun EmptyStateScreen(onScanDocument: () -> Unit, modifier: Modifier = Mo
         onAction = onScanDocument,
         icon = Icons.Rounded.FileCopy,
         iconAction = Icons.Rounded.CameraAlt,
+        secondaryActions = {
+            TextButton(onClick = onRestoreBackup, shapes = ButtonDefaults.shapes()) {
+                Text(text = stringResource(DesignsystemR.string.restore_backup))
+            }
+        },
     )
 }
 

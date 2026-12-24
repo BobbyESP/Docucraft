@@ -37,4 +37,7 @@
     <string name="favorite">收藏</string>
     <string name="bin">回收站</string>
     <string name="folder">文件夹</string>
+    <string name="backup">备份</string>
+    <string name="backup_desc">保存您的文档库，以便日后恢复</string>
+    <string name="restore_backup">恢复备份</string>
 </resources>
