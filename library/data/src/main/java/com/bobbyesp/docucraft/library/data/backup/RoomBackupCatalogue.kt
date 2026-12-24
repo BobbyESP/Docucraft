@@ -93,6 +93,9 @@ class RoomBackupCatalogue(
         documents.forEach { write(it) }
     }
 
+    override suspend fun holds(documentUuid: String): Boolean =
+        documentDao.getByUuid(documentUuid) != null
+
     override suspend fun add(document: DocumentSnapshot, stored: StoredDocument) {
         database.withTransaction {
             val folderId = document.folderUuid?.let { folderDao.byUuid(it)?.id }

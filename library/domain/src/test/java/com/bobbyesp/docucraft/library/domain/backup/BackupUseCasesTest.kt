@@ -22,6 +22,7 @@ import io.mockk.mockk
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -187,6 +188,29 @@ class BackupUseCasesTest {
         assertEquals(RestoreReport(), new.restore(BACKUP))
     }
 
+    // Its file has the name the restored one would get, so it would be replaced and then deleted.
+    @Test
+    fun `a document that appears while restoring keeps its file`() = runTest {
+        old.keep(testSnapshot("one", title = "One"))
+        old.create(BACKUP)()
+        val new = Phone(FakeDocumentStorage(), archive)
+        val mine = "Written here".toByteArray()
+
+        val outcome =
+            new.restoring(BACKUP) { progress ->
+                if (
+                    progress.step == BackupProgress.Step.RESTORING && new.storage.contents.isEmpty()
+                ) {
+                    new.keep(testSnapshot("one", title = "Mine"))
+                    new.storage.put("documents/one.pdf", mine)
+                }
+            }
+
+        val report = (outcome as RestoreOutcome.Finished).report
+        assertEquals(RestoreReport(notRestored = listOf("One")), report)
+        assertArrayEquals(mine, new.storage.contents["documents/one.pdf"])
+    }
+
     @Test
     fun `nothing is touched when the documents do not fit`() = runTest {
         old.keep(testSnapshot("one"))
@@ -314,6 +338,7 @@ class BackupUseCasesTest {
         suspend fun restoring(
             source: ContentRef,
             decisions: RestoreDecisions = RestoreDecisions(),
+            onProgress: (BackupProgress) -> Unit = {},
         ): RestoreOutcome {
             val opened = open(source) as OpenBackupOutcome.Opened
             return RestoreBackupUseCase(
@@ -326,7 +351,7 @@ class BackupUseCasesTest {
                 settings = settings,
                 lock = BackupLock(),
                 now = { 2_000L },
-            )(opened.backup, decisions)
+            )(opened.backup, decisions, onProgress)
         }
 
         suspend fun restore(

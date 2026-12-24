@@ -84,6 +84,9 @@ interface BackupCatalogue {
         documents: List<DocumentSnapshot>,
     )
 
+    /** Whether there is a document with this uuid, whoever keeps it. */
+    suspend fun holds(documentUuid: String): Boolean
+
     /**
      * Adds a document whose file is [stored], with its dates as [document] has them and its pages
      * still to be read. A folder or a tag that is gone is left out.

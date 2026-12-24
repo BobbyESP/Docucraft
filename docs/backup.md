@@ -84,7 +84,8 @@ A document is the same one if it has the same uuid or, failing that, the same co
 | The same tag, by uuid or by name | They become one, with the color it has here unless the backup's is chosen |
 
 - **Restoring never deletes a document.** There is no mode that replaces the library, and on an empty
-  one the result is already what the backup had.
+  one the result is already what the backup had. A file is named after its document, so a uuid that
+  is taken here is never written to, whatever the comparison said (`BackupCatalogue.holds`).
 - **The preferences are a choice of their own**, on from the start only when the library is empty.
 - **Each document is its file first and the catalogue after**, as when a scan is saved. One that was
   interrupted leaves whole documents, and restoring the same file again goes on from there, because

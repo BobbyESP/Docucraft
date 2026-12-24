@@ -111,6 +111,9 @@ class FakeBackupCatalogue(var library: LibrarySnapshot = LibrarySnapshot()) : Ba
         documents.forEach { changed -> change(changed.uuid) { changed } }
     }
 
+    override suspend fun holds(documentUuid: String): Boolean =
+        library.documents.any { it.uuid == documentUuid }
+
     override suspend fun add(document: DocumentSnapshot, stored: StoredDocument) {
         check(library.documents.none { it.uuid == document.uuid }) { "Already there" }
         library =

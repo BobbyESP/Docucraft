@@ -187,6 +187,8 @@ class RestoreBackupUseCase(
     /** @return The uuid of the document. */
     private suspend fun add(addition: DocumentAddition, entry: BackupEntry): String {
         val document = addition.document
+        // Its file is named after the uuid, so storing it would replace the one that is here.
+        check(!catalogue.holds(document.uuid)) { "There is a document with that uuid" }
         val stored = store(entry, document.uuid, document.contentHash, document.sizeBytes)
         try {
             catalogue.add(document, stored)

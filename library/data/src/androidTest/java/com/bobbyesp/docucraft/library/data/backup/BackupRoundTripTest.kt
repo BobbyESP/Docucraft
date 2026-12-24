@@ -194,6 +194,22 @@ class BackupRoundTripTest {
         assertEquals(3, storage.pageCount("documents/bill.pdf"))
     }
 
+    // The app gives every document an activity. Without one it must not be taken for missing,
+    // because
+    // the backup would lose it, and restoring would write over its file.
+    @Test
+    fun aDocumentWithNoActivityIsStillInTheLibrary() = runBlocking {
+        val phone = Phone()
+        phone.fill()
+        phone.create()
+        val before = phone.library().documents.map { it.uuid }.toSet()
+        phone.database.openHelper.writableDatabase.execSQL("DELETE FROM document_activity")
+
+        assertEquals(before, phone.library().documents.map { it.uuid }.toSet())
+        assertEquals(RestoreReport(), phone.restore())
+        assertEquals(3, storage.pageCount("documents/bill.pdf"))
+    }
+
     @Test
     fun aBackupThatIsCutRestoresWhatItHas() = runBlocking {
         val old = Phone()

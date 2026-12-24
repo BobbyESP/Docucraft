@@ -46,9 +46,11 @@ interface BackupDao {
 
     @Query("SELECT * FROM document_tags") suspend fun tagLinks(): List<DocumentTagEntity>
 
+    /** A document with no activity is listed all the same, or a backup would leave it out. */
     @Query(
-        """SELECT d.*, a.last_opened_at, a.last_activity_at, a.reading_page, a.reading_offset
-        FROM documents d JOIN document_activity a ON a.document_id = d.id
+        """SELECT d.*, a.last_opened_at, COALESCE(a.last_activity_at, d.created_at)
+            AS last_activity_at, a.reading_page, a.reading_offset
+        FROM documents d LEFT JOIN document_activity a ON a.document_id = d.id
         WHERE d.custody = 'MANAGED'"""
     )
     suspend fun keptDocuments(): List<KeptDocumentRow>
