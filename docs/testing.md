@@ -12,7 +12,7 @@ Read it before adding a test or cutting a release. CI runs only the JVM tests ([
 | Module | JVM (`src/test`) | On a device (`src/androidTest`) |
 |---|---|---|
 | `:app` | that every key serializes, which document the list highlights, the requests from outside the UI, the widgets' entry | the platform content provider against the fixtures; saving and deleting a scan through the whole graph; the file provider, which reads the graph; the store's screenshots (skipped in any other run) |
-| `:library:domain`, `:library:data` | use cases; the path a migration gives an old document, search ranking, layered content | the catalogue: migrations from every exported schema, a migrated schema against a new one, the triggers, search, the repositories, storage and thumbnails |
+| `:library:domain`, `:library:data` | use cases; the path a migration gives an old document, search ranking, layered content, the backup's archive and a sample of each version of its format | the catalogue: migrations from every exported schema, a migrated schema against a new one, the triggers, search, the repositories, storage, thumbnails, and a library before and after being backed up and restored |
 | `:feature:*` | ViewModels, the D2 settings table, link resolution, selection decisions, what a widget shows for its size and what it lists | `:feature:widgets`: the widgets' views, inflated as a launcher does |
 | `:core:*` | navigation rules and scene strategies, the theme's transitions, `BaseViewModel` | none |
 | `:content:platform` | text splitting | none |
@@ -131,6 +131,7 @@ What the JVM tests and the emulator cannot show is checked on a phone and a tabl
 - **Opening a link with no Custom Tabs** ([text-and-links.md](text-and-links.md#opening-d4)).
 - **The search toolbar above the keyboard below API 30**, where the keyboard's insets may not reach
   the activity ([pdf-viewer.md](pdf-viewer.md#search)).
+- **A backup in a cloud app** made by hand, and restoring it on another phone ([backup.md](backup.md)).
 - **An upgrade from catalogue version 4** with real documents, and the catalogue on API 24
   ([database.md](database.md)).
 - **Text recognition below API 35** ([text-and-links.md](text-and-links.md#providers)).

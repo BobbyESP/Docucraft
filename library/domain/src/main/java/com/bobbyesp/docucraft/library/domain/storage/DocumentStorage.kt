@@ -4,6 +4,7 @@
 package com.bobbyesp.docucraft.library.domain.storage
 
 import com.bobbyesp.scanner.ContentRef
+import java.io.InputStream
 
 /**
  * A document that lives in storage the app controls, and what could be learnt of its file.
@@ -51,6 +52,18 @@ interface DocumentStorage {
      *   could not be read or written, or came out empty.
      */
     suspend fun storeDocument(source: ContentRef, documentUuid: String): StoredDocument
+
+    /**
+     * Stores what is left to read of [content] as the file of the document [documentUuid], under
+     * the same terms. The stream is not closed, because it may be a part of a larger one.
+     */
+    suspend fun storeDocument(content: InputStream, documentUuid: String): StoredDocument
+
+    /** Reads the file at [filePath] to its end. `null` when it is not there or cannot be read. */
+    suspend fun measure(filePath: String): MeasuredFile?
+
+    /** How many bytes can still be stored. */
+    suspend fun usableBytes(): Long
 
     /**
      * Counts the pages of the file at [filePath], as [StoredDocument.filePath] gives it.

@@ -76,6 +76,8 @@ include(":feature:organization")
 
 include(":feature:bin")
 
+include(":feature:backup")
+
 include(":feature:scan")
 
 include(":feature:document-actions")

@@ -37,4 +37,7 @@
     <string name="favorite">Favorit</string>
     <string name="bin">Papierkorb</string>
     <string name="folder">Ordner</string>
+    <string name="backup">Sicherung</string>
+    <string name="backup_desc">Bibliothek sichern und wiederherstellen</string>
+    <string name="restore_backup">Sicherung wiederherstellen</string>
 </resources>

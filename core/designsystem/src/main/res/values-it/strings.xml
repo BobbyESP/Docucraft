@@ -37,4 +37,7 @@
     <string name="favorite">Preferito</string>
     <string name="bin">Cestino</string>
     <string name="folder">Cartella</string>
+    <string name="backup">Backup</string>
+    <string name="backup_desc">Salva la tua libreria e recuperala</string>
+    <string name="restore_backup">Ripristina un backup</string>
 </resources>

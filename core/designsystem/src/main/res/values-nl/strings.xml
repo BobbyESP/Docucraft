@@ -37,4 +37,7 @@
     <string name="favorite">Favoriet</string>
     <string name="bin">Prullenbak</string>
     <string name="folder">Map</string>
+    <string name="backup">Back-up</string>
+    <string name="backup_desc">Bewaar uw bibliotheek en haal die terug</string>
+    <string name="restore_backup">Een back-up terugzetten</string>
 </resources>

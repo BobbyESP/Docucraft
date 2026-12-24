@@ -62,4 +62,10 @@ interface SettingsRepository {
     suspend fun setReviewNewScans(enabled: Boolean)
 
     suspend fun setSearchArrival(arrival: SearchArrival)
+
+    /**
+     * Replaces every preference at once, except whether the onboarding was completed, which stays
+     * as it is.
+     */
+    suspend fun replaceAll(preferences: UserPreferences)
 }

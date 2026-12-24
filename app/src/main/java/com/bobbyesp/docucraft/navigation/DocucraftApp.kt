@@ -20,6 +20,8 @@ import com.bobbyesp.docucraft.core.navigation.keys.PdfViewer
 import com.bobbyesp.docucraft.core.navigation.overlay.rememberOverlaySceneStrategy
 import com.bobbyesp.docucraft.core.navigation.pane.sharingTheWindow
 import com.bobbyesp.docucraft.core.navigation.rememberNavigator
+import com.bobbyesp.docucraft.feature.backup.presentation.AutomaticBackupNotice
+import com.bobbyesp.docucraft.feature.backup.presentation.backupSection
 import com.bobbyesp.docucraft.feature.bin.presentation.binSection
 import com.bobbyesp.docucraft.feature.documentactions.presentation.documentActionsSection
 import com.bobbyesp.docucraft.feature.home.navigation.Home
@@ -55,6 +57,7 @@ fun DocucraftApp(modifier: Modifier = Modifier) {
 
     ScanRequestNavigation(navigator)
     LibraryEntryRequestNavigation(navigator)
+    AutomaticBackupNotice()
 
     DocucraftNavDisplay(
         backStack = backStack,
@@ -84,6 +87,7 @@ fun EntryProviderScope<NavKey>.docucraftSections(navigator: Navigator, openDocum
     pdfViewerSection(navigator)
 
     settingsSection(navigator)
+    backupSection(navigator)
 }
 
 /**

@@ -100,12 +100,16 @@ class TagsRepositoryImpl(
             // A document that is not the app's own is left alone, since it is not organized.
             val documentId = tagDao.managedDocumentId(documentUuid) ?: return@withTransaction
             val tagId = tagDao.byUuid(tagUuid)?.id ?: return@withTransaction
-            tagDao.insert(DocumentTagEntity(documentId, tagId, taggedAt = now()))
+            val at = now()
+            val isNew = tagDao.insert(DocumentTagEntity(documentId, tagId, taggedAt = at)) >= 0
+            if (isNew) tagDao.markChanged(documentUuid, at)
         }
     }
 
     override suspend fun untag(documentUuid: String, tagUuid: String) {
-        tagDao.untag(documentUuid, tagUuid)
+        database.withTransaction {
+            if (tagDao.untag(documentUuid, tagUuid) > 0) tagDao.markChanged(documentUuid, now())
+        }
     }
 
     override suspend fun setHomeSections(tagUuids: List<String>) {

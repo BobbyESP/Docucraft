@@ -20,6 +20,9 @@ data class AnalyticsEvent(val type: String, val extras: List<Param> = emptyList(
         const val SEARCH_PERFORMED = "search_performed"
         const val FILTER_APPLIED = "filter_applied"
         const val PDF_VIEWER_SETTING_CHANGED = "pdf_viewer_setting_changed"
+        const val BACKUP_FINISHED = "backup_finished"
+        const val RESTORE_FINISHED = "restore_finished"
+        const val AUTOMATIC_BACKUP_CHANGED = "automatic_backup_changed"
     }
 
     /**
@@ -47,5 +50,7 @@ data class AnalyticsEvent(val type: String, val extras: List<Param> = emptyList(
         const val FILTER_TYPE = "filter_type"
         const val SETTING_NAME = "setting_name"
         const val SETTING_VALUE = "setting_value"
+        const val DOCUMENT_COUNT = "document_count"
+        const val CONFLICT_COUNT = "conflict_count"
     }
 }

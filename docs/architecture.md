@@ -11,7 +11,7 @@ each subsystem has its own document, listed in the [index](README.md).
 
 ```
 :app  the shell ─────────────┬──> :feature:home, :search, :organization, :bin, :scan,
-  │                          │      :document-actions, :pdfviewer, :settings, :widgets
+  │                          │      :document-actions, :pdfviewer, :settings, :backup, :widgets
   │                          │        (never another feature)
   │                          ├──> :library:ui ──> :library:domain   (plain Kotlin)
   │                          ├──> :library:data ──> :library:domain, :core:data
@@ -48,7 +48,7 @@ The module graph and the build that checks it enforce what conventions would onl
 
 A module's code lives under its namespace (`core.ui`, `library.data`, `feature.home`…), so a package
 names its module. Four classes keep their old package (`feature.docscanner.*`) because their names
-are stored outside the code. The widgets people placed know their receivers by name, and WorkManager
+are stored outside the code, and for the same reason `AutomaticBackupWorker` stays where it is. The widgets people placed know their receivers by name, and WorkManager
 stores the class of queued work, so a new name would remove the widgets or leave the work failing.
 
 The build logic is the included build `build-logic`, with one convention plugin per kind of module

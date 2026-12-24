@@ -99,6 +99,28 @@ class TagsRepositoryImplTest {
         assertEquals(listOf("Casa"), tagsOf("one"))
     }
 
+    // Restoring a backup keeps the version of a document changed last, and its tags are part of it.
+    @Test
+    fun changingTheTagsOfADocumentDatesTheDocument() = runBlocking {
+        document("one")
+        tags.getOrCreate("bills", "Facturas")
+        clock = 9_000_000_000_000L
+
+        tags.tag("one", "bills")
+        val tagged = updatedAt("one")
+        tags.tag("one", "bills")
+
+        assertEquals(9_000_000_000_000L, tagged)
+        assertEquals(tagged, updatedAt("one"))
+
+        tags.untag("one", "bills")
+        val untagged = updatedAt("one")
+        tags.untag("one", "bills")
+
+        assertEquals(true, untagged > tagged)
+        assertEquals(untagged, updatedAt("one"))
+    }
+
     // When a tag was put on a document is kept. Putting it again must not move that.
     @Test
     fun taggingADocumentTwiceChangesNothing() = runBlocking {
@@ -211,6 +233,9 @@ class TagsRepositoryImplTest {
 
     private suspend fun withAll(vararg tagUuids: String): List<String> =
         tags.observeDocumentsWithAll(tagUuids.toList()).first().map { it.uuid }
+
+    private fun updatedAt(document: String): Long =
+        db.long("SELECT updated_at FROM documents WHERE uuid = '$document'")
 
     private fun positions(): List<String> =
         db.rows("SELECT uuid, home_position FROM tags ORDER BY uuid")

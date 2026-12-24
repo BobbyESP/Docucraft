@@ -15,6 +15,7 @@ import com.bobbyesp.docucraft.di.commonModule
 import com.bobbyesp.docucraft.di.documentScannerModule
 import com.bobbyesp.docucraft.di.notificationsServiceModule
 import com.bobbyesp.docucraft.di.pageContentModule
+import com.bobbyesp.docucraft.feature.backup.di.backupModule
 import com.bobbyesp.docucraft.feature.bin.di.binViewModels
 import com.bobbyesp.docucraft.feature.documentactions.di.documentActionsViewModels
 import com.bobbyesp.docucraft.feature.home.di.homeViewModels
@@ -27,6 +28,7 @@ import com.bobbyesp.docucraft.feature.widgets.di.widgetsModule
 import com.bobbyesp.docucraft.feature.widgets.domain.KeepWidgetsCurrentUseCase
 import com.bobbyesp.docucraft.library.data.di.documentScannerDataModule
 import com.bobbyesp.docucraft.library.data.di.scannedDocumentsDatabaseModule
+import com.bobbyesp.docucraft.library.domain.backup.SetAutomaticBackupUseCase
 import com.bobbyesp.docucraft.library.domain.maintenance.LibraryMaintenance
 import com.bobbyesp.docucraft.library.domain.usecase.ResumeTextIndexingUseCase
 import kotlinx.coroutines.CoroutineScope
@@ -54,6 +56,7 @@ internal val appModules =
         documentActionsViewModels,
         organizationViewModels,
         binViewModels,
+        backupModule,
         scanReviewViewModels,
         widgetsModule,
         pdfViewerModule,
@@ -87,6 +90,11 @@ class App : Application(), ImageLoaderFactory, Configuration.Provider {
 
         // Runs the daily upkeep in the background, so it never delays startup.
         runCatching { get<LibraryMaintenance>().schedule() }
+
+        // Keeps the automatic backup's turns, where the user has it on.
+        get<CoroutineScope>(named("AppMainSupervisedScope")).launch {
+            runCatching { get<SetAutomaticBackupUseCase>().resume() }
+        }
 
         // Redraws the home-screen widgets whenever the library they show changes, for as long as
         // the process lives.

@@ -8,6 +8,7 @@ import androidx.navigation3.runtime.NavKey
 import com.bobbyesp.docucraft.core.navigation.BackStackNavigator
 import com.bobbyesp.docucraft.core.navigation.keys.AboutSettings
 import com.bobbyesp.docucraft.core.navigation.keys.AppearanceSettings
+import com.bobbyesp.docucraft.core.navigation.keys.BackupSettings
 import com.bobbyesp.docucraft.core.navigation.keys.DocumentViewerSettings
 import com.bobbyesp.docucraft.core.navigation.keys.PdfViewer
 import com.bobbyesp.docucraft.core.navigation.keys.ScanningSettings
@@ -53,6 +54,15 @@ class SettingsNavigationTest {
     @Test
     fun `leaving settings works from the document viewer detail too`() {
         val stack = backStack(Home, Settings, DocumentViewerSettings)
+
+        BackStackNavigator(stack).leaveSettings()
+
+        assertEquals(listOf(Home), stack.toList())
+    }
+
+    @Test
+    fun `leaving settings works from the backup detail too`() {
+        val stack = backStack(Home, Settings, BackupSettings)
 
         BackStackNavigator(stack).leaveSettings()
 

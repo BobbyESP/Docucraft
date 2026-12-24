@@ -54,15 +54,24 @@ interface TagDao {
     @Query("SELECT id FROM documents WHERE uuid = :uuid AND custody = 'MANAGED'")
     suspend fun managedDocumentId(uuid: String): Long?
 
-    /** Tagging a document with a tag it already has changes nothing. */
-    @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insert(link: DocumentTagEntity)
+    /**
+     * Tagging a document with a tag it already has changes nothing.
+     *
+     * @return The row id of the new link, or -1 when it was already there.
+     */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insert(link: DocumentTagEntity): Long
 
     @Query(
         "DELETE FROM document_tags " +
             "WHERE document_id = (SELECT id FROM documents WHERE uuid = :documentUuid) " +
             "AND tag_id = (SELECT id FROM tags WHERE uuid = :tagUuid)"
     )
-    suspend fun untag(documentUuid: String, tagUuid: String)
+    suspend fun untag(documentUuid: String, tagUuid: String): Int
+
+    /** Dates a change to a document's tags, which are not in its own row. */
+    @Query("UPDATE documents SET updated_at = :at WHERE uuid = :documentUuid")
+    suspend fun markChanged(documentUuid: String, at: Long)
 
     @Query("UPDATE tags SET home_position = NULL WHERE home_position IS NOT NULL")
     suspend fun clearHomeSections()

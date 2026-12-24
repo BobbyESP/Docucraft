@@ -81,9 +81,13 @@ death. Each subsystem's own document keeps the detail; this one gathers what bou
 - **The upkeep runs once a day**, as unique periodic work (`library-maintenance`, `KEEP`) that requires
   the battery not to be low. It purges the bin and reconciles files and catalogue
   ([database.md](database.md)).
+- **The automatic backup has a turn a day**, as unique periodic work that requires the battery not to be
+  low. It writes only when it is due and something changed, streams from file to file, and keeps
+  nothing larger than the catalogue in memory ([backup.md](backup.md#the-automatic-backup)).
 - **WorkManager may be missing.** It starts on first use, not with the process, and a device whose
   system lacks a method it expects makes `WorkManagerGateway` return nothing. Indexing then runs in
-  the app, one reading per document, and the upkeep runs at each start. Both only do what is due.
+  the app, one reading per document, and the upkeep and the automatic backup run at each start. They only do
+  what is due.
 - **No service runs in the background**, and a widget asks for no periodic update
   (`updatePeriodMillis="0"`). The app refreshes the widgets that show the library 750 ms after it
   changes, so a scan saved in three writes redraws them once ([widgets.md](widgets.md)).

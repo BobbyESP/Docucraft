@@ -265,6 +265,32 @@ class SettingsRepositoryImpl(private val dataStore: DataStore<Preferences>) : Se
         }
     }
 
+    override suspend fun replaceAll(preferences: UserPreferences) {
+        dataStore.edit { stored ->
+            stored[PreferencesKeys.DARK_THEME_VALUE] = preferences.themeConfig.name
+            stored[PreferencesKeys.HIGH_CONTRAST] = preferences.isHighContrastModeEnabled
+            stored[PreferencesKeys.USE_DYNAMIC_COLORING] = preferences.useDynamicColoring
+            stored[PreferencesKeys.THEME_COLOR] = preferences.themeSeedColor
+            stored[PreferencesKeys.PALETTE_STYLE] = preferences.paletteStyle.name
+            stored[PreferencesKeys.DISPLAY_FONT] = preferences.displayFont.name
+            stored[PreferencesKeys.TITLE_FONT] = preferences.titleFont.name
+            stored[PreferencesKeys.BODY_FONT] = preferences.bodyFont.name
+            stored[PreferencesKeys.LABEL_FONT] = preferences.labelFont.name
+            stored[PreferencesKeys.MONOSPACE_FONT] = preferences.monospaceFont.name
+            stored[PreferencesKeys.MARQUEE_TEXT_ENABLED] = preferences.marqueeTextEnabled
+            stored[PreferencesKeys.VIEWER_DEFAULTS_ENABLED] = preferences.viewerDefaults.enabled
+            stored[PreferencesKeys.VIEWER_DEFAULT_FIT_MODE] =
+                preferences.viewerDefaults.settings.fitMode.name
+            stored[PreferencesKeys.VIEWER_DEFAULT_NIGHT_MODE] =
+                preferences.viewerDefaults.settings.nightMode
+            stored[PreferencesKeys.REMEMBER_READING_POSITION] = preferences.rememberReadingPosition
+            stored[PreferencesKeys.RECOGNIZE_TEXT_IN_NEW_DOCUMENTS] =
+                preferences.recognizeTextInNewDocuments
+            stored[PreferencesKeys.REVIEW_NEW_SCANS] = preferences.reviewNewScans
+            stored[PreferencesKeys.SEARCH_ARRIVAL] = preferences.searchArrival.name
+        }
+    }
+
     private fun Preferences.viewerDefaults(default: ViewerDefaults): ViewerDefaults =
         ViewerDefaults(
             enabled = this[PreferencesKeys.VIEWER_DEFAULTS_ENABLED] ?: default.enabled,

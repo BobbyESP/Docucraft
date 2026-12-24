@@ -50,6 +50,8 @@ import com.bobbyesp.docucraft.core.designsystem.theme.DocucraftTheme
  *
  * It is a tonal container with no border or shadow, so it sits on the page like any other grouped
  * surface and the slowly turning shape behind the icon draws the eye.
+ *
+ * @param secondaryActions other ways out, as text buttons under the main one
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -62,6 +64,7 @@ fun ScreenPlaceholderCard(
     actionText: String? = null,
     iconAction: ImageVector = Icons.Rounded.CameraAlt,
     onAction: (() -> Unit)? = null,
+    secondaryActions: (@Composable () -> Unit)? = null,
 ) {
     val colorScheme = MaterialTheme.colorScheme
 
@@ -153,6 +156,7 @@ fun ScreenPlaceholderCard(
                     Text(text = actionText, style = ButtonDefaults.textStyleFor(buttonHeight))
                 }
             }
+            secondaryActions?.invoke()
         }
     }
 }

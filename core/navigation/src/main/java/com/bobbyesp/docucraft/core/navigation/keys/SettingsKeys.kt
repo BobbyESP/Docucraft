@@ -24,3 +24,9 @@ import kotlinx.serialization.Serializable
 
 /** Which app this is, who makes it and how to support it. */
 @Serializable data object AboutSettings : NavKey
+
+/**
+ * What a page of settings names as its scene, so that a wide window shows it beside the settings.
+ * Without a scene of its own, settings would fold into the document list's as its detail.
+ */
+const val SettingsScene = "settings"

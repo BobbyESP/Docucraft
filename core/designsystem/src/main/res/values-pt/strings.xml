@@ -37,4 +37,7 @@
     <string name="favorite">Favorito</string>
     <string name="bin">Lixeira</string>
     <string name="folder">Pasta</string>
+    <string name="backup">Backup</string>
+    <string name="backup_desc">Salve sua biblioteca e recupere-a</string>
+    <string name="restore_backup">Restaurar um backup</string>
 </resources>
