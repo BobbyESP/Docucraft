@@ -364,7 +364,11 @@ fun FolderContentsContent(
                 hazeState = hazeState,
                 modifier =
                     Modifier.align(Alignment.BottomCenter)
-                        .padding(bottom = padding.calculateBottomPadding() + 16.dp),
+                        .padding(
+                            start = padding.calculateStartPadding(layoutDirection),
+                            end = padding.calculateEndPadding(layoutDirection),
+                            bottom = padding.calculateBottomPadding() + 16.dp,
+                        ),
             )
         }
     }
