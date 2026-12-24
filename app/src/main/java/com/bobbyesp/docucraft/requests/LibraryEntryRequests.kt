@@ -3,7 +3,7 @@
  */
 package com.bobbyesp.docucraft.requests
 
-import com.bobbyesp.docucraft.feature.home.domain.ScanRequestBus
+import com.bobbyesp.docucraft.feature.scan.domain.ScanRequestBus
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

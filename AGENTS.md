@@ -23,7 +23,7 @@ and each rule group below names the document to read before changing that area.
 | Module | What it is | Rule |
 |---|---|---|
 | `:app` | The shell: `App`, `MainActivity`, `DocucraftApp` (the back stack and `docucraftSections`), the requests from outside the UI, and the engines' bindings (`DocumentScannerModule`, `PageContentModule`). | Depends on everything; nothing depends on it. The only module that sees the engines' implementations. |
-| `:feature:*` | `home`, `search`, `organization` (folders, tags), `bin`, `scan` (the review of a scan), `document-actions`, `pdfviewer`, `settings`, `backup`, `importing`, `widgets`. Screens, ViewModels and a Koin module each; the viewer and the widgets also hold their own domain and data. | Depends on `:library:*` and `:core:*` (never their `:data`), the engines' `:api` and `:composepdf`, **never on another feature**: it opens another by a key of `:core:navigation`. `docucraft.android.feature` fails the build otherwise. |
+| `:feature:*` | `home`, `search`, `organization` (folders, tags), `bin`, `scan` (running a scan and its review), `document-actions`, `pdfviewer`, `settings`, `backup`, `importing`, `widgets`. Screens, ViewModels and a Koin module each; the viewer and the widgets also hold their own domain and data. | Depends on `:library:*` and `:core:*` (never their `:data`), the engines' `:api` and `:composepdf`, **never on another feature**: it opens another by a key of `:core:navigation`. `docucraft.android.feature` fails the build otherwise. |
 | `:library:domain` | The catalogue's models, ports and use cases. | Plain Kotlin (JVM module). |
 | `:library:data` | Room and its schemas (`library/data/schemas/`), files, thumbnails, the search index, text indexing, the bin's upkeep, the backups' archive. | Only `:app` depends on it. |
 | `:library:ui` | UI several library features draw: a document's card, folder and tag badges, the details form, the search bar's button. | |
@@ -122,6 +122,8 @@ ports' implementations), `presentation/` (ViewModels, screens, components), `di/
 - **Transitions live in `NavigationMotion.kt`.** Screens contribute nothing to them; a shared element
   uses `SharedElementMotion` and `Modifier.sharedBoundsAcrossDestinations`, and a destination that
   interrupts the user uses `RisingMotion`.
+- **What is done to several documents reads them from `DocumentSelection`**, never from a key
+  ([why](docs/organization.md#several-documents-at-once)).
 - **Anything outside the UI that needs a destination leaves a standing request** (`ScanRequestBus`,
   `LibraryEntryRequests`, `ViewerPageRequests`) that the shell acts on, never a one-shot event.
 - **App-wide services reach the UI as composition locals** (`CompositionLocals.kt`).
@@ -163,6 +165,8 @@ ports' implementations), `presentation/` (ViewModels, screens, components), `di/
   a migration moves no files.
 - **Rules the tables cannot state are triggers in `DatabaseTriggers.ALL`**, the one list used for a
   new database and by migrations (`SchemaParityTest` compares them).
+- **A statement with a list of values gets it in parts of `MaxValuesPerStatement`**, inside one
+  transaction, because SQLite takes 999 up to Android 11.
 - **SQL runs on API 24's SQLite (3.9)**: no UPSERT, window functions, generated columns,
   `RENAME COLUMN`, or `WITH` inside a trigger.
 - **Paths are stored relative to the files directory**, never as `FileProvider` URIs or absolute

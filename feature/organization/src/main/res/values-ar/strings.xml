@@ -21,7 +21,7 @@
     <string name="folder_cannot_contain_itself">لا يمكن وضع المجلد داخل نفسه</string>
     <string name="folder_not_found">ذلك المجلد لم يعد موجودًا</string>
     <string name="folder_empty_title">لا شيء هنا بعد</string>
-    <string name="folder_empty_desc">انقل المستندات إلى هنا من خياراتها، أو أنشئ مجلدًا بالداخل.</string>
+    <string name="folder_empty_desc">امسح المستندات ضوئيًا أو استوردها إلى هذا المجلد، أو انقلها إلى هنا من خياراتها.</string>
     <string name="folders_none_title">لا توجد مجلدات بعد</string>
     <string name="folders_none_desc">المجلدات تجمع المستندات المترابطة. يكون المستند في مجلد واحد على الأكثر.</string>
     <string name="folder_up_to">للأعلى إلى %1$s</string>
@@ -50,4 +50,5 @@
     <string name="folder_delete_with_contents">حذف محتواه أيضًا</string>
     <string name="folder_delete_with_contents_note">تُحذف المجلدات التي بداخله أيضًا، وتنتقل كل المستندات التي فيها إلى سلة المحذوفات.</string>
     <string name="folder_deleted_with_contents">تم حذف المجلد. مستنداته في سلة المحذوفات</string>
+    <string name="selection_tags_desc">اضغط على وسم لإضافته إلى المستندات المحددة (%1$d)، أو لإزالته عندما يكون عليها كلها.</string>
 </resources>

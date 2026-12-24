@@ -14,4 +14,5 @@
     <string name="tags_add">टैग जोड़ें</string>
     <string name="scan_review_section_details">जानकारी</string>
     <string name="scan_review_section_organize">व्यवस्थित करें</string>
+    <string name="doc_saved_successfully">दस्तावेज़ सफलतापूर्वक सहेजा गया है</string>
 </resources>

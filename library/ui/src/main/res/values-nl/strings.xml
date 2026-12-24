@@ -45,4 +45,9 @@
     <string name="doc_file_not_found">Bestand niet gevonden</string>
     <string name="no_file_picker">Dit apparaat heeft geen app om bestanden te kiezen</string>
     <string name="progress_of">%1$d van %2$d</string>
+    <string name="select">Selecteren</string>
+    <string name="selected">%1$d geselecteerd</string>
+    <string name="selection_close">Selectie beëindigen</string>
+    <string name="tag_on_some">Op sommige</string>
+    <string name="doc_scan_new">Nieuw document scannen</string>
 </resources>

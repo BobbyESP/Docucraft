@@ -30,6 +30,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PushPin
+import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconToggleButton
 import androidx.compose.material3.FilterChip
@@ -251,13 +252,18 @@ fun TagDot(color: LabelColor?, modifier: Modifier = Modifier, size: Dp = 10.dp) 
     Box(modifier = modifier.size(size).clip(CircleShape).background(color.tones().accent))
 }
 
-/** A tag to narrow a list down by, or to put on a document: its dot, then a check once chosen. */
+/**
+ * A tag to narrow a list down by, or to put on a document: its dot, then a check once chosen.
+ *
+ * @param isPartial Whether only some of several documents have it, which a dash says.
+ */
 @Composable
 fun TagFilterChip(
     tag: Tag,
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    isPartial: Boolean = false,
 ) {
     FilterChip(
         selected = selected,
@@ -266,10 +272,11 @@ fun TagFilterChip(
         shapes = FilterChipDefaults.shapes(),
         modifier = modifier,
         leadingIcon = {
-            if (selected) {
+            if (selected || isPartial) {
                 Icon(
-                    imageVector = Icons.Rounded.Check,
-                    contentDescription = null,
+                    imageVector = if (selected) Icons.Rounded.Check else Icons.Rounded.Remove,
+                    contentDescription =
+                        if (selected) null else stringResource(R.string.tag_on_some),
                     modifier = Modifier.size(FilterChipDefaults.IconSize),
                 )
             } else {

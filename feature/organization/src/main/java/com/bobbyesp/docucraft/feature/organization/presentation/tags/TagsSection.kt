@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
@@ -17,8 +18,10 @@ import com.bobbyesp.docucraft.core.navigation.Navigator
 import com.bobbyesp.docucraft.core.navigation.keys.DeleteTag
 import com.bobbyesp.docucraft.core.navigation.keys.DocumentTags
 import com.bobbyesp.docucraft.core.navigation.keys.ManageTags
+import com.bobbyesp.docucraft.core.navigation.keys.SelectionTags
 import com.bobbyesp.docucraft.core.navigation.keys.TagEditor
 import com.bobbyesp.docucraft.core.navigation.overlay.OverlaySceneStrategy
+import com.bobbyesp.docucraft.feature.organization.R
 import com.bobbyesp.docucraft.feature.organization.di.TagRef
 import com.bobbyesp.docucraft.library.domain.model.LabelColor
 import com.bobbyesp.docucraft.library.ui.organization.ShowMessages
@@ -45,6 +48,31 @@ fun EntryProviderScope<NavKey>.tagsSection(navigator: Navigator) {
                 query = ""
             },
             onDismiss = navigator::goBack,
+        )
+    }
+
+    entry<SelectionTags>(metadata = OverlaySceneStrategy.overlay()) { key ->
+        val viewModel: SelectionTagsViewModel = koinViewModel()
+        val state by viewModel.state.collectAsStateWithLifecycle()
+
+        // The selection does not outlive the process, and this destination does.
+        if (state.documentCount == 0) {
+            LaunchedEffect(Unit) { navigator.removeDestination(key) }
+            return@entry
+        }
+        var query by rememberSaveable { mutableStateOf("") }
+
+        DocumentTagsForm(
+            state = state.tags,
+            query = query,
+            onQueryChange = { query = it },
+            onToggle = { viewModel.onSendIntent(DocumentTagsIntent.Toggle(it)) },
+            onAddByName = {
+                viewModel.onSendIntent(DocumentTagsIntent.AddByName(query))
+                query = ""
+            },
+            onDismiss = navigator::goBack,
+            description = stringResource(R.string.selection_tags_desc, state.documentCount),
         )
     }
 

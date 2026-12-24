@@ -17,22 +17,33 @@ import com.bobbyesp.docucraft.core.navigation.keys.ImportDocuments
 import com.bobbyesp.docucraft.core.navigation.keys.ManageTags
 import com.bobbyesp.docucraft.core.navigation.keys.PdfViewer
 import com.bobbyesp.docucraft.core.navigation.keys.RestoreBackup
-import com.bobbyesp.docucraft.core.navigation.keys.ReviewScan
 import com.bobbyesp.docucraft.core.navigation.keys.Settings
 import com.bobbyesp.docucraft.core.navigation.pane.LocalPaneContext
 import com.bobbyesp.docucraft.feature.home.navigation.Home
+import com.bobbyesp.docucraft.library.domain.selection.SelectionPlace
 import com.bobbyesp.docucraft.library.ui.pane.NoDocumentOpenPane
+import com.bobbyesp.docucraft.library.ui.scan.ScanLauncher
+import com.bobbyesp.docucraft.library.ui.selection.rememberDocumentSelection
+import org.koin.androidx.compose.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 /** Home is the list pane of the list-detail layout, beside the open document when there is room. */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 fun EntryProviderScope<NavKey>.homeSection(
     navigator: Navigator,
+    scanLauncher: ScanLauncher,
     selectedDocumentId: String?,
 ) {
     entry<Home>(
         metadata = ListDetailSceneStrategy.listPane(detailPlaceholder = { NoDocumentOpenPane() })
     ) {
         HomeScreen(
+            scanLauncher = scanLauncher,
+            selection =
+                rememberDocumentSelection(
+                    viewModel = koinViewModel { parametersOf(SelectionPlace.Library) },
+                    navigator = navigator,
+                ),
             onOpenDocument = { uuid ->
                 // Swaps the detail pane instead of stacking on it, or each tap would become a back
                 // step that surfaces when the window narrows to one pane. Decided from the stack
@@ -45,7 +56,6 @@ fun EntryProviderScope<NavKey>.homeSection(
             onOpenDocumentActions = { uuid -> navigator.goTo(DocumentActions(uuid)) },
             onRestoreBackup = { navigator.goTo(RestoreBackup) },
             onImport = { navigator.goTo(ImportDocuments()) },
-            onReviewScan = { uuid -> navigator.goTo(ReviewScan(uuid)) },
             organization =
                 HomeOrganizationActions(
                     onOpenFolder = { uuid -> navigator.goTo(FolderContents(uuid)) },

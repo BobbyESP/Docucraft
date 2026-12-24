@@ -22,6 +22,7 @@ import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.QuestionMark
 import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -74,6 +75,10 @@ import java.util.UUID
  *   so, because a document is never dropped from the library when its file goes missing.
  * @param note something to say of the document in this list in particular, such as the days it has
  *   left in the bin.
+ * @param onSelect selects the document, or leaves it out, which a long press then does. Without it
+ *   a long press opens the document's actions, as the button at its end always does.
+ * @param isSelecting whether documents are being selected, when a tap selects too and [selected]
+ *   says whether this one is.
  */
 @Composable
 fun ScannedDocumentListItem(
@@ -86,14 +91,19 @@ fun ScannedDocumentListItem(
     passage: SearchPassage? = null,
     fileMissing: Boolean = false,
     note: String? = null,
+    onSelect: (() -> Unit)? = null,
+    isSelecting: Boolean = false,
 ) {
     SegmentedListItem(
         selected = selected,
-        onClick = { onItemClick(pdf.uuid) },
+        onClick = { if (isSelecting) onSelect?.invoke() else onItemClick(pdf.uuid) },
         shapes = shapes,
         modifier = modifier,
-        onLongClick = onItemLongClick,
-        onLongClickLabel = stringResource(id = DesignsystemR.string.more_options),
+        onLongClick = onSelect ?: onItemLongClick,
+        onLongClickLabel =
+            stringResource(
+                id = if (onSelect != null) R.string.select else DesignsystemR.string.more_options
+            ),
         // Centers the text against the thumbnail, which is taller than two lines, so a document
         // without a description does not leave its title above an empty band.
         verticalAlignment = Alignment.CenterVertically,
@@ -111,11 +121,20 @@ fun ScannedDocumentListItem(
             DocumentSummary(pdf = pdf, passage = passage, fileMissing = fileMissing, note = note)
         },
         trailingContent = {
-            IconButton(onClick = onItemLongClick, shapes = IconButtonDefaults.shapes()) {
-                Icon(
-                    imageVector = Icons.Rounded.MoreVert,
-                    contentDescription = stringResource(id = DesignsystemR.string.more_options),
+            // As wide as the button it replaces, so the text beside it stays where it is.
+            if (isSelecting) {
+                Checkbox(
+                    checked = selected,
+                    onCheckedChange = null,
+                    modifier = Modifier.size(48.dp).padding(14.dp),
                 )
+            } else {
+                IconButton(onClick = onItemLongClick, shapes = IconButtonDefaults.shapes()) {
+                    Icon(
+                        imageVector = Icons.Rounded.MoreVert,
+                        contentDescription = stringResource(id = DesignsystemR.string.more_options),
+                    )
+                }
             }
         },
     ) {

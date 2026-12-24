@@ -12,9 +12,7 @@ import org.koin.dsl.module
 val homeViewModels = module {
     viewModel {
         HomeViewModel(
-            savedStateHandle = get(),
-            documentScanner = get(),
-            scanRequests = get(),
+            selection = get(),
             observeDocumentsUseCase = get(),
             observeRecentDocumentsUseCase = get(),
             observeLibraryUseCase = get(),
@@ -22,11 +20,8 @@ val homeViewModels = module {
             tags = get(),
             observeNotFoundDocuments = get(),
             processDocumentsUseCase = get(),
-            saveScanDraftUseCase = get(),
-            settings = get(),
             stringProvider = get(),
             analyticsHelper = get(),
-            errorReporter = get(),
         )
     }
 }

@@ -5,6 +5,7 @@ package com.bobbyesp.docucraft.feature.organization.presentation.tags
 
 import com.bobbyesp.docucraft.core.domain.StringProvider
 import com.bobbyesp.docucraft.core.domain.notifications.NotificationType
+import com.bobbyesp.docucraft.core.domain.repository.AnalyticsHelper
 import com.bobbyesp.docucraft.core.ui.events.UiEvent
 import com.bobbyesp.docucraft.core.ui.viewmodel.BaseViewModel
 import com.bobbyesp.docucraft.feature.organization.R
@@ -12,11 +13,17 @@ import com.bobbyesp.docucraft.library.domain.model.LabelColor
 import com.bobbyesp.docucraft.library.domain.model.Tag
 import com.bobbyesp.docucraft.library.domain.repository.TagChange
 import com.bobbyesp.docucraft.library.domain.repository.TagsRepository
+import com.bobbyesp.docucraft.library.domain.selection.DocumentSelection
+import com.bobbyesp.docucraft.library.domain.selection.SelectionAction
+import com.bobbyesp.docucraft.library.domain.selection.logSelectionUsed
 import com.bobbyesp.docucraft.library.domain.usecase.ArrangeHomeSectionsUseCase
 import com.bobbyesp.docucraft.library.domain.usecase.SaveTagUseCase
 import com.bobbyesp.docucraft.library.domain.usecase.TagDocumentByNameUseCase
 import com.bobbyesp.docucraft.library.ui.organization.NameError
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 sealed interface DocumentTagsIntent {
     data class Toggle(val tagUuid: String) : DocumentTagsIntent
@@ -27,11 +34,13 @@ sealed interface DocumentTagsIntent {
 
 /**
  * @property tags every tag, by name
- * @property assigned the uuids of the tags the document carries
+ * @property assigned the uuids of the tags the document carries, or all the documents do
+ * @property partly the uuids of the tags that only some of the documents carry
  */
 data class DocumentTagsUiState(
     val tags: List<Tag> = emptyList(),
     val assigned: Set<String> = emptySet(),
+    val partly: Set<String> = emptySet(),
     val isLoading: Boolean = true,
 )
 
@@ -73,6 +82,77 @@ class DocumentTagsViewModel(
         }
     }
 }
+
+/**
+ * Which tags the selected documents carry. A tap puts a tag on all of them, or takes it off once
+ * they all have it.
+ */
+class SelectionTagsViewModel(
+    private val selection: DocumentSelection,
+    private val tags: TagsRepository,
+    private val tagByName: TagDocumentByNameUseCase,
+    private val analytics: AnalyticsHelper,
+) :
+    BaseViewModel<DocumentTagsIntent, SelectionTagsUiState, Nothing>(
+        initialState =
+            SelectionTagsUiState(documentCount = selection.current.value?.uuids.orEmpty().size)
+    ) {
+
+    init {
+        launch {
+            selection.current
+                .map { it?.uuids.orEmpty() }
+                .distinctUntilChanged()
+                .collectLatest { documents ->
+                    combine(tags.observeTags(), tags.observeTagCounts(documents)) { all, counts ->
+                            val (assigned, partly) =
+                                counts.entries.partition { it.value == documents.size }
+                            SelectionTagsUiState(
+                                documentCount = documents.size,
+                                tags =
+                                    DocumentTagsUiState(
+                                        tags = all,
+                                        assigned = assigned.mapTo(HashSet()) { it.key },
+                                        partly = partly.mapTo(HashSet()) { it.key },
+                                        isLoading = false,
+                                    ),
+                            )
+                        }
+                        .collect { state -> setState { state } }
+                }
+        }
+    }
+
+    override fun onHandleIntent(intent: DocumentTagsIntent) {
+        val documents = selection.uuids()
+        when (intent) {
+            is DocumentTagsIntent.Toggle ->
+                launch {
+                    val isOnAll = intent.tagUuid in currentState.tags.assigned
+                    if (isOnAll) tags.untag(documents, intent.tagUuid)
+                    else tags.tag(documents, intent.tagUuid)
+                    analytics.logSelectionUsed(
+                        if (isOnAll) SelectionAction.UNTAGGED else SelectionAction.TAGGED,
+                        documents.size,
+                    )
+                }
+
+            is DocumentTagsIntent.AddByName ->
+                launch {
+                    tagByName(documents, intent.name) ?: return@launch
+                    analytics.logSelectionUsed(SelectionAction.TAGGED, documents.size)
+                }
+        }
+    }
+
+    private fun DocumentSelection.uuids(): List<String> = current.value?.uuids.orEmpty().toList()
+}
+
+/** @property documentCount how many documents are selected, none once the selection is over */
+data class SelectionTagsUiState(
+    val documentCount: Int = 0,
+    val tags: DocumentTagsUiState = DocumentTagsUiState(),
+)
 
 sealed interface TagsIntent {
     data class Save(val name: String, val color: LabelColor?) : TagsIntent

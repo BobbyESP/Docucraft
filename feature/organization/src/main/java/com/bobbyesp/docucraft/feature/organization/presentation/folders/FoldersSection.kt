@@ -31,8 +31,11 @@ import com.bobbyesp.docucraft.core.navigation.overlay.OverlaySceneStrategy
 import com.bobbyesp.docucraft.feature.organization.di.FolderRef
 import com.bobbyesp.docucraft.library.domain.model.FolderIcon
 import com.bobbyesp.docucraft.library.domain.model.LabelColor
+import com.bobbyesp.docucraft.library.domain.selection.SelectionPlace
 import com.bobbyesp.docucraft.library.ui.organization.ShowMessages
 import com.bobbyesp.docucraft.library.ui.pane.NoDocumentOpenPane
+import com.bobbyesp.docucraft.library.ui.scan.ScanLauncher
+import com.bobbyesp.docucraft.library.ui.selection.rememberDocumentSelection
 import kotlinx.coroutines.flow.collectLatest
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -42,7 +45,11 @@ import org.koin.core.parameter.parametersOf
  * everything done to a folder, which are overlays placed by [OverlaySceneStrategy].
  */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
-fun EntryProviderScope<NavKey>.foldersSection(navigator: Navigator, selectedDocumentId: String?) {
+fun EntryProviderScope<NavKey>.foldersSection(
+    navigator: Navigator,
+    scanLauncher: ScanLauncher,
+    selectedDocumentId: String?,
+) {
     entry<FolderContents>(
         metadata = ListDetailSceneStrategy.listPane(detailPlaceholder = { NoDocumentOpenPane() })
     ) { key ->
@@ -52,6 +59,13 @@ fun EntryProviderScope<NavKey>.foldersSection(navigator: Navigator, selectedDocu
 
         FolderContentsScreen(
             viewModel = viewModel,
+            scanLauncher = scanLauncher,
+            selection =
+                rememberDocumentSelection(
+                    viewModel =
+                        koinViewModel { parametersOf(SelectionPlace.Folder(key.folderUuid)) },
+                    navigator = navigator,
+                ),
             navigation =
                 FolderContentsNavigation(
                     onBack = navigator::goBack,
@@ -143,6 +157,12 @@ fun EntryProviderScope<NavKey>.foldersSection(navigator: Navigator, selectedDocu
         val viewModel: MoveToFolderViewModel = koinViewModel { parametersOf(key) }
         val state by viewModel.state.collectAsStateWithLifecycle()
         val currentNavigator by rememberUpdatedState(navigator)
+
+        // The selection does not outlive the process, and this destination does.
+        if (state.isNothingToMove) {
+            LaunchedEffect(Unit) { navigator.removeDestination(key) }
+            return@entry
+        }
 
         ShowMessages(viewModel.defaultEvents)
         LaunchedEffect(viewModel) {

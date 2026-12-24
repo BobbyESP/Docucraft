@@ -21,7 +21,7 @@
     <string name="folder_cannot_contain_itself">Un dossier ne peut pas se contenir lui-même</string>
     <string name="folder_not_found">Ce dossier n\'existe plus</string>
     <string name="folder_empty_title">Rien ici pour l\'instant</string>
-    <string name="folder_empty_desc">Déplacez des documents ici depuis leurs options, ou créez un dossier à l\'intérieur.</string>
+    <string name="folder_empty_desc">Scannez ou importez des documents dans ce dossier, ou déplacez-les ici depuis leurs options.</string>
     <string name="folders_none_title">Aucun dossier pour l\'instant</string>
     <string name="folders_none_desc">Les dossiers regroupent les documents liés. Un document se trouve dans un seul dossier au plus.</string>
     <string name="folder_up_to">Remonter à %1$s</string>
@@ -50,4 +50,5 @@
     <string name="folder_delete_with_contents">Supprimer aussi son contenu</string>
     <string name="folder_delete_with_contents_note">Les dossiers qu\'il contient sont aussi supprimés, et tous leurs documents vont dans la corbeille.</string>
     <string name="folder_deleted_with_contents">Dossier supprimé. Ses documents sont dans la corbeille</string>
+    <string name="selection_tags_desc">Touchez une étiquette pour la mettre sur les %1$d documents, ou pour l\'enlever quand ils l\'ont tous.</string>
 </resources>

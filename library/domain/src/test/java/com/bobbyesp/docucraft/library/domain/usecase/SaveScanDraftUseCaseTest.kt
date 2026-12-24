@@ -12,7 +12,10 @@ import com.bobbyesp.docucraft.library.testing.testSettings
 import com.bobbyesp.scanner.ContentRef
 import com.bobbyesp.scanner.ScanArtifact
 import com.bobbyesp.scanner.ScanDraft
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -57,6 +60,13 @@ class SaveScanDraftUseCaseTest {
         assertEquals(1_700_000_000_000L, scan.capturedAtEpochMillis)
     }
 
+    @Test
+    fun `a scan goes in the folder it was made from`() = runTest {
+        useCase(draft(), folderUuid = "bills")
+
+        assertEquals("bills", repository.added.single().folderUuid)
+    }
+
     /** A scan is images, so whether it is found by what it says is the user's to choose. */
     @Test
     fun `a scan has its text recognized if that is what the user chose for new documents`() =
@@ -92,6 +102,22 @@ class SaveScanDraftUseCaseTest {
         useCase(draft())
 
         assertTrue(indexQueue.queued.isEmpty())
+    }
+
+    // Room lets go of a cancelled caller only after it has written, and the document is there then.
+    @Test
+    fun `cancelling as a scan is written down keeps its file`() = runTest {
+        launch {
+            repository.onAdded = {
+                this@launch.cancel()
+                yield()
+            }
+            useCase(draft())
+        }
+            .join()
+
+        assertEquals(1, repository.added.size)
+        assertEquals(listOf("documents/new-uuid.pdf"), storage.files)
     }
 
     // The file is named after the uuid, so the two have to be the same one. A second uuid for the

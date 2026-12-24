@@ -13,10 +13,6 @@ import com.bobbyesp.docucraft.library.domain.SortOption
 sealed interface HomeIntent {
     data object Load : HomeIntent
 
-    data object LaunchScanner : HomeIntent
-
-    data object ScanReviewOpened : HomeIntent
-
     data class ApplySort(val sort: SortOption) : HomeIntent
 
     data class ApplyFilter(val filter: FilterOptions) : HomeIntent

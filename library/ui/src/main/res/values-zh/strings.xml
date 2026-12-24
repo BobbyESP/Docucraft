@@ -45,4 +45,9 @@
     <string name="doc_file_not_found">找不到文件</string>
     <string name="no_file_picker">此设备上没有可用于选择文件的应用</string>
     <string name="progress_of">%1$d/%2$d</string>
+    <string name="select">选择</string>
+    <string name="selected">已选择 %1$d 个</string>
+    <string name="selection_close">结束选择</string>
+    <string name="tag_on_some">部分文档有</string>
+    <string name="doc_scan_new">扫描新文档</string>
 </resources>

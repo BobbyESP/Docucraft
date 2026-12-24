@@ -21,7 +21,7 @@
     <string name="folder_cannot_contain_itself">폴더를 자기 자신 안에 넣을 수 없습니다</string>
     <string name="folder_not_found">해당 폴더가 더 이상 없습니다</string>
     <string name="folder_empty_title">아직 아무것도 없습니다</string>
-    <string name="folder_empty_desc">문서 옵션에서 문서를 여기로 이동하거나 이 안에 폴더를 만드세요.</string>
+    <string name="folder_empty_desc">이 폴더에 문서를 스캔하거나 가져오세요. 문서 옵션에서 여기로 이동할 수도 있습니다.</string>
     <string name="folders_none_title">아직 폴더가 없습니다</string>
     <string name="folders_none_desc">폴더는 관련된 문서를 한곳에 모아 둡니다. 문서는 폴더 하나에만 들어갈 수 있습니다.</string>
     <string name="folder_up_to">%1$s(으)로 올라가기</string>
@@ -50,4 +50,5 @@
     <string name="folder_delete_with_contents">폴더의 내용도 삭제</string>
     <string name="folder_delete_with_contents_note">안에 있는 폴더도 삭제되며, 그 안의 모든 문서는 휴지통으로 이동합니다.</string>
     <string name="folder_deleted_with_contents">폴더가 삭제되었습니다. 문서는 휴지통에 있습니다</string>
+    <string name="selection_tags_desc">태그를 탭하면 문서 %1$d개 모두에 추가되고, 모두에 있으면 제거됩니다.</string>
 </resources>

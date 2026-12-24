@@ -63,6 +63,9 @@ class FakeLinkedDocumentsRepository : LinkedDocumentsRepository {
     /** Thrown by [keepInLibrary] when set. */
     var keepFailure: Exception? = null
 
+    /** Runs once [keepInLibrary] has its answer, before its caller goes on. */
+    var onKept: suspend () -> Unit = {}
+
     /** Whether each document kept was to have its text recognized. */
     val recognizing = mutableMapOf<String, Boolean>()
 
@@ -76,6 +79,7 @@ class FakeLinkedDocumentsRepository : LinkedDocumentsRepository {
             kept += uuid to stored
             recognizing[uuid] = recognizeText
         }
+        onKept()
         return keeps
     }
 }

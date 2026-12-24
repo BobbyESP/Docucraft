@@ -37,10 +37,10 @@ sheet or a dialog, or a way into the app from outside. Code: `:core:navigation`,
   |---|---|---|---|
   | `:feature:home` | `HomeKey.kt` | `Home` | `:feature:home` |
   | `:core:navigation` | `DocumentSearchKey.kt` | `DocumentSearch` | `:feature:search` |
-  | `:core:navigation` | `DocumentActionKeys.kt` | `DocumentActions`, `EditDocument`, `DeleteDocument` | `:feature:document-actions` |
+  | `:core:navigation` | `DocumentActionKeys.kt` | `DocumentActions`, `EditDocument`, `DeleteDocument`, `DeleteSelection` | `:feature:document-actions` |
   | `:core:navigation` | `ScanKeys.kt` | `ReviewScan` | `:feature:scan` |
   | `:core:navigation` | `BinKeys.kt` | `Bin`, `BinDocumentActions`, `DeleteForever`, `EmptyBin` | `:feature:bin` |
-  | `:core:navigation` | `OrganizationKeys.kt` | `FolderContents`, `FolderEditor`, `FolderActions`, `DeleteFolder`, `MoveToFolder`, `DocumentTags`, `ManageTags`, `TagEditor`, `DeleteTag` | `:feature:organization` |
+  | `:core:navigation` | `OrganizationKeys.kt` | `FolderContents`, `FolderEditor`, `FolderActions`, `DeleteFolder`, `MoveToFolder`, `DocumentTags`, `SelectionTags`, `ManageTags`, `TagEditor`, `DeleteTag` | `:feature:organization` |
   | `:core:navigation` | `PdfViewerKey.kt` | `PdfViewer`, the one other features open | `:feature:pdfviewer` |
   | `:feature:pdfviewer` | `ViewerKeys.kt` | `ExternalPdfViewer`, `PdfDocumentDetails`, `SaveCopyToLibrary`, `GoToPage` | `:feature:pdfviewer` |
   | `:core:navigation` | `SettingsKeys.kt` | `Settings`, `AppearanceSettings`, `ScanningSettings`, `DocumentViewerSettings`, `AboutSettings` | `:feature:settings` |
@@ -51,6 +51,9 @@ sheet or a dialog, or a way into the app from outside. Code: `:core:navigation`,
   never renamed or moved, because the saved stack stores its class name and reads it back by
   reflection, so a renamed key crashes only after process death and only in release builds
   (`proguard-rules.pro` keeps every `NavKey`).
+- **A destination keeps what it was built with** until the back stack changes, so a value of the
+  shell's handed to a section goes stale on screen. A section is handed something that reads the
+  state, as `ScanLauncher.isScanning` does.
 - **`DocucraftNavDisplay` is the one way a back stack is rendered**, by `MainActivity`'s shell and by
   `PdfViewerActivity`'s own stack, so every entry keeps its state and moves the same way.
   - Its decorators are in the order the library requires, saveable state before the `ViewModelStore`,

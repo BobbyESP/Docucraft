@@ -4,6 +4,7 @@
 package com.bobbyesp.docucraft.library.data.repository
 
 import androidx.room.Room
+import androidx.room.withTransaction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.bobbyesp.docucraft.library.data.db.DatabaseTriggers
@@ -119,6 +120,29 @@ class TagsRepositoryImplTest {
 
         assertEquals(true, untagged > tagged)
         assertEquals(untagged, updatedAt("one"))
+    }
+
+    @Test
+    fun severalDocumentsAreTaggedAndUntaggedTogetherAndOnlyTheChangedOnesAreDated() = runBlocking {
+        val uuids = (1..1_500).map { "doc-$it" }
+        database.withTransaction { for (uuid in uuids + "other") document(uuid) }
+        tags.getOrCreate("bills", "Facturas")
+        tags.tag("doc-1", "bills")
+        val alreadyTagged = updatedAt("doc-1")
+        clock = 9_000_000_000_000L
+
+        tags.tag(uuids, "bills")
+
+        assertEquals(mapOf("bills" to 1_500), tags.observeTagCounts(uuids.toSet()).first())
+        assertEquals(emptyList<String>(), tagsOf("other"))
+        assertEquals(alreadyTagged, updatedAt("doc-1"))
+        assertEquals(9_000_000_000_000L, updatedAt("doc-1500"))
+
+        tags.untag(uuids - "doc-1", "bills")
+
+        assertEquals(mapOf("bills" to 1), tags.observeTagCounts(uuids.toSet()).first())
+        assertEquals(alreadyTagged, updatedAt("doc-1"))
+        assertEquals(true, updatedAt("doc-2") > 9_000_000_000_000L)
     }
 
     // When a tag was put on a document is kept. Putting it again must not move that.

@@ -28,7 +28,7 @@ import com.bobbyesp.docucraft.core.ui.MainViewModel
 import com.bobbyesp.docucraft.core.ui.common.AppLocalSettingsProvider
 import com.bobbyesp.docucraft.core.ui.common.LocalDarkTheme
 import com.bobbyesp.docucraft.core.ui.notifications.SonnerNotificationServiceImpl
-import com.bobbyesp.docucraft.feature.home.domain.ScanRequestBus
+import com.bobbyesp.docucraft.feature.scan.domain.ScanRequestBus
 import com.bobbyesp.docucraft.feature.widgets.presentation.ACTION_OPEN_DOCUMENT
 import com.bobbyesp.docucraft.feature.widgets.presentation.ACTION_SCAN_DOCUMENT
 import com.bobbyesp.docucraft.feature.widgets.presentation.ACTION_SEARCH_DOCUMENTS

@@ -8,6 +8,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Transaction
+import com.bobbyesp.docucraft.library.data.db.MaxValuesPerStatement
 import com.bobbyesp.docucraft.library.data.db.entity.DocumentActivityEntity
 import com.bobbyesp.docucraft.library.data.db.entity.DocumentEntity
 import com.bobbyesp.docucraft.library.data.db.entity.PageEntity
@@ -280,9 +281,15 @@ abstract class DocumentDao {
      */
     @Query(
         "UPDATE documents SET is_favorite = :favorite, updated_at = :updatedAt " +
-            "WHERE uuid = :uuid AND custody = 'MANAGED'"
+            "WHERE uuid IN (:uuids) AND custody = 'MANAGED'"
     )
-    abstract suspend fun setFavorite(uuid: String, favorite: Boolean, updatedAt: Long): Int
+    abstract suspend fun setFavorite(uuids: List<String>, favorite: Boolean, updatedAt: Long): Int
+
+    /** However many they are, in one transaction. */
+    @Transaction
+    open suspend fun setFavoriteAll(uuids: List<String>, favorite: Boolean, updatedAt: Long) {
+        for (some in uuids.chunked(MaxValuesPerStatement)) setFavorite(some, favorite, updatedAt)
+    }
 
     /** The documents the app keeps that were deleted, the last one deleted first. */
     @Query(
@@ -299,16 +306,24 @@ abstract class DocumentDao {
     abstract suspend fun binnedUntil(cutoff: Long): List<DocumentEntity>
 
     /**
-     * Sends a document of the library to the bin. Only that is written, so its folder, its tags,
-     * its text and its file stay as they are.
+     * Sends documents of the library to the bin. Only that is written, so their folder, their tags,
+     * their text and their file stay as they are.
      *
-     * @return How many documents were changed, none for one already there or not kept.
+     * @return How many documents were changed, without those already there or not kept.
      */
     @Query(
         "UPDATE documents SET trashed_at = :at, updated_at = :at " +
-            "WHERE uuid = :uuid AND custody = 'MANAGED' AND trashed_at IS NULL"
+            "WHERE uuid IN (:uuids) AND custody = 'MANAGED' AND trashed_at IS NULL"
     )
-    abstract suspend fun moveToBin(uuid: String, at: Long): Int
+    abstract suspend fun moveToBin(uuids: List<String>, at: Long): Int
+
+    /** However many they are, in one transaction. */
+    @Transaction
+    open suspend fun moveAllToBin(uuids: List<String>, at: Long): Int {
+        var moved = 0
+        for (some in uuids.chunked(MaxValuesPerStatement)) moved += moveToBin(some, at)
+        return moved
+    }
 
     /** @return How many documents were changed, none for one that is not in the bin. */
     @Query(

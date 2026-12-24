@@ -44,12 +44,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import com.bobbyesp.docucraft.core.designsystem.components.FrostedFloatingToolbar
+import com.bobbyesp.docucraft.core.designsystem.components.TooltipIconButton
 import com.bobbyesp.docucraft.core.designsystem.theme.DocucraftTheme
 import com.bobbyesp.docucraft.feature.pdfviewer.R
 import com.bobbyesp.docucraft.feature.pdfviewer.domain.search.MatchRef
 import com.bobbyesp.docucraft.feature.pdfviewer.domain.search.SearchMatches
-import com.bobbyesp.docucraft.feature.pdfviewer.presentation.components.TooltipIconButton
-import com.bobbyesp.docucraft.feature.pdfviewer.presentation.components.toolbar.FrostedFloatingToolbar
 import com.bobbyesp.docucraft.feature.pdfviewer.presentation.search.DocumentSearch
 import com.bobbyesp.docucraft.feature.pdfviewer.presentation.selection.TextUnavailable
 import com.bobbyesp.documentcontent.TextSpan

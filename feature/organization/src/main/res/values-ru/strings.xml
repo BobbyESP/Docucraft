@@ -21,7 +21,7 @@
     <string name="folder_cannot_contain_itself">Папку нельзя поместить в саму себя</string>
     <string name="folder_not_found">Этой папки больше нет</string>
     <string name="folder_empty_title">Здесь пока ничего нет</string>
-    <string name="folder_empty_desc">Перемещайте сюда документы через их параметры или создайте папку внутри.</string>
+    <string name="folder_empty_desc">Сканируйте или импортируйте документы в эту папку либо перемещайте их сюда через их параметры.</string>
     <string name="folders_none_title">Папок пока нет</string>
     <string name="folders_none_desc">Папки держат связанные документы вместе. Документ может находиться только в одной папке.</string>
     <string name="folder_up_to">Вверх, в «%1$s»</string>
@@ -50,4 +50,5 @@
     <string name="folder_delete_with_contents">Удалить и её содержимое</string>
     <string name="folder_delete_with_contents_note">Вложенные папки тоже удаляются, а все документы в них отправляются в корзину.</string>
     <string name="folder_deleted_with_contents">Папка удалена. Её документы в корзине</string>
+    <string name="selection_tags_desc">Нажмите на тег, чтобы добавить его ко всем выбранным документам (%1$d) или убрать, если он есть у всех.</string>
 </resources>

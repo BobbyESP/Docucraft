@@ -31,6 +31,11 @@ interface TagsRepository {
     /** The tags of one document, by name. */
     fun observeTagsOf(documentUuid: String): Flow<List<Tag>>
 
+    /**
+     * How many of [documentUuids] carry each tag, by the tag's uuid. A tag none carries is absent.
+     */
+    fun observeTagCounts(documentUuids: Set<String>): Flow<Map<String, Int>>
+
     /** The library's documents that carry every one of [tagUuids], newest first. */
     fun observeDocumentsWithAll(tagUuids: List<String>): Flow<List<Document.Managed>>
 
@@ -54,6 +59,11 @@ interface TagsRepository {
     suspend fun tag(documentUuid: String, tagUuid: String)
 
     suspend fun untag(documentUuid: String, tagUuid: String)
+
+    /** Puts the tag on several documents, all of them or none. */
+    suspend fun tag(documentUuids: List<String>, tagUuid: String)
+
+    suspend fun untag(documentUuids: List<String>, tagUuid: String)
 
     /**
      * Which tags have a section of their own in Home, and in what order, namely those of

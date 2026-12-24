@@ -48,7 +48,7 @@ class DocumentsRepositoryImpl(
         documentDao.findInLibraryByHash(contentHash)?.toManaged(locations)
 
     override suspend fun addScan(scan: NewScan) {
-        documentDao.insertManaged(scan.toEntity(createdAt = now()))
+        documentDao.insertManagedIn(scan.folderUuid, scan.toEntity(createdAt = now()))
     }
 
     override suspend fun addImport(document: NewImport) {
@@ -64,7 +64,11 @@ class DocumentsRepositoryImpl(
     }
 
     override suspend fun setFavorite(uuid: String, favorite: Boolean) {
-        documentDao.setFavorite(uuid, favorite, updatedAt = now())
+        documentDao.setFavorite(listOf(uuid), favorite, updatedAt = now())
+    }
+
+    override suspend fun setFavorite(uuids: List<String>, favorite: Boolean) {
+        documentDao.setFavoriteAll(uuids, favorite, updatedAt = now())
     }
 
     override fun observeBin(): Flow<List<Document.Managed>> =
@@ -74,7 +78,10 @@ class DocumentsRepositoryImpl(
             .flowOn(Dispatchers.Default)
 
     override suspend fun moveToBin(uuid: String): Boolean =
-        documentDao.moveToBin(uuid, at = now()) > 0
+        documentDao.moveToBin(listOf(uuid), at = now()) > 0
+
+    override suspend fun moveToBin(uuids: List<String>): Int =
+        documentDao.moveAllToBin(uuids, at = now())
 
     override suspend fun restoreFromBin(uuid: String): Boolean =
         documentDao.restoreFromBin(uuid, at = now()) > 0

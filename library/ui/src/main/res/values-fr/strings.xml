@@ -45,4 +45,9 @@
     <string name="doc_file_not_found">Fichier introuvable</string>
     <string name="no_file_picker">Cet appareil n\'a aucune application pour choisir des fichiers</string>
     <string name="progress_of">%1$d sur %2$d</string>
+    <string name="select">Sélectionner</string>
+    <string name="selected">%1$d sélectionnés</string>
+    <string name="selection_close">Terminer la sélection</string>
+    <string name="tag_on_some">Sur certains</string>
+    <string name="doc_scan_new">Scanner un nouveau document</string>
 </resources>

@@ -12,4 +12,5 @@
     <string name="doc_bin_confirmation">سينتقل «%1$s» إلى سلة المحذوفات.</string>
     <string name="doc_bin_note">يبقى هناك لمدة %1$d يومًا ويمكن استعادته حتى ذلك الحين.</string>
     <string name="doc_moved_to_bin">تم النقل إلى سلة المحذوفات</string>
+    <string name="selection_bin_confirmation">المستندات التي ستنتقل إلى سلة المحذوفات: %1$d</string>
 </resources>

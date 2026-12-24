@@ -47,12 +47,13 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.bobbyesp.docucraft.core.designsystem.R as DesignsystemR
+import com.bobbyesp.docucraft.core.designsystem.components.FrostedFloatingToolbar
 import com.bobbyesp.docucraft.core.designsystem.components.FrostedMenuGroup
+import com.bobbyesp.docucraft.core.designsystem.components.TooltipIconButton
+import com.bobbyesp.docucraft.core.designsystem.components.WithTooltip
 import com.bobbyesp.docucraft.core.designsystem.theme.DocucraftTheme
 import com.bobbyesp.docucraft.core.domain.model.ViewerFitMode
 import com.bobbyesp.docucraft.feature.pdfviewer.R
-import com.bobbyesp.docucraft.feature.pdfviewer.presentation.components.TooltipIconButton
-import com.bobbyesp.docucraft.feature.pdfviewer.presentation.components.WithTooltip
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.rememberHazeState
 import kotlin.math.abs

@@ -56,6 +56,7 @@ import com.bobbyesp.docucraft.library.domain.repository.LinkedDocumentsRepositor
 import com.bobbyesp.docucraft.library.domain.repository.PagesRepository
 import com.bobbyesp.docucraft.library.domain.repository.TagsRepository
 import com.bobbyesp.docucraft.library.domain.search.SearchIndex
+import com.bobbyesp.docucraft.library.domain.selection.DocumentSelection
 import com.bobbyesp.docucraft.library.domain.sharing.DocumentExporter
 import com.bobbyesp.docucraft.library.domain.sharing.DocumentSharer
 import com.bobbyesp.docucraft.library.domain.storage.DocumentStorage
@@ -186,6 +187,7 @@ val documentScannerDataModule = module {
     factory { RememberReadingPositionUseCase(settings = get(), activity = get()) }
     factory { SetReadingPositionMemoryUseCase(settings = get(), activity = get()) }
 
+    single { DocumentSelection() }
     factory { MoveDocumentToBinUseCase(documents = get()) }
     factory { RestoreDocumentUseCase(documents = get(), indexQueue = get()) }
     factory { DeleteFromBinUseCase(documents = get(), storage = get(), thumbnails = get()) }

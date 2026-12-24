@@ -233,6 +233,16 @@ class FakeTagsRepository(
             all.filter { it.uuid in assigned[documentUuid].orEmpty() }
         }
 
+    override fun observeTagCounts(documentUuids: Set<String>): Flow<Map<String, Int>> =
+        assignments.map { assigned ->
+            assigned
+                .filterKeys { it in documentUuids }
+                .values
+                .flatten()
+                .groupingBy { it }
+                .eachCount()
+        }
+
     override fun observeDocumentsWithAll(tagUuids: List<String>): Flow<List<Document.Managed>> =
         combine(documents, assignments) { all, assigned ->
             if (tagUuids.isEmpty()) emptyList()
@@ -281,6 +291,15 @@ class FakeTagsRepository(
     override suspend fun untag(documentUuid: String, tagUuid: String) {
         assignments.update { it + (documentUuid to it[documentUuid].orEmpty() - tagUuid) }
     }
+
+    override suspend fun tag(documentUuids: List<String>, tagUuid: String) = documentUuids.forEach {
+        tag(it, tagUuid)
+    }
+
+    override suspend fun untag(documentUuids: List<String>, tagUuid: String) =
+        documentUuids.forEach {
+            untag(it, tagUuid)
+        }
 
     override suspend fun setHomeSections(tagUuids: List<String>) {
         tags.update { all ->

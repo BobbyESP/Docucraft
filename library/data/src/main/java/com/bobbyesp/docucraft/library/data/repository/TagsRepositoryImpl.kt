@@ -5,6 +5,7 @@ package com.bobbyesp.docucraft.library.data.repository
 
 import androidx.room.withTransaction
 import com.bobbyesp.docucraft.library.data.db.DocumentsDatabase
+import com.bobbyesp.docucraft.library.data.db.MaxValuesPerStatement
 import com.bobbyesp.docucraft.library.data.db.dao.TagDao
 import com.bobbyesp.docucraft.library.data.db.entity.DocumentTagEntity
 import com.bobbyesp.docucraft.library.data.db.entity.TagEntity
@@ -36,6 +37,16 @@ class TagsRepositoryImpl(
 
     override fun observeTagsOf(documentUuid: String): Flow<List<Tag>> =
         tagDao.observeOf(documentUuid).map { tags -> tags.map { it.toModel() } }
+
+    override fun observeTagCounts(documentUuids: Set<String>): Flow<Map<String, Int>> =
+        tagDao
+            .observeAssignments()
+            .map { all ->
+                all.filter { it.documentUuid in documentUuids }
+                    .groupingBy { it.tagUuid }
+                    .eachCount()
+            }
+            .flowOn(Dispatchers.Default)
 
     override fun observeDocumentsWithAll(tagUuids: List<String>): Flow<List<Document.Managed>> {
         // No tags is no filter, and this is a filter, so the whole library is asked for through the
@@ -109,6 +120,28 @@ class TagsRepositoryImpl(
     override suspend fun untag(documentUuid: String, tagUuid: String) {
         database.withTransaction {
             if (tagDao.untag(documentUuid, tagUuid) > 0) tagDao.markChanged(documentUuid, now())
+        }
+    }
+
+    override suspend fun tag(documentUuids: List<String>, tagUuid: String) {
+        database.withTransaction {
+            val tagId = tagDao.byUuid(tagUuid)?.id ?: return@withTransaction
+            val at = now()
+            for (some in documentUuids.chunked(MaxValuesPerStatement)) {
+                tagDao.markWithoutTag(some, tagId, at)
+                tagDao.tagAll(some, tagId, at)
+            }
+        }
+    }
+
+    override suspend fun untag(documentUuids: List<String>, tagUuid: String) {
+        database.withTransaction {
+            val tagId = tagDao.byUuid(tagUuid)?.id ?: return@withTransaction
+            val at = now()
+            for (some in documentUuids.chunked(MaxValuesPerStatement)) {
+                tagDao.markWithTag(some, tagId, at)
+                tagDao.untagAll(some, tagId)
+            }
         }
     }
 

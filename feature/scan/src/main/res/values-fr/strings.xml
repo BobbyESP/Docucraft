@@ -14,4 +14,5 @@
     <string name="tags_add">Ajouter des étiquettes</string>
     <string name="scan_review_section_details">Détails</string>
     <string name="scan_review_section_organize">Organiser</string>
+    <string name="doc_saved_successfully">Le document a été enregistré avec succès</string>
 </resources>

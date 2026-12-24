@@ -45,4 +45,9 @@
     <string name="doc_file_not_found">फ़ाइल नहीं मिली</string>
     <string name="no_file_picker">इस डिवाइस पर फ़ाइल चुनने के लिए कोई ऐप नहीं है</string>
     <string name="progress_of">%2$d में से %1$d</string>
+    <string name="select">चुनें</string>
+    <string name="selected">%1$d चुने गए</string>
+    <string name="selection_close">चयन समाप्त करें</string>
+    <string name="tag_on_some">कुछ पर</string>
+    <string name="doc_scan_new">नया दस्तावेज़ स्कैन करें</string>
 </resources>

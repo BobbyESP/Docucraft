@@ -21,7 +21,7 @@
     <string name="folder_cannot_contain_itself">文件夹不能放进它自己里面</string>
     <string name="folder_not_found">该文件夹已不存在</string>
     <string name="folder_empty_title">这里还没有内容</string>
-    <string name="folder_empty_desc">通过文档的选项把文档移到这里，或在其中新建文件夹。</string>
+    <string name="folder_empty_desc">将文档扫描或导入到此文件夹，或通过文档的选项把文档移到这里。</string>
     <string name="folders_none_title">还没有文件夹</string>
     <string name="folders_none_desc">文件夹把相关文档放在一起。一个文档最多只能在一个文件夹中。</string>
     <string name="folder_up_to">上移到“%1$s”</string>
@@ -50,4 +50,5 @@
     <string name="folder_delete_with_contents">同时删除其中的内容</string>
     <string name="folder_delete_with_contents_note">其中的文件夹也会被删除，里面的所有文档都会移到回收站。</string>
     <string name="folder_deleted_with_contents">文件夹已删除。其中的文档在回收站中</string>
+    <string name="selection_tags_desc">点按标签可将其添加到全部 %1$d 个文档；如果全部都有，则会移除。</string>
 </resources>

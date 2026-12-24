@@ -45,4 +45,9 @@
     <string name="doc_file_not_found">File non trovato</string>
     <string name="no_file_picker">Questo dispositivo non ha app per scegliere i file</string>
     <string name="progress_of">%1$d di %2$d</string>
+    <string name="select">Seleziona</string>
+    <string name="selected">%1$d selezionati</string>
+    <string name="selection_close">Termina la selezione</string>
+    <string name="tag_on_some">Su alcuni</string>
+    <string name="doc_scan_new">Scansiona nuovo documento</string>
 </resources>

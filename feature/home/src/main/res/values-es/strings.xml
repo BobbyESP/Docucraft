@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="doc_scan_new">Escanear nuevo documento</string>
-    <string name="doc_saved_successfully">El documento se ha guardado correctamente</string>
     <string name="error_loading_docs">Error al cargar los documentos</string>
     <string name="doc_scan_to_see_document_list">Escanea tus documentos para verlos aquí listados.</string>
     <string name="no_scanned_documents">No hay documentos escaneados</string>

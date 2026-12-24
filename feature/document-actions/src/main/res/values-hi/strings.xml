@@ -12,4 +12,5 @@
     <string name="doc_bin_confirmation">“%1$s” ट्रैश में चला जाएगा।</string>
     <string name="doc_bin_note">यह वहाँ %1$d दिन रहता है और तब तक वापस लाया जा सकता है।</string>
     <string name="doc_moved_to_bin">ट्रैश में ले जाया गया</string>
+    <string name="selection_bin_confirmation">ट्रैश में जाने वाले दस्तावेज़: %1$d</string>
 </resources>

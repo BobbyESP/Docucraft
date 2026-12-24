@@ -76,6 +76,9 @@ interface DocumentsRepository {
      */
     suspend fun setFavorite(uuid: String, favorite: Boolean)
 
+    /** Does so for several documents, all of them or none. */
+    suspend fun setFavorite(uuids: List<String>, favorite: Boolean)
+
     /**
      * The bin, meaning the documents that were deleted and can still be brought back, the last one
      * deleted first.
@@ -90,6 +93,13 @@ interface DocumentsRepository {
      *   keeps.
      */
     suspend fun moveToBin(uuid: String): Boolean
+
+    /**
+     * Sends several documents to the bin, all of them or none.
+     *
+     * @return How many went, without those that were there or are not kept.
+     */
+    suspend fun moveToBin(uuids: List<String>): Int
 
     /**
      * Brings a document back from the bin, to the folder it is in. That folder is one that still

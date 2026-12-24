@@ -132,7 +132,7 @@ and each destination gets its own `SavedStateHandle` and `rememberSaveable` stat
 
 | Feature | Survives process death | Behavior on restore |
 |---|---|---|
-| Home and scanning | `scan_in_flight` and `scan_to_review` (`HomeViewModel`) | Rejoins the scan through `DocumentScanner.resumePendingScan()`, which returns `null` if nothing was owed. A saved scan opens its review. |
+| Scanning | `scan_in_flight`, `scan_folder` and `scan_to_review` (`ScanViewModel`) | Rejoins the scan through `DocumentScanner.resumePendingScan()`, which returns `null` if nothing was owed. A saved scan opens its review. |
 | Scanner launch | `pending_activity_result_launch` (`MainActivity`), beside the result registry's request | The result is re-delivered, and a stale flag cannot leave the spinner on. |
 | Search | The query (`query` in `DocumentSearchViewModel`) | Searches again. |
 | Viewer display | `viewer_fit_mode` and `viewer_night_mode` (A1 of D2) | Restores the chosen setting, even one inherited from the session. |
@@ -140,6 +140,7 @@ and each destination gets its own `SavedStateHandle` and `rememberSaveable` stat
 | Viewer search and bars | `ViewerSearchState` (open, text) and `ViewerChromeState` (visible) | The same query searches again from the reader's page. |
 | Edit and review forms | Title and description (`rememberSaveable`) | What was typed stays, also when a sheet becomes a dialog. |
 | Folder and tag forms | Name, color and icon keys; the text typed in the tags sheet | Same. |
+| Documents selected in a list | Nothing (`DocumentSelection`) | The list opens with none selected, and a sheet that was acting on them closes. |
 | Choosing a folder | `browsing_folder` (`MoveToFolderViewModel`) | Returns to the folder being browsed. |
 | Selection, links, found matches | Nothing | Read again from the document. |
 | Reading position of a document | In the catalogue, not in saved state | Written 1 s after movement, so it is also there at the next launch. |

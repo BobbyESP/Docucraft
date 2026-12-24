@@ -15,9 +15,11 @@ dependencies {
     api(project(":library:domain"))
     api(project(":core:navigation"))
     implementation(libs.androidx.annotation)
+    implementation(libs.bundles.androidx.lifecycle)
     implementation(libs.bundles.compose)
     implementation(libs.bundles.coroutines)
     implementation(libs.bundles.haze)
+    implementation(libs.bundles.navigation3)
     // `api`: its previews and components hand out immutable lists.
     api(libs.kotlinx.collections.immutable)
     implementation(libs.landscapist.coil)
@@ -26,4 +28,8 @@ dependencies {
     implementation(project(":scanner:api"))
     implementation(libs.androidx.compose.ui.tooling.preview)
     debugImplementation(libs.androidx.compose.ui.tooling)
+    testImplementation(project(":library:testing"))
+    testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.mockk)
 }

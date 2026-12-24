@@ -10,8 +10,11 @@ import com.bobbyesp.docucraft.library.domain.repository.DocumentsRepository
 import com.bobbyesp.docucraft.library.domain.repository.LinkedDocumentsRepository
 import com.bobbyesp.docucraft.library.domain.storage.DocumentStorage
 import com.bobbyesp.docucraft.library.domain.storage.ExternalDocumentAccess
+import com.bobbyesp.docucraft.library.domain.storage.StoredDocument
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 
 /** What came of saving another app's document into the library. Each one is an answer. */
 sealed interface SaveToLibraryOutcome {
@@ -74,33 +77,35 @@ class SaveLinkedToLibraryUseCase(
 
         // A file the platform cannot open has no pages to count.
         if (stored.pageCount == null) {
-            storage.delete(stored.filePath)
+            discard(documentUuid, stored)
             return SaveToLibraryOutcome.NotReadable
         }
 
         if (!evenIfAlreadyThere) {
             val existing = documents.findInLibrary(stored.contentHash)
+            // It was saved elsewhere while its file was being copied.
+            if (existing?.uuid == documentUuid) return SaveToLibraryOutcome.NothingToSave
             if (existing != null) {
-                storage.delete(stored.filePath)
+                discard(documentUuid, stored)
                 return SaveToLibraryOutcome.AlreadyInLibrary(existing.uuid)
             }
         }
 
         val kept =
             try {
-                linked.keepInLibrary(
-                    documentUuid,
-                    stored,
-                    // What the user last chose for the documents they save.
-                    recognizeText = settings.settings.first().recognizeTextInNewDocuments,
-                )
+                // What the user last chose for the documents they save.
+                val recognizeText = settings.settings.first().recognizeTextInNewDocuments
+                // Cancelled once the document is in, it would lose the file it has just been given.
+                withContext(NonCancellable) {
+                    linked.keepInLibrary(documentUuid, stored, recognizeText)
+                }
             } catch (failure: Exception) {
-                storage.delete(stored.filePath)
+                discard(documentUuid, stored)
                 throw failure
             }
         if (!kept) {
             // It stopped being a linked document while its file was being copied.
-            storage.delete(stored.filePath)
+            discard(documentUuid, stored)
             return SaveToLibraryOutcome.NothingToSave
         }
 
@@ -112,4 +117,12 @@ class SaveLinkedToLibraryUseCase(
 
         return SaveToLibraryOutcome.Saved
     }
+
+    // The file is named after the document. If it was saved elsewhere meanwhile, from another
+    // window, this is the file it has now.
+    private suspend fun discard(documentUuid: String, stored: StoredDocument) =
+        withContext(NonCancellable) {
+            val document = runCatching { documents.getDocument(documentUuid) }.getOrNull()
+            if (document !is Document.Managed) storage.delete(stored.filePath)
+        }
 }

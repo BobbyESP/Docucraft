@@ -12,4 +12,5 @@
     <string name="doc_bin_confirmation">«%1$s» irá a la papelera.</string>
     <string name="doc_bin_note">Se queda allí %1$d días y hasta entonces se puede restaurar.</string>
     <string name="doc_moved_to_bin">Movido a la papelera</string>
+    <string name="selection_bin_confirmation">Documentos que irán a la papelera: %1$d</string>
 </resources>

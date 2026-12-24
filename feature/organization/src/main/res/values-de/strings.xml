@@ -21,7 +21,7 @@
     <string name="folder_cannot_contain_itself">Ein Ordner kann nicht in sich selbst liegen</string>
     <string name="folder_not_found">Diesen Ordner gibt es nicht mehr</string>
     <string name="folder_empty_title">Noch nichts hier</string>
-    <string name="folder_empty_desc">Verschieben Sie Dokumente über ihre Optionen hierher oder legen Sie darin einen Ordner an.</string>
+    <string name="folder_empty_desc">Scannen oder importieren Sie Dokumente in diesen Ordner oder verschieben Sie sie über ihre Optionen hierher.</string>
     <string name="folders_none_title">Noch keine Ordner</string>
     <string name="folders_none_desc">Ordner halten zusammengehörige Dokumente beisammen. Ein Dokument liegt in höchstens einem Ordner.</string>
     <string name="folder_up_to">Nach oben zu %1$s</string>
@@ -50,4 +50,5 @@
     <string name="folder_delete_with_contents">Auch den Inhalt löschen</string>
     <string name="folder_delete_with_contents_note">Die darin liegenden Ordner werden ebenfalls gelöscht, und alle ihre Dokumente wandern in den Papierkorb.</string>
     <string name="folder_deleted_with_contents">Ordner gelöscht. Seine Dokumente sind im Papierkorb</string>
+    <string name="selection_tags_desc">Tippen Sie auf ein Tag, um es allen %1$d Dokumenten zuzuweisen oder es zu entfernen, wenn alle es haben.</string>
 </resources>

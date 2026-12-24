@@ -18,6 +18,7 @@ package com.bobbyesp.docucraft.library.domain.model
  * @property capturedAtEpochMillis When it was scanned.
  * @property recognizeText Whether the text of its pages is to be recognized, since a scan is
  *   images.
+ * @property folderUuid The folder it was scanned into, or `null` for none.
  */
 data class NewScan(
     val uuid: String,
@@ -28,6 +29,7 @@ data class NewScan(
     val pageCount: Int,
     val capturedAtEpochMillis: Long,
     val recognizeText: Boolean = false,
+    val folderUuid: String? = null,
 ) {
     init {
         require(pageCount >= 1) { "A document has at least one page, not $pageCount" }

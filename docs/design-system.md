@@ -84,7 +84,8 @@ Use what the code already has for each need before building a new one.
 | Sort menu over a list | `SortMenu`, a `HaloDropdownMenuPopup` of two `FrostedMenuGroup`s | Material's `DropdownMenu` |
 | Menu over the viewer's pages | `DropdownMenuPopup` of `FrostedMenuGroup`s | Material's `DropdownMenu` |
 | Floating action | `SmallExtendedFloatingActionButton` lifted by a halo, with the shadow kept where there is none | A shadow beside a halo |
-| Floating toolbar over pages | `FrostedFloatingToolbar` (`:feature:pdfviewer`, internal) | |
+| Act on several documents of a list | `SelectionToolbar`, `SelectionCloseButton`, `SelectAllButton` (`:library:ui`) | A mode of your own |
+| Floating toolbar over content | `FrostedFloatingToolbar`, of `TooltipIconButton`s | An icon-only button without a tooltip |
 | A question, a form or a confirmation | An overlay destination whose body is `OverlayForm` | A `ModalBottomSheet` or a `NavDisplay` of your own |
 | Body of a sheet that is not a form | `OverlaySheetSkeleton`, with `GridMenu` and `AnimatedWavyDivider` for actions | |
 | A message to the user | `LocalNotificationsService.current.show(InAppNotification(...))`, drawn by Sonner's `Toaster` | A `Snackbar` |

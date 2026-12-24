@@ -21,7 +21,7 @@
     <string name="folder_cannot_contain_itself">Uma pasta não pode ficar dentro de si mesma</string>
     <string name="folder_not_found">Essa pasta não existe mais</string>
     <string name="folder_empty_title">Ainda não há nada aqui</string>
-    <string name="folder_empty_desc">Mova documentos para cá pelas opções deles ou crie uma pasta aqui dentro.</string>
+    <string name="folder_empty_desc">Escaneie ou importe documentos para esta pasta ou mova-os para cá pelas opções deles.</string>
     <string name="folders_none_title">Ainda não há pastas</string>
     <string name="folders_none_desc">As pastas mantêm juntos os documentos relacionados. Um documento fica em no máximo uma pasta.</string>
     <string name="folder_up_to">Subir para %1$s</string>
@@ -50,4 +50,5 @@
     <string name="folder_delete_with_contents">Excluir também o conteúdo</string>
     <string name="folder_delete_with_contents_note">As pastas dentro dela também são excluídas, e todos os documentos nelas vão para a lixeira.</string>
     <string name="folder_deleted_with_contents">Pasta excluída. Os documentos dela estão na lixeira</string>
+    <string name="selection_tags_desc">Toque em uma etiqueta para colocá-la nos %1$d documentos ou para tirá-la quando todos a tiverem.</string>
 </resources>

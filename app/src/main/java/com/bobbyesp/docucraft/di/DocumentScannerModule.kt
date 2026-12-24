@@ -3,7 +3,6 @@
  */
 package com.bobbyesp.docucraft.di
 
-import com.bobbyesp.docucraft.feature.home.domain.ScanRequestBus
 import com.bobbyesp.docucraft.requests.LibraryEntryRequests
 import com.bobbyesp.scanner.DocumentScanner
 import com.bobbyesp.scanner.mlkit.ActivityResultHost
@@ -18,6 +17,5 @@ val documentScannerModule = module {
 
     single<DocumentScanner> { MlKitDocumentScanner(host = get()) }
 
-    single { ScanRequestBus() }
     single { LibraryEntryRequests() }
 }
