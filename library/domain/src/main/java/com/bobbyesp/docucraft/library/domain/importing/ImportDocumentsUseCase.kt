@@ -12,6 +12,8 @@ import com.bobbyesp.docucraft.library.domain.storage.StoredDocument
 import java.util.UUID
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
@@ -65,6 +67,7 @@ class ImportDocumentsUseCase(
         val recognizeText = settings.settings.first().recognizeTextInNewDocuments
         var report = ImportReport()
         for (file in files) {
+            currentCoroutineContext().ensureActive()
             report =
                 when (import(file, folderUuid, recognizeText)) {
                     Result.IMPORTED -> report.copy(imported = report.imported + 1)
@@ -131,18 +134,21 @@ class ImportDocumentsUseCase(
         val pageCount = stored.pageCount?.takeIf { it > 0 } ?: return Result.UNREADABLE
         if (documents.findInLibrary(stored.contentHash) != null) return Result.ALREADY_THERE
 
-        documents.addImport(
-            NewImport(
-                uuid = uuid,
-                originalName = nameWithoutExtension(file.name),
-                filePath = stored.filePath,
-                sizeBytes = stored.sizeBytes,
-                contentHash = stored.contentHash,
-                pageCount = pageCount,
-                folderUuid = folderUuid,
-                recognizeText = recognizeText,
+        // Cancelled once the document is in, it would lose the file it has just been given.
+        withContext(NonCancellable) {
+            documents.addImport(
+                NewImport(
+                    uuid = uuid,
+                    originalName = nameWithoutExtension(file.name),
+                    filePath = stored.filePath,
+                    sizeBytes = stored.sizeBytes,
+                    contentHash = stored.contentHash,
+                    pageCount = pageCount,
+                    folderUuid = folderUuid,
+                    recognizeText = recognizeText,
+                )
             )
-        )
+        }
         return Result.IMPORTED
     }
 

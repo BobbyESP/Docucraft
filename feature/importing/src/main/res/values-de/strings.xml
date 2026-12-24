@@ -6,7 +6,7 @@
     <string name="import_folder_desc">Findet die PDFs darin und in seinen Unterordnern</string>
     <string name="import_note">Die PDFs werden in Docucraft kopiert. Die Originale bleiben, wo sie sind.</string>
     <string name="import_note_limits">Android erlaubt es einer App nicht, den gesamten Speicher oder den Ordner Download selbst zu durchsuchen. Nutze dafür Dateien auswählen.</string>
-    <string name="import_folder_unreadable">Dieser Ordner konnte nicht gelesen werden. Wähle ihn erneut oder nimm einen anderen.</string>
+    <string name="import_folder_unreadable">Dieser Ordner konnte nicht gelesen werden. Wählen Sie ihn erneut oder nehmen Sie einen anderen.</string>
     <string name="import_found">Gefundene PDFs: %1$d</string>
     <string name="import_stop_searching">Anhalten</string>
     <string name="import_action">Importieren (%1$d)</string>

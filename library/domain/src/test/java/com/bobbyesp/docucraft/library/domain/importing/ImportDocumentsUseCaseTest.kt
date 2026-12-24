@@ -10,10 +10,12 @@ import com.bobbyesp.docucraft.library.testing.testDocument
 import com.bobbyesp.docucraft.library.testing.testSettings
 import com.bobbyesp.scanner.ContentRef
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -61,6 +63,22 @@ class ImportDocumentsUseCaseTest {
         assertEquals(listOf("New"), repository.imported.map { it.originalName })
         assertEquals(listOf("documents/new-1.pdf"), storage.deleted)
         assertEquals(listOf("new-2"), indexQueue.queued)
+    }
+
+    // Room lets go of a cancelled caller only after it has written, and the document is there then.
+    @Test
+    fun `cancelling as a document is written down keeps its file and stops the rest`() = runTest {
+        launch {
+            repository.onImported = {
+                this@launch.cancel()
+                yield()
+            }
+            useCase(listOf(file("One.pdf"), file("Two.pdf")), folderUuid = null)
+        }
+            .join()
+
+        assertEquals(listOf("One"), repository.imported.map { it.originalName })
+        assertEquals(emptyList<String>(), storage.deleted)
     }
 
     @Test

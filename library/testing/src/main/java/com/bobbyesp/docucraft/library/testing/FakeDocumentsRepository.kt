@@ -61,11 +61,15 @@ class FakeDocumentsRepository(
     /** Every import the catalogue was asked to add, in order. Each is then in the library. */
     val imported = mutableListOf<NewImport>()
 
+    /** Runs once an import is written down, before its caller goes on. */
+    var onImported: suspend () -> Unit = {}
+
     override suspend fun addImport(document: NewImport) {
         addFailure?.let { throw it }
         imported += document
         hashes[document.uuid] = document.contentHash
         documents.update { it + testDocument(uuid = document.uuid) }
+        onImported()
     }
 
     override suspend fun modifyFields(uuid: String, title: String?, description: String?) {
