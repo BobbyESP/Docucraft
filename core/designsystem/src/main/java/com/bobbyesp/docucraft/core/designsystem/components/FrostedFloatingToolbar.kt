@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.docucraft.feature.pdfviewer.presentation.components.toolbar
+package com.bobbyesp.docucraft.core.designsystem.components
 
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.FloatingToolbarDefaults
@@ -15,13 +15,13 @@ import com.bobbyesp.docucraft.core.designsystem.theme.frosted
 import dev.chrisbanes.haze.HazeState
 
 /**
- * The Expressive vibrant floating toolbar, frosted in its color over the pages instead of lifted
- * from them by a shadow, so the pages scroll on beneath it, blurred.
+ * The Expressive vibrant floating toolbar, frosted in its color over the content instead of lifted
+ * from it by a shadow, so the content scrolls on beneath it, blurred.
  *
- * @param hazeState Where the pages are recorded.
+ * @param hazeState Where the content beneath it is recorded.
  */
 @Composable
-internal fun FrostedFloatingToolbar(
+fun FrostedFloatingToolbar(
     hazeState: HazeState,
     modifier: Modifier = Modifier,
     content: @Composable RowScope.() -> Unit,
