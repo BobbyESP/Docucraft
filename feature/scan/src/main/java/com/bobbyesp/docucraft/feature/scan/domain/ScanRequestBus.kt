@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.docucraft.feature.home.domain
+package com.bobbyesp.docucraft.feature.scan.domain
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -11,11 +11,10 @@ import kotlinx.coroutines.flow.getAndUpdate
 /**
  * Carries "start a scan" from entry points outside the UI, such as the widget's intent.
  *
- * It is a standing request, not a one-shot signal, because two parts of the app act on it and
- * either may start listening late. The shell puts the catalogue on screen and the catalogue runs
- * the scan, each taking its own half. Sharing one half would let the catalogue, which listens
- * anywhere in the back stack, take it before the shell had brought the catalogue forward. See
- * docs/navigation.md.
+ * It is a standing request, not a one-shot signal, because two parts of the shell act on it and
+ * either may start listening late. One puts the catalogue on screen and the other runs the scan,
+ * each taking its own half, since with one between them the first to look would leave the other
+ * without it. See docs/navigation.md.
  */
 class ScanRequestBus {
 

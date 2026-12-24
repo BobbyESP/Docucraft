@@ -33,8 +33,10 @@ The scanner runs in Play Services' process, so the system may kill Docucraft mid
 
 - **The result is not lost.** `registerForActivityResult` re-delivers it to the recreated activity,
   and `ActivityResultHostImpl` buffers one that arrives with nobody waiting.
-- **Someone comes back for it.** `HomeViewModel` records `scan_in_flight` in its `SavedStateHandle`
-  and, on restore, calls `resumePendingScan()`.
+- **Someone comes back for it.** `ScanViewModel` (`:feature:scan`) records `scan_in_flight` in its
+  `SavedStateHandle` and, on restore, calls `resumePendingScan()`. It belongs to the shell
+  (`rememberScanLauncher`) and not to a screen, because only the destinations in front are composed
+  when the process returns, and any of them may be.
 - **A stale flag cannot hang the spinner.** The process may have died before anything launched, so
   "a launch is pending" travels in the activity's saved state beside the registry's pending request,
   and both survive or neither does. With nothing pending, `resumePendingScan()` returns `null` at
@@ -42,13 +44,14 @@ The scanner runs in Play Services' process, so the system may kill Docucraft mid
 
 ### Entry points
 
-- **Home** calls `HomeViewModel.startScan()`, which guards against re-entry and suspends in
+- **A screen** is handed a `ScanLauncher` (`:library:ui`), which says whether a scan is going and
+  starts one. It ends in `ScanViewModel.startScan()`, which guards against re-entry and suspends in
   `viewModelScope` until the outcome arrives.
 - **The widget** sends `ACTION_SCAN_DOCUMENT` to `MainActivity`, which puts a standing request on
   `ScanRequestBus`. Two parts act on it, so each takes its own half (`take`, `takeCatalogueWanted`).
-  `ScanRequestNavigation` brings Home to the front, and `HomeViewModel`, which listens whenever Home
-  is in the back stack, scans. With one shared flag the ViewModel would take the request before the
-  shell saw it, and the scan would run with another screen in front.
+  `ScanRequestNavigation` brings Home to the front, and `ScanViewModel` scans. With one shared flag
+  the first to look would take the request from the other, and the scan could run with another
+  screen in front.
 
 ## Saving a scan
 
@@ -84,8 +87,8 @@ list with its folder, tags and whether its text is recognized.
   document saved as it came.
 - **It is a destination**, `ReviewScan(documentUuid)`, rising over Home with `RisingMotion`
   ([navigation.md](navigation.md#the-model)) because it interrupts rather than follows.
-- **The uuid is state, not an effect.** `HomeViewModel` keeps it in its state and `SavedStateHandle`
-  (`scanToReview`) and Home opens the review. The scan is saved while the scanner still covers the
+- **The uuid is state, not an effect.** `ScanViewModel` keeps it in its state and `SavedStateHandle`
+  (`toReview`) and the shell opens the review. The scan is saved while the scanner still covers the
   app, and after a process death nobody is there to take an effect.
 - **It reuses the rest of the app.** Home's app bar, section headers and grouped list,
   `DocumentHeroCard` (`:library:ui`, shared with the viewer's details), and the fields that edit a

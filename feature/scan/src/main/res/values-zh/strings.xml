@@ -14,4 +14,5 @@
     <string name="tags_add">添加标签</string>
     <string name="scan_review_section_details">详情</string>
     <string name="scan_review_section_organize">整理</string>
+    <string name="doc_saved_successfully">文档已成功保存</string>
 </resources>

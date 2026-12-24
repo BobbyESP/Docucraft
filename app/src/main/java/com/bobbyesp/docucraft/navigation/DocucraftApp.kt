@@ -31,9 +31,11 @@ import com.bobbyesp.docucraft.feature.importing.presentation.importSection
 import com.bobbyesp.docucraft.feature.organization.presentation.folders.foldersSection
 import com.bobbyesp.docucraft.feature.organization.presentation.tags.tagsSection
 import com.bobbyesp.docucraft.feature.pdfviewer.presentation.pdfViewerSection
+import com.bobbyesp.docucraft.feature.scan.presentation.rememberScanLauncher
 import com.bobbyesp.docucraft.feature.scan.presentation.scanReviewSection
 import com.bobbyesp.docucraft.feature.search.presentation.documentSearchSection
 import com.bobbyesp.docucraft.feature.settings.presentation.settingsSection
+import com.bobbyesp.docucraft.library.ui.scan.ScanLauncher
 import com.bobbyesp.docucraft.requests.LibraryEntryRequestNavigation
 import com.bobbyesp.docucraft.requests.ScanRequestNavigation
 
@@ -57,6 +59,7 @@ fun DocucraftApp(modifier: Modifier = Modifier) {
 
     val openDocumentId by remember { derivedStateOf { backStack.openDocumentId() } }
 
+    val scanLauncher = rememberScanLauncher(navigator)
     ScanRequestNavigation(navigator)
     LibraryEntryRequestNavigation(navigator)
     AutomaticBackupNotice()
@@ -67,7 +70,13 @@ fun DocucraftApp(modifier: Modifier = Modifier) {
         sceneStrategies = sceneStrategies,
         modifier = modifier,
         entryProvider =
-            entryProvider { docucraftSections(navigator, openDocumentId = openDocumentId) },
+            entryProvider {
+                docucraftSections(
+                    navigator,
+                    openDocumentId = openDocumentId,
+                    scanLauncher = scanLauncher,
+                )
+            },
     )
 }
 
@@ -77,8 +86,12 @@ fun DocucraftApp(modifier: Modifier = Modifier) {
  *
  * @param openDocumentId The document showing in the detail pane, which the lists mark as selected.
  */
-fun EntryProviderScope<NavKey>.docucraftSections(navigator: Navigator, openDocumentId: String?) {
-    homeSection(navigator, selectedDocumentId = openDocumentId)
+fun EntryProviderScope<NavKey>.docucraftSections(
+    navigator: Navigator,
+    openDocumentId: String?,
+    scanLauncher: ScanLauncher = ScanLauncher(),
+) {
+    homeSection(navigator, scanLauncher, selectedDocumentId = openDocumentId)
     documentSearchSection(navigator, selectedDocumentId = openDocumentId)
     documentActionsSection(navigator)
     selectionActionsSection(navigator)

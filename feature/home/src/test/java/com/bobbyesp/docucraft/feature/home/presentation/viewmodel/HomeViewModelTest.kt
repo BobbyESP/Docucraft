@@ -3,15 +3,9 @@
  */
 package com.bobbyesp.docucraft.feature.home.presentation.viewmodel
 
-import androidx.lifecycle.SavedStateHandle
 import com.bobbyesp.docucraft.core.domain.StringProvider
-import com.bobbyesp.docucraft.core.domain.analytics.AnalyticsEvent
-import com.bobbyesp.docucraft.core.domain.model.UserPreferences
-import com.bobbyesp.docucraft.core.domain.notifications.NotificationType
 import com.bobbyesp.docucraft.core.domain.repository.AnalyticsHelper
-import com.bobbyesp.docucraft.core.domain.repository.ErrorReporter
 import com.bobbyesp.docucraft.core.ui.events.UiEvent
-import com.bobbyesp.docucraft.feature.home.domain.ScanRequestBus
 import com.bobbyesp.docucraft.feature.home.presentation.contract.HomeIntent
 import com.bobbyesp.docucraft.feature.home.presentation.contract.HomeStatus
 import com.bobbyesp.docucraft.library.domain.SortOption
@@ -25,7 +19,6 @@ import com.bobbyesp.docucraft.library.domain.usecase.ObserveLibraryUseCase
 import com.bobbyesp.docucraft.library.domain.usecase.ObserveNotFoundDocumentsUseCase
 import com.bobbyesp.docucraft.library.domain.usecase.ObserveRecentDocumentsUseCase
 import com.bobbyesp.docucraft.library.domain.usecase.ProcessDocumentsUseCase
-import com.bobbyesp.docucraft.library.domain.usecase.SaveScanDraftUseCase
 import com.bobbyesp.docucraft.library.testing.FakeDocumentActivityRepository
 import com.bobbyesp.docucraft.library.testing.FakeFoldersRepository
 import com.bobbyesp.docucraft.library.testing.FakeTagsRepository
@@ -33,22 +26,8 @@ import com.bobbyesp.docucraft.library.testing.testDocument
 import com.bobbyesp.docucraft.library.testing.testFolder
 import com.bobbyesp.docucraft.library.testing.testLinkedDocument
 import com.bobbyesp.docucraft.library.testing.testRecent
-import com.bobbyesp.docucraft.library.testing.testSettings
-import com.bobbyesp.scanner.ContentRef
-import com.bobbyesp.scanner.DocumentScanner
-import com.bobbyesp.scanner.ScanArtifact
-import com.bobbyesp.scanner.ScanDraft
-import com.bobbyesp.scanner.ScanError
-import com.bobbyesp.scanner.ScanOutcome
-import com.bobbyesp.scanner.ScanOutputFormat
-import com.bobbyesp.scanner.ScanRequest
-import com.bobbyesp.scanner.ScannerCapabilities
-import io.mockk.coEvery
-import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.verify
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -65,24 +44,16 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-// FakeDocumentScanner stands in for the engine behind the DocumentScanner port, so every outcome
-// is reachable without a device or Play Services.
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModelTest {
 
     private val testDispatcher = StandardTestDispatcher()
 
-    private val documentScanner = FakeDocumentScanner()
-    private val scanRequests = ScanRequestBus()
-    private val saveScanDraftUseCase: SaveScanDraftUseCase = mockk()
     private val analyticsHelper: AnalyticsHelper = mockk(relaxed = true)
-    private val errorReporter: ErrorReporter = mockk(relaxed = true)
 
     @Before
     fun setUp() {
@@ -97,25 +68,12 @@ class HomeViewModelTest {
     private fun fakeDocument(uuid: String = "doc-1") =
         testDocument(uuid = uuid, originalName = "$uuid.pdf", title = "Title $uuid", pageCount = 3)
 
-    private val scannedDraft =
-        ScanDraft(
-            artifacts = listOf(ScanArtifact.Pdf(ContentRef("content://scan"), 2)),
-            capturedAtEpochMillis = 1_234L,
-        )
-
-    private fun completedScan() = ScanOutcome.Completed(scannedDraft)
-
     private fun createViewModel(
         documents: Flow<List<Document.Managed>> = flowOf(emptyList()),
         recents: List<RecentDocument> = emptyList(),
-        saveResult: Result<String> = Result.success("doc-1"),
-        savedState: SavedStateHandle = SavedStateHandle(),
-        pendingScan: ScanOutcome? = null,
         folders: FakeFoldersRepository = FakeFoldersRepository(),
         tags: FakeTagsRepository = FakeTagsRepository(),
-        reviewNewScans: Boolean = true,
     ): HomeViewModel {
-        documentScanner.pending = pendingScan
         val observeDocumentsUseCase: ObserveDocumentsUseCase = mockk()
         val stringProvider: StringProvider = mockk(relaxed = true)
 
@@ -127,14 +85,10 @@ class HomeViewModelTest {
                 val wanted = firstArg<Set<String>>()
                 if (wanted.isEmpty()) documents else tags.observeDocumentsWithAll(wanted.toList())
             }
-        coEvery { saveScanDraftUseCase(any()) } returns saveResult
         every { stringProvider.getError(any<Throwable>()) } returns "Something went wrong"
         every { stringProvider.get(any(), *anyVararg()) } returns "Something went wrong"
 
         return HomeViewModel(
-            savedStateHandle = savedState,
-            documentScanner = documentScanner,
-            scanRequests = scanRequests,
             selection = DocumentSelection(),
             observeDocumentsUseCase = observeDocumentsUseCase,
             observeRecentDocumentsUseCase =
@@ -145,11 +99,8 @@ class HomeViewModelTest {
             observeNotFoundDocuments =
                 ObserveNotFoundDocumentsUseCase(FakeDocumentActivityRepository()),
             processDocumentsUseCase = ProcessDocumentsUseCase(),
-            saveScanDraftUseCase = saveScanDraftUseCase,
-            settings = testSettings(UserPreferences(reviewNewScans = reviewNewScans)),
             stringProvider = stringProvider,
             analyticsHelper = analyticsHelper,
-            errorReporter = errorReporter,
             defaultDispatcher = testDispatcher,
         )
     }
@@ -342,402 +293,4 @@ class HomeViewModelTest {
 
             assertEquals(SortOption.NameAsc, viewModel.state.value.filterOptions.sortBy)
         }
-
-    @Test
-    fun `LaunchScanner flips isScanning on immediately and starts a scan`() =
-        runTest(testDispatcher) {
-            val viewModel = createViewModel()
-            advanceUntilIdle()
-
-            viewModel.onSendIntent(HomeIntent.LaunchScanner)
-
-            // The intent handler sets it synchronously, before the scanner is reached.
-            assertTrue(viewModel.state.value.isScanning)
-
-            advanceUntilIdle()
-
-            assertEquals(1, documentScanner.started)
-            verify(exactly = 1) {
-                analyticsHelper.logEvent(match { it.type == AnalyticsEvent.Types.SCAN_STARTED })
-            }
-        }
-
-    @Test
-    fun `LaunchScanner while a scan is in flight is a no-op`() =
-        runTest(testDispatcher) {
-            val viewModel = createViewModel()
-            advanceUntilIdle()
-
-            viewModel.onSendIntent(HomeIntent.LaunchScanner)
-            viewModel.onSendIntent(HomeIntent.LaunchScanner)
-            advanceUntilIdle()
-
-            assertEquals(1, documentScanner.started)
-        }
-
-    @Test
-    fun `a completed scan clears isScanning and saves the document`() =
-        runTest(testDispatcher) {
-            val viewModel = createViewModel(reviewNewScans = false)
-            advanceUntilIdle()
-
-            val events = mutableListOf<UiEvent>()
-            collectEvents(viewModel, events)
-
-            viewModel.onSendIntent(HomeIntent.LaunchScanner)
-            advanceUntilIdle()
-
-            documentScanner.finishWith(completedScan())
-            advanceUntilIdle()
-
-            assertFalse(viewModel.state.value.isScanning)
-            coVerify { saveScanDraftUseCase(scannedDraft) }
-            assertTrue(
-                events.any { it is UiEvent.ShowMessage && it.type == NotificationType.Success }
-            )
-            // Review is off in the settings, so the scan stays as it came and nothing is shown.
-            assertNull(viewModel.state.value.scanToReview)
-        }
-
-    @Test
-    fun `a saved scan waits to be reviewed, and is reviewed once`() =
-        runTest(testDispatcher) {
-            val savedState = SavedStateHandle()
-            val viewModel = createViewModel(savedState = savedState)
-            advanceUntilIdle()
-            val events = mutableListOf<UiEvent>()
-            collectEvents(viewModel, events)
-
-            viewModel.onSendIntent(HomeIntent.LaunchScanner)
-            advanceUntilIdle()
-            documentScanner.finishWith(completedScan())
-            advanceUntilIdle()
-
-            assertEquals("doc-1", viewModel.state.value.scanToReview)
-            assertEquals("doc-1", savedState.get<String>("scan_to_review"))
-            // The review is what tells the user the scan is saved.
-            assertTrue(events.isEmpty())
-
-            viewModel.onSendIntent(HomeIntent.ScanReviewOpened)
-
-            assertNull(viewModel.state.value.scanToReview)
-            assertNull(savedState.get<String>("scan_to_review"))
-        }
-
-    @Test
-    fun `a scan that was waiting for its review when the process died still gets it`() =
-        runTest(testDispatcher) {
-            val viewModel =
-                createViewModel(savedState = SavedStateHandle(mapOf("scan_to_review" to "doc-9")))
-
-            assertEquals("doc-9", viewModel.state.value.scanToReview)
-        }
-
-    @Test
-    fun `a scan that failed to save has no review`() =
-        runTest(testDispatcher) {
-            val viewModel = createViewModel(saveResult = Result.failure(IllegalStateException()))
-            advanceUntilIdle()
-
-            viewModel.onSendIntent(HomeIntent.LaunchScanner)
-            advanceUntilIdle()
-            documentScanner.finishWith(completedScan())
-            advanceUntilIdle()
-
-            assertNull(viewModel.state.value.scanToReview)
-        }
-
-    @Test
-    fun `a save failure is reported instead of congratulating the user`() =
-        runTest(testDispatcher) {
-            val viewModel =
-                createViewModel(saveResult = Result.failure(IllegalStateException("disk full")))
-            advanceUntilIdle()
-
-            val events = mutableListOf<UiEvent>()
-            collectEvents(viewModel, events)
-
-            viewModel.onSendIntent(HomeIntent.LaunchScanner)
-            advanceUntilIdle()
-            documentScanner.finishWith(completedScan())
-            advanceUntilIdle()
-
-            assertTrue(events.isNotEmpty())
-            assertTrue(
-                events.all { it is UiEvent.ShowMessage && it.type == NotificationType.Error }
-            )
-        }
-
-    @Test
-    fun `cancelling the scan is silent and saves nothing`() =
-        runTest(testDispatcher) {
-            val viewModel = createViewModel()
-            advanceUntilIdle()
-
-            val events = mutableListOf<UiEvent>()
-            collectEvents(viewModel, events)
-
-            viewModel.onSendIntent(HomeIntent.LaunchScanner)
-            advanceUntilIdle()
-
-            documentScanner.finishWith(ScanOutcome.Cancelled)
-            advanceUntilIdle()
-
-            assertFalse(viewModel.state.value.isScanning)
-            coVerify(exactly = 0) { saveScanDraftUseCase(any()) }
-            assertTrue("backing out of the scanner should not nag the user", events.isEmpty())
-            verify(exactly = 1) {
-                analyticsHelper.logEvent(match { it.type == AnalyticsEvent.Types.SCAN_CANCELLED })
-            }
-        }
-
-    @Test
-    fun `a failed scan tells the user and saves nothing`() =
-        runTest(testDispatcher) {
-            val viewModel = createViewModel()
-            advanceUntilIdle()
-
-            val events = mutableListOf<UiEvent>()
-            collectEvents(viewModel, events)
-
-            viewModel.onSendIntent(HomeIntent.LaunchScanner)
-            advanceUntilIdle()
-
-            documentScanner.finishWith(ScanOutcome.Failed(ScanError.EngineUnavailable))
-            advanceUntilIdle()
-
-            assertFalse(viewModel.state.value.isScanning)
-            coVerify(exactly = 0) { saveScanDraftUseCase(any()) }
-            assertTrue(
-                events.any { it is UiEvent.ShowMessage && it.type == NotificationType.Error }
-            )
-            verify(exactly = 1) {
-                analyticsHelper.logEvent(match { it.type == AnalyticsEvent.Types.SCAN_FAILED })
-            }
-            verify(exactly = 0) {
-                analyticsHelper.logEvent(match { it.type == AnalyticsEvent.Types.SCAN_CANCELLED })
-            }
-        }
-
-    @Test
-    fun `an engine failure reports a fixed status, never the engine's message`() =
-        runTest(testDispatcher) {
-            val viewModel = createViewModel()
-            advanceUntilIdle()
-
-            viewModel.onSendIntent(HomeIntent.LaunchScanner)
-            advanceUntilIdle()
-
-            val engineError = ScanError.Engine(IllegalStateException("/data/user/0/secret.pdf"))
-            documentScanner.finishWith(ScanOutcome.Failed(engineError))
-            advanceUntilIdle()
-
-            verify(exactly = 1) {
-                analyticsHelper.logEvent(
-                    AnalyticsEvent(
-                        type = AnalyticsEvent.Types.SCAN_FAILED,
-                        extras =
-                            listOf(
-                                AnalyticsEvent.Param(
-                                    AnalyticsEvent.ParamKeys.STATUS,
-                                    "engine_error",
-                                )
-                            ),
-                    )
-                )
-            }
-        }
-
-    @Test
-    fun `an engine failure is recorded with its cause and reports the engine's code`() =
-        runTest(testDispatcher) {
-            val viewModel = createViewModel()
-            advanceUntilIdle()
-
-            viewModel.onSendIntent(HomeIntent.LaunchScanner)
-            advanceUntilIdle()
-
-            val cause = IllegalStateException("scanner crashed")
-            documentScanner.finishWith(ScanOutcome.Failed(ScanError.Engine(cause, code = 8)))
-            advanceUntilIdle()
-
-            verify(exactly = 1) { errorReporter.recordNonFatal(cause) }
-            verify(exactly = 1) {
-                analyticsHelper.logEvent(
-                    AnalyticsEvent(
-                        type = AnalyticsEvent.Types.SCAN_FAILED,
-                        extras =
-                            listOf(
-                                AnalyticsEvent.Param(
-                                    AnalyticsEvent.ParamKeys.STATUS,
-                                    "engine_error",
-                                ),
-                                AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.ERROR_CODE, "8"),
-                            ),
-                    )
-                )
-            }
-        }
-
-    @Test
-    fun `a failure that is not the engine's is not recorded as an error`() =
-        runTest(testDispatcher) {
-            val viewModel = createViewModel()
-            advanceUntilIdle()
-
-            viewModel.onSendIntent(HomeIntent.LaunchScanner)
-            advanceUntilIdle()
-
-            documentScanner.finishWith(ScanOutcome.Failed(ScanError.PermissionDenied))
-            advanceUntilIdle()
-
-            verify(exactly = 0) { errorReporter.recordNonFatal(any()) }
-        }
-
-    @Test
-    fun `an engine failure without a message reports the same status`() =
-        runTest(testDispatcher) {
-            val viewModel = createViewModel()
-            advanceUntilIdle()
-
-            viewModel.onSendIntent(HomeIntent.LaunchScanner)
-            advanceUntilIdle()
-
-            documentScanner.finishWith(ScanOutcome.Failed(ScanError.Engine(RuntimeException())))
-            advanceUntilIdle()
-
-            verify(exactly = 1) {
-                analyticsHelper.logEvent(
-                    match {
-                        it.type == AnalyticsEvent.Types.SCAN_FAILED &&
-                            it.extras.single().value == "engine_error"
-                    }
-                )
-            }
-        }
-
-    // Taking the request stops a second state holder from acting on the same one.
-    @Test
-    fun `an external scan request starts a scan and is taken`() =
-        runTest(testDispatcher) {
-            val viewModel = createViewModel()
-            advanceUntilIdle()
-
-            scanRequests.request()
-            advanceUntilIdle()
-
-            assertEquals(1, documentScanner.started)
-            assertTrue(viewModel.state.value.isScanning)
-            assertFalse("The request should have been taken", scanRequests.isPending.value)
-        }
-
-    // The catalogue may be off screen when the widget is pressed, so the request stands until the
-    // ViewModel exists and is then honored.
-    @Test
-    fun `a scan requested before the catalogue existed is honored when it arrives`() =
-        runTest(testDispatcher) {
-            scanRequests.request()
-
-            val viewModel = createViewModel()
-            advanceUntilIdle()
-
-            assertEquals(1, documentScanner.started)
-            assertTrue(viewModel.state.value.isScanning)
-        }
-
-    @Test
-    fun `a scan in flight is remembered where it survives process death`() =
-        runTest(testDispatcher) {
-            val savedState = SavedStateHandle()
-            val viewModel = createViewModel(savedState = savedState)
-            advanceUntilIdle()
-
-            viewModel.onSendIntent(HomeIntent.LaunchScanner)
-            advanceUntilIdle()
-            assertEquals(true, savedState.get<Boolean>("scan_in_flight"))
-
-            documentScanner.finishWith(ScanOutcome.Cancelled)
-            advanceUntilIdle()
-            assertEquals(false, savedState.get<Boolean>("scan_in_flight"))
-        }
-
-    @Test
-    fun `a scan that outlived the process is rejoined and saved`() =
-        runTest(testDispatcher) {
-            val viewModel =
-                createViewModel(
-                    savedState = SavedStateHandle(mapOf("scan_in_flight" to true)),
-                    pendingScan = ScanOutcome.Completed(scannedDraft),
-                )
-
-            // The spinner returns with the session, before its outcome is known.
-            assertTrue(viewModel.state.value.isScanning)
-
-            advanceUntilIdle()
-
-            assertEquals(1, documentScanner.resumed)
-            assertEquals(0, documentScanner.started)
-            coVerify { saveScanDraftUseCase(scannedDraft) }
-            assertFalse(viewModel.state.value.isScanning)
-        }
-
-    // The flag can be stale because the process may have died before anything launched.
-    @Test
-    fun `nothing left to rejoin just stops the spinner`() =
-        runTest(testDispatcher) {
-            val viewModel =
-                createViewModel(
-                    savedState = SavedStateHandle(mapOf("scan_in_flight" to true)),
-                    pendingScan = null,
-                )
-            advanceUntilIdle()
-
-            assertEquals(1, documentScanner.resumed)
-            assertFalse(viewModel.state.value.isScanning)
-            coVerify(exactly = 0) { saveScanDraftUseCase(any()) }
-        }
-
-    @Test
-    fun `a ViewModel with no scan in flight does not go looking for one`() =
-        runTest(testDispatcher) {
-            createViewModel()
-            advanceUntilIdle()
-
-            assertEquals(0, documentScanner.resumed)
-        }
-
-    private class FakeDocumentScanner : DocumentScanner {
-
-        override val capabilities =
-            ScannerCapabilities(
-                supportedOutputs = setOf(ScanOutputFormat.PDF),
-                supportsGalleryImport = true,
-                maxPages = null,
-                requiresCameraPermission = false,
-            )
-
-        private val session = CompletableDeferred<ScanOutcome>()
-
-        var started = 0
-            private set
-
-        var resumed = 0
-            private set
-
-        var pending: ScanOutcome? = null
-
-        override suspend fun scan(request: ScanRequest): ScanOutcome {
-            started++
-            return session.await()
-        }
-
-        override suspend fun resumePendingScan(): ScanOutcome? {
-            resumed++
-            return pending
-        }
-
-        fun finishWith(outcome: ScanOutcome) {
-            session.complete(outcome)
-        }
-    }
 }

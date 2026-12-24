@@ -137,6 +137,7 @@ import com.bobbyesp.docucraft.library.ui.organization.FolderCard
 import com.bobbyesp.docucraft.library.ui.organization.TagDot
 import com.bobbyesp.docucraft.library.ui.organization.TagFilterChip
 import com.bobbyesp.docucraft.library.ui.preview.DocumentPreviewData
+import com.bobbyesp.docucraft.library.ui.scan.ScanLauncher
 import com.bobbyesp.docucraft.library.ui.search.DocumentSearchBarButton
 import com.bobbyesp.docucraft.library.ui.selection.DocumentSelectionUi
 import com.bobbyesp.docucraft.library.ui.selection.SelectAllButton
@@ -182,6 +183,7 @@ fun HomeContent(
     onImport: () -> Unit = {},
     organization: HomeOrganizationActions = HomeOrganizationActions(),
     selection: DocumentSelectionUi = DocumentSelectionUi(),
+    scanLauncher: ScanLauncher = ScanLauncher(),
     selectedDocumentId: String? = null,
     actionsInTopBar: Boolean = false,
 ) {
@@ -223,9 +225,9 @@ fun HomeContent(
                     }
                     if (actionsInTopBar && page == HomePage.Documents) {
                         TopBarDocumentActions(
-                            isScanning = uiState.isScanning,
+                            isScanning = scanLauncher.isScanning,
                             onOpenSearch = onOpenSearch,
-                            onScan = { onAction(HomeIntent.LaunchScanner) },
+                            onScan = scanLauncher.onScan,
                         )
                     }
                     // The empty state offers it by name.
@@ -252,10 +254,10 @@ fun HomeContent(
                 HomeBottomActions(
                     // The empty state carries its own scan button, and there is nothing to search.
                     visible = page == HomePage.Documents && !selection.isActive,
-                    isScanning = uiState.isScanning,
+                    isScanning = scanLauncher.isScanning,
                     isScanButtonExpanded = scanButtonExpansion.isExpanded,
                     onOpenSearch = onOpenSearch,
-                    onScan = { onAction(HomeIntent.LaunchScanner) },
+                    onScan = scanLauncher.onScan,
                     hazeState = hazeState,
                 )
             }
@@ -290,7 +292,7 @@ fun HomeContent(
                             contentAlignment = Alignment.Center,
                         ) {
                             EmptyStateScreen(
-                                onScanDocument = { onAction(HomeIntent.LaunchScanner) },
+                                onScanDocument = scanLauncher.onScan,
                                 onRestoreBackup = onRestoreBackup,
                                 onImport = onImport,
                             )

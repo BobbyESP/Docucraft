@@ -14,4 +14,5 @@
     <string name="tags_add">Tags hinzufügen</string>
     <string name="scan_review_section_details">Details</string>
     <string name="scan_review_section_organize">Organisieren</string>
+    <string name="doc_saved_successfully">Das Dokument wurde erfolgreich gespeichert</string>
 </resources>

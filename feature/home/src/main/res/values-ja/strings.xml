@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="doc_scan_to_see_document_list">ドキュメントをスキャンすると、ここに一覧表示されます。</string>
-    <string name="doc_saved_successfully">ドキュメントが正常に保存されました</string>
     <string name="no_scanned_documents">スキャンされたドキュメントはありません</string>
     <string name="error_loading_docs">ドキュメントのロードエラー</string>
     <string name="doc_scan_new">新しいドキュメントをスキャン</string>

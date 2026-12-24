@@ -2,7 +2,6 @@
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="no_scanned_documents">Nessun documento scansionato</string>
     <string name="doc_scan_new">Scansiona nuovo documento</string>
-    <string name="doc_saved_successfully">Il documento è stato salvato correttamente</string>
     <string name="doc_scan_to_see_document_list">Scansiona i tuoi documenti per vederli elencati qui.</string>
     <string name="error_loading_docs">Errore durante il caricamento dei documenti</string>
     <string name="see_all">Mostra tutto</string>

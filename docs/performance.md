@@ -132,7 +132,7 @@ and each destination gets its own `SavedStateHandle` and `rememberSaveable` stat
 
 | Feature | Survives process death | Behavior on restore |
 |---|---|---|
-| Home and scanning | `scan_in_flight` and `scan_to_review` (`HomeViewModel`) | Rejoins the scan through `DocumentScanner.resumePendingScan()`, which returns `null` if nothing was owed. A saved scan opens its review. |
+| Scanning | `scan_in_flight` and `scan_to_review` (`ScanViewModel`) | Rejoins the scan through `DocumentScanner.resumePendingScan()`, which returns `null` if nothing was owed. A saved scan opens its review. |
 | Scanner launch | `pending_activity_result_launch` (`MainActivity`), beside the result registry's request | The result is re-delivered, and a stale flag cannot leave the spinner on. |
 | Search | The query (`query` in `DocumentSearchViewModel`) | Searches again. |
 | Viewer display | `viewer_fit_mode` and `viewer_night_mode` (A1 of D2) | Restores the chosen setting, even one inherited from the session. |

@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.docucraft.feature.home.domain
+package com.bobbyesp.docucraft.feature.scan.domain
 
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

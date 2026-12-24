@@ -23,9 +23,6 @@ sealed interface HomeStatus {
  * @property recentDocuments the app's own and other apps' documents used last. Empty when there are
  *   too few documents for the carousel to add anything the list does not show.
  * @property notFoundUuids the documents whose file is missing, which are shown saying so
- * @property scanToReview the uuid of a scan just saved and still to be reviewed, or `null`. It is
- *   state rather than an effect because the scan is saved while the scanner covers the app, when no
- *   one can take an effect, and it must survive process death.
  */
 data class HomeUiState(
     val status: HomeStatus = HomeStatus.Loading,
@@ -37,8 +34,6 @@ data class HomeUiState(
     val notFoundUuids: Set<String> = emptySet(),
     val hasDocuments: Boolean = false,
     val filterOptions: FilterOptions = FilterOptions.default,
-    val isScanning: Boolean = false,
-    val scanToReview: String? = null,
 ) {
     val errorMessage: String? = (status as? HomeStatus.Error)?.message
 

@@ -14,4 +14,5 @@
     <string name="tags_add">Добавить теги</string>
     <string name="scan_review_section_details">Сведения</string>
     <string name="scan_review_section_organize">Упорядочить</string>
+    <string name="doc_saved_successfully">Документ успешно сохранен</string>
 </resources>

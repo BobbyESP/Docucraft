@@ -14,4 +14,5 @@
     <string name="tags_add">タグを追加</string>
     <string name="scan_review_section_details">詳細</string>
     <string name="scan_review_section_organize">整理</string>
+    <string name="doc_saved_successfully">ドキュメントが正常に保存されました</string>
 </resources>
