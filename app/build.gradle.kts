@@ -74,6 +74,7 @@ dependencies {
     implementation(project(":feature:organization"))
     implementation(project(":feature:bin"))
     implementation(project(":feature:backup"))
+    implementation(project(":feature:importing"))
     implementation(project(":feature:scan"))
     implementation(project(":feature:document-actions"))
     implementation(project(":feature:pdfviewer"))

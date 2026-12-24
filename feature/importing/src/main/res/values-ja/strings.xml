@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="import_files">ファイルを選択</string>
+    <string name="import_files_desc">デバイス内のどこからでも、1 つでも複数でも</string>
+    <string name="import_folder">フォルダを検索</string>
+    <string name="import_folder_desc">フォルダとその中のフォルダにある PDF を見つけます</string>
+    <string name="import_note">PDF は Docucraft にコピーされます。元のファイルはそのまま残ります。</string>
+    <string name="import_note_limits">Android では、ストレージ全体や Download フォルダ自体をアプリが検索することはできません。そこにあるファイルには「ファイルを選択」を使ってください。</string>
+    <string name="import_folder_unreadable">このフォルダを読み取れませんでした。選び直すか、別のフォルダを選んでください。</string>
+    <string name="import_found">見つかった PDF: %1$d</string>
+    <string name="import_stop_searching">停止</string>
+    <string name="import_action">インポート (%1$d)</string>
+    <string name="import_none_title">PDF がありません</string>
+    <string name="import_none_desc">このフォルダにも、その中のフォルダにもありません。</string>
+    <string name="import_other_folder">別のフォルダを選択</string>
+    <string name="import_copying">PDF をコピー中</string>
+    <string name="import_done">PDF をインポートしました</string>
+    <string name="import_nothing_new">すべて既にあります</string>
+    <string name="import_incomplete">一部の PDF をインポートできませんでした</string>
+    <string name="import_report_imported">インポート済み</string>
+    <string name="import_report_already_there">既にライブラリにあります</string>
+    <string name="import_report_unreadable">破損、保護、またはアクセス不可</string>
+    <string name="import_report_without_space">空き容量不足</string>
+</resources>

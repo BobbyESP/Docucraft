@@ -78,6 +78,8 @@ include(":feature:bin")
 
 include(":feature:backup")
 
+include(":feature:importing")
+
 include(":feature:scan")
 
 include(":feature:document-actions")

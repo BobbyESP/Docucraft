@@ -110,7 +110,7 @@ fun ConflictForm(
         title = conflict.name,
         icon = Icons.Rounded.Compare,
         onDismiss = onDismiss,
-        dismissText = stringResource(R.string.done),
+        dismissText = stringResource(DesignsystemR.string.done),
         modifier = modifier,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {

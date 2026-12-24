@@ -86,7 +86,7 @@ fun RestoreScreen(
                         )
                     is RestoreStage.Finished ->
                         FloatingAction(
-                            text = stringResource(R.string.done),
+                            text = stringResource(DesignsystemR.string.done),
                             icon = Icons.Rounded.Check,
                             onClick = onDone,
                             hazeState = hazeState,

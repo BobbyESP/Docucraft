@@ -9,6 +9,7 @@ import com.bobbyesp.docucraft.library.data.mapper.toManaged
 import com.bobbyesp.docucraft.library.data.mapper.toModel
 import com.bobbyesp.docucraft.library.data.storage.DocumentLocations
 import com.bobbyesp.docucraft.library.domain.model.Document
+import com.bobbyesp.docucraft.library.domain.model.NewImport
 import com.bobbyesp.docucraft.library.domain.model.NewScan
 import com.bobbyesp.docucraft.library.domain.repository.DocumentsRepository
 import kotlinx.coroutines.Dispatchers
@@ -48,6 +49,10 @@ class DocumentsRepositoryImpl(
 
     override suspend fun addScan(scan: NewScan) {
         documentDao.insertManaged(scan.toEntity(createdAt = now()))
+    }
+
+    override suspend fun addImport(document: NewImport) {
+        documentDao.insertManagedIn(document.folderUuid, document.toEntity(createdAt = now()))
     }
 
     override suspend fun modifyFields(uuid: String, title: String?, description: String?) {

@@ -26,6 +26,7 @@ import com.bobbyesp.docucraft.feature.bin.presentation.binSection
 import com.bobbyesp.docucraft.feature.documentactions.presentation.documentActionsSection
 import com.bobbyesp.docucraft.feature.home.navigation.Home
 import com.bobbyesp.docucraft.feature.home.presentation.homeSection
+import com.bobbyesp.docucraft.feature.importing.presentation.importSection
 import com.bobbyesp.docucraft.feature.organization.presentation.folders.foldersSection
 import com.bobbyesp.docucraft.feature.organization.presentation.tags.tagsSection
 import com.bobbyesp.docucraft.feature.pdfviewer.presentation.pdfViewerSection
@@ -88,6 +89,7 @@ fun EntryProviderScope<NavKey>.docucraftSections(navigator: Navigator, openDocum
 
     settingsSection(navigator)
     backupSection(navigator)
+    importSection(navigator)
 }
 
 /**

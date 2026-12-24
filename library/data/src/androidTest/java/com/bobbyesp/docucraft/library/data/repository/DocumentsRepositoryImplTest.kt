@@ -13,6 +13,7 @@ import com.bobbyesp.docucraft.library.data.db.rows
 import com.bobbyesp.docucraft.library.data.search.Fts4SearchIndex
 import com.bobbyesp.docucraft.library.data.storage.DocumentLocations
 import com.bobbyesp.docucraft.library.domain.model.Document
+import com.bobbyesp.docucraft.library.domain.model.NewImport
 import com.bobbyesp.docucraft.library.domain.model.NewScan
 import com.bobbyesp.scanner.ContentRef
 import kotlinx.coroutines.flow.first
@@ -71,6 +72,38 @@ class DocumentsRepositoryImplTest {
             db.rows("SELECT page_index, text_status FROM pages ORDER BY page_index"),
         )
     }
+
+    @Test
+    fun anImportedDocumentIsInTheFolderItIsForAndHasNoDateOfCapture() = runBlocking {
+        val db = database.openHelper.writableDatabase
+        FoldersRepositoryImpl(database, DocumentLocations(context)).create("home", "Home", null)
+
+        import("lease", folderUuid = "home")
+        // Its folder can be deleted while the files are being copied.
+        import("bill", folderUuid = "gone")
+
+        assertEquals(
+            listOf("lease|IMPORT|null|Home", "bill|IMPORT|null|null"),
+            db.rows(
+                "SELECT d.uuid, d.origin, d.captured_at, f.name FROM documents d " +
+                    "LEFT JOIN folders f ON f.id = d.folder_id ORDER BY d.id"
+            ),
+        )
+        assertEquals(4L, db.long("SELECT COUNT(*) FROM pages WHERE text_status = 'PENDING'"))
+    }
+
+    private suspend fun import(uuid: String, folderUuid: String?) =
+        repository.addImport(
+            NewImport(
+                uuid = uuid,
+                originalName = uuid,
+                filePath = "documents/$uuid.pdf",
+                sizeBytes = 10,
+                contentHash = "hash-$uuid",
+                pageCount = 2,
+                folderUuid = folderUuid,
+            )
+        )
 
     // An old scan can be in the catalogue without a page count. It is read as not known, which is
     // not the same as having none.

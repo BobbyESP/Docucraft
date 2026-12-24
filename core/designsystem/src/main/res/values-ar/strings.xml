@@ -40,4 +40,8 @@
     <string name="backup">النسخ الاحتياطي</string>
     <string name="backup_desc">احفظ مكتبتك واستعدها</string>
     <string name="restore_backup">استعادة نسخة احتياطية</string>
+    <string name="import_pdfs">استيراد ملفات PDF</string>
+    <string name="select_all">تحديد الكل</string>
+    <string name="select_none">إلغاء تحديد الكل</string>
+    <string name="done">تم</string>
 </resources>

@@ -135,8 +135,6 @@ Named in code comments as DB1 to DB11, apart from the viewer's D1 to D5.
 
 ## Not done
 
-- **Importing a PDF from inside the app.** Apart from scanning, the only way in is *Save to Docucraft*
-  in the external viewer.
 - **A PDF's own metadata and date.** The columns for author, subject, keywords and the document's own
   date exist and search weighs the metadata, but nothing fills them because the platform does not
   expose them.

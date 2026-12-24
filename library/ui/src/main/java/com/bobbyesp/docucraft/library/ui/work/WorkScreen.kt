@@ -50,6 +50,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.bobbyesp.docucraft.core.designsystem.R as DesignsystemR
 import com.bobbyesp.docucraft.core.designsystem.components.FrostedLargeTopAppBar
@@ -77,6 +78,7 @@ fun WorkScaffold(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     showBackButton: Boolean = true,
+    itemSpacing: Dp = 8.dp,
     bottomBar: @Composable (HazeState) -> Unit = {},
     content: LazyListScope.() -> Unit,
 ) {
@@ -118,7 +120,7 @@ fun WorkScaffold(
                     end = padding.calculateEndPadding(layoutDirection),
                     bottom = padding.calculateBottomPadding() + 16.dp,
                 ),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(itemSpacing),
             content = content,
         )
     }

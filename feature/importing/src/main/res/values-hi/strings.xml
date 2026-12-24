@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="import_files">फ़ाइलें चुनें</string>
+    <string name="import_files_desc">डिवाइस की किसी भी जगह से एक या कई</string>
+    <string name="import_folder">किसी फ़ोल्डर में खोजें</string>
+    <string name="import_folder_desc">उसमें और उसके अंदर के फ़ोल्डर में मौजूद PDF ढूँढता है</string>
+    <string name="import_note">PDF, Docucraft में कॉपी होते हैं। मूल फ़ाइलें अपनी जगह पर रहती हैं।</string>
+    <string name="import_note_limits">Android किसी ऐप को पूरे स्टोरेज या खुद Download फ़ोल्डर में खोजने नहीं देता। वहाँ की फ़ाइलों के लिए «फ़ाइलें चुनें» का इस्तेमाल करें।</string>
+    <string name="import_folder_unreadable">वह फ़ोल्डर पढ़ा नहीं जा सका। उसे फिर से चुनें या कोई दूसरा चुनें।</string>
+    <string name="import_found">मिले PDF: %1$d</string>
+    <string name="import_stop_searching">रोकें</string>
+    <string name="import_action">इंपोर्ट करें (%1$d)</string>
+    <string name="import_none_title">यहाँ कोई PDF नहीं है</string>
+    <string name="import_none_desc">उस फ़ोल्डर में और उसके अंदर के फ़ोल्डर में कोई PDF नहीं है।</string>
+    <string name="import_other_folder">दूसरा फ़ोल्डर चुनें</string>
+    <string name="import_copying">PDF कॉपी हो रहे हैं</string>
+    <string name="import_done">PDF इंपोर्ट हो गए</string>
+    <string name="import_nothing_new">ये सभी आपके पास पहले से थे</string>
+    <string name="import_incomplete">कुछ PDF इंपोर्ट नहीं हुए</string>
+    <string name="import_report_imported">इंपोर्ट हुए</string>
+    <string name="import_report_already_there">पहले से लाइब्रेरी में</string>
+    <string name="import_report_unreadable">खराब, सुरक्षित या पहुँच से बाहर</string>
+    <string name="import_report_without_space">जगह काफ़ी नहीं है</string>
+</resources>

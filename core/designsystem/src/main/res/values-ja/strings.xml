@@ -40,4 +40,8 @@
     <string name="backup">バックアップ</string>
     <string name="backup_desc">ライブラリを保存して復元できます</string>
     <string name="restore_backup">バックアップを復元</string>
+    <string name="import_pdfs">PDF をインポート</string>
+    <string name="select_all">すべて選択</string>
+    <string name="select_none">選択をすべて解除</string>
+    <string name="done">完了</string>
 </resources>

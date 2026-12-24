@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="done">完成</string>
     <string name="yes">是</string>
     <string name="no">否</string>
     <string name="none">无</string>

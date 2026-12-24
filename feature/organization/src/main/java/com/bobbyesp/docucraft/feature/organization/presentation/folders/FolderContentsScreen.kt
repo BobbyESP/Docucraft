@@ -22,6 +22,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.rounded.CreateNewFolder
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.FileOpen
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PushPin
@@ -83,6 +84,7 @@ data class FolderContentsNavigation(
     val onOpenFolder: (String) -> Unit = {},
     val onOpenFolderActions: (String) -> Unit = {},
     val onCreateFolder: () -> Unit = {},
+    val onImport: () -> Unit = {},
     val onOpenBin: () -> Unit = {},
     val onFolderGone: () -> Unit = {},
 )
@@ -177,6 +179,15 @@ fun FolderContentsContent(
                     }
                 },
                 actions = {
+                    IconButton(
+                        onClick = navigation.onImport,
+                        shapes = IconButtonDefaults.shapes(),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.FileOpen,
+                            contentDescription = stringResource(DesignsystemR.string.import_pdfs),
+                        )
+                    }
                     // The bin belongs to the library, so it is reached from the root only.
                     if (uiState.isRoot) {
                         IconButton(

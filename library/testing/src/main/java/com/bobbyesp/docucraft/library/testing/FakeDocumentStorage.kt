@@ -25,6 +25,9 @@ class FakeDocumentStorage : DocumentStorage {
     /** What counting the pages of the stored file gives; `null` for a file that cannot be read. */
     var pageCount: Int? = 3
     var storeFailure: Exception? = null
+
+    /** The locations that cannot be read, whatever the rest do. */
+    val outOfReach = mutableSetOf<ContentRef>()
     var deleteFailure: Exception? = null
 
     /** The paths of the files in storage. */
@@ -34,6 +37,7 @@ class FakeDocumentStorage : DocumentStorage {
 
     override suspend fun storeDocument(source: ContentRef, documentUuid: String): StoredDocument {
         storeFailure?.let { throw it }
+        if (source in outOfReach) throw ScanSaveException.OutputFileNotCopied()
         // As the port promises, an empty document is not left in storage.
         if (sizeBytes == 0L) throw ScanSaveException.OutputFileEmpty()
 

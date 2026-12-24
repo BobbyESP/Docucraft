@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="done">हो गया</string>
     <string name="yes">हाँ</string>
     <string name="no">नहीं</string>
     <string name="none">कुछ नहीं</string>

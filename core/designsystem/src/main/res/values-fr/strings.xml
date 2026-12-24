@@ -40,4 +40,8 @@
     <string name="backup">Sauvegarde</string>
     <string name="backup_desc">Enregistrez votre bibliothèque et récupérez-la</string>
     <string name="restore_backup">Restaurer une sauvegarde</string>
+    <string name="import_pdfs">Importer des PDF</string>
+    <string name="select_all">Tout sélectionner</string>
+    <string name="select_none">Ne rien sélectionner</string>
+    <string name="done">OK</string>
 </resources>

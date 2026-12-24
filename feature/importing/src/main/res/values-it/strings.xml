@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="import_files">Scegli file</string>
+    <string name="import_files_desc">Uno o più, da qualsiasi punto del dispositivo</string>
+    <string name="import_folder">Cerca in una cartella</string>
+    <string name="import_folder_desc">Trova i PDF che contiene e quelli nelle sue sottocartelle</string>
+    <string name="import_note">I PDF vengono copiati in Docucraft. Gli originali restano dove sono.</string>
+    <string name="import_note_limits">Android non permette a un\'app di cercare in tutta la memoria né nella cartella Download stessa. Per ciò che si trova lì, usa Scegli file.</string>
+    <string name="import_folder_unreadable">Impossibile leggere la cartella. Sceglila di nuovo o prendine un\'altra.</string>
+    <string name="import_found">PDF trovati: %1$d</string>
+    <string name="import_stop_searching">Interrompi</string>
+    <string name="import_action">Importa (%1$d)</string>
+    <string name="import_none_title">Nessun PDF qui</string>
+    <string name="import_none_desc">Non ce ne sono in questa cartella né nelle sue sottocartelle.</string>
+    <string name="import_other_folder">Scegli un\'altra cartella</string>
+    <string name="import_copying">Copia dei PDF</string>
+    <string name="import_done">PDF importati</string>
+    <string name="import_nothing_new">Li avevi già tutti</string>
+    <string name="import_incomplete">Alcuni PDF non sono stati importati</string>
+    <string name="import_report_imported">Importati</string>
+    <string name="import_report_already_there">Già nella raccolta</string>
+    <string name="import_report_unreadable">Danneggiati, protetti o non raggiungibili</string>
+    <string name="import_report_without_space">Spazio insufficiente</string>
+</resources>

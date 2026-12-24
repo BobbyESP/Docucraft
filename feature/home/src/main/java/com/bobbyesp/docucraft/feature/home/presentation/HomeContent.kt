@@ -37,6 +37,7 @@ import androidx.compose.material.icons.rounded.CreateNewFolder
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.DocumentScanner
 import androidx.compose.material.icons.rounded.FileCopy
+import androidx.compose.material.icons.rounded.FileOpen
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Star
@@ -172,6 +173,7 @@ fun HomeContent(
     onOpenDocumentActions: (String) -> Unit,
     modifier: Modifier = Modifier,
     onRestoreBackup: () -> Unit = {},
+    onImport: () -> Unit = {},
     organization: HomeOrganizationActions = HomeOrganizationActions(),
     selectedDocumentId: String? = null,
     actionsInTopBar: Boolean = false,
@@ -206,6 +208,16 @@ fun HomeContent(
                             onOpenSearch = onOpenSearch,
                             onScan = { onAction(HomeIntent.LaunchScanner) },
                         )
+                    }
+                    // The empty state offers it by name.
+                    if (page == HomePage.Documents) {
+                        IconButton(onClick = onImport, shapes = IconButtonDefaults.shapes()) {
+                            Icon(
+                                imageVector = Icons.Rounded.FileOpen,
+                                contentDescription =
+                                    stringResource(id = DesignsystemR.string.import_pdfs),
+                            )
+                        }
                     }
                     IconButton(onClick = onOpenSettings, shapes = IconButtonDefaults.shapes()) {
                         Icon(
@@ -260,6 +272,7 @@ fun HomeContent(
                         EmptyStateScreen(
                             onScanDocument = { onAction(HomeIntent.LaunchScanner) },
                             onRestoreBackup = onRestoreBackup,
+                            onImport = onImport,
                         )
                     }
 
@@ -996,6 +1009,7 @@ private fun titleBackdropBlur(titleVisibility: Float): BlurRadiusSpec =
 private fun EmptyStateScreen(
     onScanDocument: () -> Unit,
     onRestoreBackup: () -> Unit,
+    onImport: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     ScreenPlaceholderCard(
@@ -1007,6 +1021,9 @@ private fun EmptyStateScreen(
         icon = Icons.Rounded.FileCopy,
         iconAction = Icons.Rounded.CameraAlt,
         secondaryActions = {
+            TextButton(onClick = onImport, shapes = ButtonDefaults.shapes()) {
+                Text(text = stringResource(DesignsystemR.string.import_pdfs))
+            }
             TextButton(onClick = onRestoreBackup, shapes = ButtonDefaults.shapes()) {
                 Text(text = stringResource(DesignsystemR.string.restore_backup))
             }
