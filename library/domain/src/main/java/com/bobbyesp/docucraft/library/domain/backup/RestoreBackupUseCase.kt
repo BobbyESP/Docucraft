@@ -10,7 +10,9 @@ import com.bobbyesp.docucraft.library.domain.storage.StoredDocument
 import com.bobbyesp.docucraft.library.domain.usecase.RestoreDocumentUseCase
 import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 
 /**
  * What a restoration did.
@@ -191,7 +193,8 @@ class RestoreBackupUseCase(
         check(!catalogue.holds(document.uuid)) { "There is a document with that uuid" }
         val stored = store(entry, document.uuid, document.contentHash, document.sizeBytes)
         try {
-            catalogue.add(document, stored)
+            // Cancelled once the document is in, it would lose the file it has just been given.
+            withContext(NonCancellable) { catalogue.add(document, stored) }
         } catch (failure: Exception) {
             storage.delete(stored.filePath)
             throw failure

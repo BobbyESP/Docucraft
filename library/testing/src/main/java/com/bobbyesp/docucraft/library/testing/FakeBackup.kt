@@ -88,6 +88,9 @@ class FakeBackupCatalogue(var library: LibrarySnapshot = LibrarySnapshot()) : Ba
 
     var organizeFailure: Exception? = null
 
+    /** Runs once a document is written down, before its caller goes on. */
+    var onAdded: suspend () -> Unit = {}
+
     fun document(uuid: String): DocumentSnapshot = library.documents.first { it.uuid == uuid }
 
     override suspend fun snapshot(): LibrarySnapshot = library
@@ -118,6 +121,7 @@ class FakeBackupCatalogue(var library: LibrarySnapshot = LibrarySnapshot()) : Ba
         check(library.documents.none { it.uuid == document.uuid }) { "Already there" }
         library =
             library.copy(documents = library.documents + document.copy(file = stored.filePath))
+        onAdded()
     }
 
     override suspend fun repair(documentUuid: String, stored: StoredDocument) =

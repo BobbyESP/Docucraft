@@ -20,8 +20,11 @@ import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.yield
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -209,6 +212,26 @@ class BackupUseCasesTest {
         val report = (outcome as RestoreOutcome.Finished).report
         assertEquals(RestoreReport(notRestored = listOf("One")), report)
         assertArrayEquals(mine, new.storage.contents["documents/one.pdf"])
+    }
+
+    // Room lets go of a cancelled caller only after it has written, and the document is there then.
+    @Test
+    fun `cancelling as a document is written down keeps its file`() = runTest {
+        old.keep(testSnapshot("one"))
+        old.create(BACKUP)()
+        val new = Phone(FakeDocumentStorage(), archive)
+
+        launch {
+            new.catalogue.onAdded = {
+                this@launch.cancel()
+                yield()
+            }
+            new.restoring(BACKUP)
+        }
+            .join()
+
+        assertEquals(listOf("one"), new.catalogue.library.documents.map { it.uuid })
+        assertEquals(setOf("documents/one.pdf"), new.storage.contents.keys)
     }
 
     @Test
