@@ -45,6 +45,7 @@ No account, no cloud, no watermarks.
   retake any page before saving.
 - **Review as you save**: name the scan, describe it, file it in a folder and tag it. Or skip, and
   it is saved as it came.
+- **Backups that are yours**: a ZIP with your PDFs in their folders and everything about them, made by hand or by itself. Restoring one onto a library you already have shows what differs and lets you choose.
 - **Home-screen widgets**: one goes straight to the scanner, one lists your recent documents.
 
 </td>
@@ -124,7 +125,7 @@ Docucraft is local-first: **your documents never leave your device unless you sh
 - **Scanning and text recognition run on the device**, through Google's ML Kit. Nothing is uploaded
   to be processed.
 - **No account and no cloud.** Documents are kept in the app's private storage, and the library and
-  its search index in a local database.
+  its search index in a local database. A backup goes only where you choose to save it.
 - **Other apps' PDFs are opened, not copied.** Docucraft keeps a reference to them and nothing else,
   until you choose *Save to Docucraft*.
 - **Links are checked before they open.** Only web, email and phone links are followed, and a web
@@ -161,7 +162,7 @@ changing one line of dependency injection, and no ML Kit type ever reaches a fea
 ```mermaid
 graph TD
     app[":app<br/><i>shell: activities, back stack, engine bindings</i>"]
-    features[":feature:*<br/><i>home, search, organization, bin, scan,<br/>document-actions, pdfviewer, settings, widgets</i>"]
+    features[":feature:*<br/><i>home, search, organization, bin, scan,<br/>document-actions, pdfviewer, settings, backup,<br/>widgets</i>"]
     library[":library:domain · :library:ui<br/><i>the catalogue's rules and shared UI</i>"]
     libraryData[":library:data<br/><i>Room, files, search, indexing</i>"]
     core[":core:domain · :designsystem · :navigation · :ui"]

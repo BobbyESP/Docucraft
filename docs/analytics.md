@@ -55,6 +55,9 @@ document describes what the code does, including what it does not yet do.
 | `search_performed` | The query in the search screen changes and has at least 3 characters | `query_length` |
 | `filter_applied` | Home's sort or filter changes | `sort_by` (such as `DATE_DESC`, from `SortOption`) for a sort, `filter_type` (`complex_filter`) for a filter |
 | `pdf_viewer_setting_changed` | The fit mode or night mode is changed in the viewer | `setting_name` and `setting_value`: `fit_mode` with `WIDTH`, `HEIGHT`, `BOTH` or `PROPORTIONAL`, or `night_mode` with `true` or `false` |
+| `backup_finished` | A backup made by hand ends | `status`: `created` or `failed`; `document_count`, only with `created` |
+| `restore_finished` | The restoration of a backup ends | `status`: `restored`, `not_enough_space` or `failed`; with `restored`, `document_count` (the documents added) and `conflict_count` (the documents that differed) |
+| `automatic_backup_changed` | The automatic backup is turned on or off, or its folder or frequency changed | `setting_value`: `daily`, `weekly` or `monthly`, how often it runs, or `off` |
 
 - **`search_performed` is logged on every change of the query**, so typing a word logs it once per
   character from the third on. It sends the length only.

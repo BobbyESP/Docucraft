@@ -97,6 +97,8 @@ below answers to that invariant.
   holds is another action, asked for by name (`deleteWithContents`), and its documents go to the bin,
   not further.
 
+Restoring a backup adds and changes documents and deletes none ([backup.md](backup.md#restoring)).
+
 ## Upkeep
 
 `WorkManagerLibraryMaintenance` (`LibraryMaintenance`) schedules two independent steps daily, from
@@ -126,7 +128,7 @@ Named in code comments as DB1 to DB11, apart from the viewer's D1 to D5.
 | DB5 | Home has a fixed section of pinned folders and a section for each tag the user chooses and orders (`tags.home_position`) | [organization.md](organization.md#home) |
 | DB6 | The bin keeps a document for 30 days | [The life of a document](#the-life-of-a-document) |
 | DB7 | Text recognition is the user's choice per document (`documents.ocr_enabled`), changeable later | [scanning.md](scanning.md#reading-the-text-of-pages) |
-| DB8 | The database and the documents are left out of Auto Backup, because a database restored without its files would be a library of unopenable documents | `backup_rules.xml`, `data_extraction_rules.xml` |
+| DB8 | The database and the documents are left out of Auto Backup, because a database restored without its files would be a library of unopenable documents. The app makes its own backups, of both | `backup_rules.xml`, `data_extraction_rules.xml`, [backup.md](backup.md) |
 | DB9 | No more than 50 documents of other apps are remembered | [scanning.md](scanning.md#documents-of-other-apps) |
 | DB10 | Where a document was left is remembered per document, and the user can turn it off | [pdf-viewer.md](pdf-viewer.md#reading-position) |
 | DB11 | Everything in the code is in English, from tables and columns to the triggers' messages | this document |
@@ -138,4 +140,3 @@ Named in code comments as DB1 to DB11, apart from the viewer's D1 to D5.
 - **A PDF's own metadata and date.** The columns for author, subject, keywords and the document's own
   date exist and search weighs the metadata, but nothing fills them because the platform does not
   expose them.
-- **Exporting and importing the library**, which is what DB8 leaves backups to.

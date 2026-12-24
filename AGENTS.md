@@ -23,9 +23,9 @@ and each rule group below names the document to read before changing that area.
 | Module | What it is | Rule |
 |---|---|---|
 | `:app` | The shell: `App`, `MainActivity`, `DocucraftApp` (the back stack and `docucraftSections`), the requests from outside the UI, and the engines' bindings (`DocumentScannerModule`, `PageContentModule`). | Depends on everything; nothing depends on it. The only module that sees the engines' implementations. |
-| `:feature:*` | `home`, `search`, `organization` (folders, tags), `bin`, `scan` (the review of a scan), `document-actions`, `pdfviewer`, `settings`, `widgets`. Screens, ViewModels and a Koin module each; the viewer and the widgets also hold their own domain and data. | Depends on `:library:*` and `:core:*` (never their `:data`), the engines' `:api` and `:composepdf`, **never on another feature**: it opens another by a key of `:core:navigation`. `docucraft.android.feature` fails the build otherwise. |
+| `:feature:*` | `home`, `search`, `organization` (folders, tags), `bin`, `scan` (the review of a scan), `document-actions`, `pdfviewer`, `settings`, `backup`, `widgets`. Screens, ViewModels and a Koin module each; the viewer and the widgets also hold their own domain and data. | Depends on `:library:*` and `:core:*` (never their `:data`), the engines' `:api` and `:composepdf`, **never on another feature**: it opens another by a key of `:core:navigation`. `docucraft.android.feature` fails the build otherwise. |
 | `:library:domain` | The catalogue's models, ports and use cases. | Plain Kotlin (JVM module). |
-| `:library:data` | Room and its schemas (`library/data/schemas/`), files, thumbnails, the search index, text indexing, the bin's upkeep. | Only `:app` depends on it. |
+| `:library:data` | Room and its schemas (`library/data/schemas/`), files, thumbnails, the search index, text indexing, the bin's upkeep, the backups' archive. | Only `:app` depends on it. |
 | `:library:ui` | UI several library features draw: a document's card, folder and tag badges, the details form, the search bar's button. | |
 | `:library:testing` | Fakes of the library's ports, for every module's tests. | Test dependency only. |
 | `:core:domain` | `SettingsRepository`, `StringProvider`, notifications and analytics ports, preferences models. | Plain Kotlin (JVM module). |
@@ -43,9 +43,10 @@ and each rule group below names the document to read before changing that area.
   `com.bobbyesp.documentcontent`), with the implementation's name after it.
 - **An engine is a folder**, with its contract (`:api`) beside its implementations, each named after what
   it is built on. A feature may see an `:api`, never what is beside it.
-- **Four classes never move or rename**, because the system stores their names: the widget receivers
+- **Five classes never move or rename**, because the system stores their names: the widget receivers
   (`ScanDocumentWidgetReceiver`, `RecentDocumentsWidgetReceiver`) and the workers
-  (`IndexDocumentWorker`, `LibraryMaintenanceWorker`). They stay in `feature.docscanner.*`.
+  (`IndexDocumentWorker`, `LibraryMaintenanceWorker`), which stay in `feature.docscanner.*`, and
+  `AutomaticBackupWorker`, in `library.data.backup`.
 - **Build setup.** `build-logic` (an included build) holds the convention plugins every module
   applies instead of configuring Android or Kotlin itself: `docucraft.android.application` /
   `.library`, `docucraft.android.compose`, `docucraft.android.feature` (the only one a feature
@@ -166,6 +167,17 @@ ports' implementations), `presentation/` (ViewModels, screens, components), `di/
   `RENAME COLUMN`, or `WITH` inside a trigger.
 - **Paths are stored relative to the files directory**, never as `FileProvider` URIs or absolute
   paths. Only `content://` locations are handed to another app (`canBeHandedOff`).
+
+### Backups (read [docs/backup.md](docs/backup.md))
+
+- **The format outlives the app.** A field of `LibrarySnapshot`, `SettingsSnapshot` or `BackupManifest`
+  is never renamed or removed, and a new one has a default value. The sample in
+  `library/data/src/test/resources/backup/` is never made again.
+- **What the user can set goes in the backup.** A new column or preference of theirs needs its field in
+  the snapshot, in `RoomBackupCatalogue` or `SettingsSnapshot`, and in the comparison if two versions
+  of a document can differ in it.
+- **Restoring never deletes a document**, and nothing of the file is trusted before it is checked.
+- **The automatic backup removes only the files it wrote.**
 
 ### Scanner
 

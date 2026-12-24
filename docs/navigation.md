@@ -44,6 +44,7 @@ sheet or a dialog, or a way into the app from outside. Code: `:core:navigation`,
   | `:core:navigation` | `PdfViewerKey.kt` | `PdfViewer`, the one other features open | `:feature:pdfviewer` |
   | `:feature:pdfviewer` | `ViewerKeys.kt` | `ExternalPdfViewer`, `PdfDocumentDetails`, `SaveCopyToLibrary`, `GoToPage` | `:feature:pdfviewer` |
   | `:core:navigation` | `SettingsKeys.kt` | `Settings`, `AppearanceSettings`, `ScanningSettings`, `DocumentViewerSettings`, `AboutSettings` | `:feature:settings` |
+  | `:core:navigation` | `BackupKeys.kt` | `BackupSettings`, `RestoreBackup`, `RestoreConflicts`, `RestoreConflict` | `:feature:backup` |
 
   The viewer's own keys carry its `ViewerDocumentRef`, which is why they stay with it. A key's class is
   never renamed or moved, because the saved stack stores its class name and reads it back by
