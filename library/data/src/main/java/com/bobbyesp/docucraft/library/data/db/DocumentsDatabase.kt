@@ -9,6 +9,7 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import com.bobbyesp.docucraft.library.data.db.dao.ActivityDao
+import com.bobbyesp.docucraft.library.data.db.dao.BackupDao
 import com.bobbyesp.docucraft.library.data.db.dao.DocumentDao
 import com.bobbyesp.docucraft.library.data.db.dao.FolderDao
 import com.bobbyesp.docucraft.library.data.db.dao.PageDao
@@ -65,6 +66,8 @@ abstract class DocumentsDatabase : RoomDatabase() {
     abstract fun tagDao(): TagDao
 
     abstract fun pageDao(): PageDao
+
+    abstract fun backupDao(): BackupDao
 
     companion object {
         /**

@@ -5,9 +5,12 @@ package com.bobbyesp.docucraft.library.testing
 
 import com.bobbyesp.docucraft.library.domain.exception.ScanSaveException
 import com.bobbyesp.docucraft.library.domain.storage.DocumentStorage
+import com.bobbyesp.docucraft.library.domain.storage.MeasuredFile
 import com.bobbyesp.docucraft.library.domain.storage.StoredDocument
 import com.bobbyesp.docucraft.library.domain.storage.StoredFile
 import com.bobbyesp.scanner.ContentRef
+import java.io.InputStream
+import java.security.MessageDigest
 
 /**
  * Storage that keeps a ledger instead of files.
@@ -44,6 +47,32 @@ class FakeDocumentStorage : DocumentStorage {
         )
     }
 
+    /** What is in the files that were stored from a stream or put here, by path. */
+    val contents = mutableMapOf<String, ByteArray>()
+
+    var usableBytes = Long.MAX_VALUE
+
+    /** Puts a file with [content] at [filePath]. */
+    fun put(filePath: String, content: ByteArray) {
+        files += filePath
+        contents[filePath] = content
+    }
+
+    override suspend fun storeDocument(content: InputStream, documentUuid: String): StoredDocument {
+        storeFailure?.let { throw it }
+        val bytes = content.readBytes()
+        if (bytes.isEmpty()) throw ScanSaveException.OutputFileEmpty()
+
+        val filePath = "documents/$documentUuid.pdf"
+        put(filePath, bytes)
+        return StoredDocument(filePath, bytes.size.toLong(), hashOf(bytes), pageCount)
+    }
+
+    override suspend fun measure(filePath: String): MeasuredFile? =
+        contents[filePath]?.let { MeasuredFile(it.size.toLong(), hashOf(it)) }
+
+    override suspend fun usableBytes(): Long = usableBytes
+
     override suspend fun pageCount(filePath: String): Int? = pageCount.takeIf { filePath in files }
 
     /** When each file was last written, for those that are not as new as the rest. */
@@ -58,6 +87,15 @@ class FakeDocumentStorage : DocumentStorage {
     override suspend fun delete(filePath: String) {
         deleteFailure?.let { throw it }
         files -= filePath
+        contents -= filePath
         deleted += filePath
+    }
+
+    companion object {
+        /** SHA-256 in hexadecimal, as the real storage gives it. */
+        fun hashOf(bytes: ByteArray): String =
+            MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") {
+                "%02x".format(it)
+            }
     }
 }

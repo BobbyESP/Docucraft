@@ -4,18 +4,23 @@
 package com.bobbyesp.docucraft.library.data.storage
 
 import android.content.Context
-import android.net.Uri
 import android.util.Log
 import androidx.core.net.toUri
 import com.bobbyesp.docucraft.library.data.service.DocumentOperationsService
 import com.bobbyesp.docucraft.library.domain.exception.ScanSaveException
 import com.bobbyesp.docucraft.library.domain.storage.DocumentStorage
+import com.bobbyesp.docucraft.library.domain.storage.MeasuredFile
 import com.bobbyesp.docucraft.library.domain.storage.StoredDocument
 import com.bobbyesp.docucraft.library.domain.storage.StoredFile
 import com.bobbyesp.scanner.ContentRef
 import java.io.File
+import java.io.IOException
+import java.io.InputStream
 import java.security.MessageDigest
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
 /**
@@ -31,6 +36,21 @@ class DocumentStorageImpl(
 ) : DocumentStorage {
 
     override suspend fun storeDocument(source: ContentRef, documentUuid: String): StoredDocument =
+        store(documentUuid) { file ->
+            val uri = source.value.toUri()
+            val input =
+                context.contentResolver.openInputStream(uri)
+                    ?: throw IllegalStateException("Could not open input stream for URI: $uri")
+            input.use { copy(from = it, to = file) }
+        }
+
+    override suspend fun storeDocument(content: InputStream, documentUuid: String): StoredDocument =
+        store(documentUuid) { file -> copy(from = content, to = file) }
+
+    private suspend fun store(
+        documentUuid: String,
+        write: suspend (File) -> MeasuredFile,
+    ): StoredDocument =
         withContext(Dispatchers.IO) {
             val directory = File(context.filesDir, DIRECTORY)
             val file = File(directory, "$documentUuid.$EXTENSION")
@@ -40,7 +60,7 @@ class DocumentStorageImpl(
 
             try {
                 directory.mkdirs()
-                val copied = copy(from = source.value.toUri(), to = unfinished)
+                val copied = write(unfinished)
                 if (copied.sizeBytes == 0L) throw ScanSaveException.OutputFileEmpty()
 
                 val pageCount = documentOperations.pageCount(unfinished)
@@ -50,9 +70,12 @@ class DocumentStorageImpl(
                 StoredDocument(
                     filePath = "$DIRECTORY/${file.name}",
                     sizeBytes = copied.sizeBytes,
-                    contentHash = copied.sha256,
+                    contentHash = copied.contentHash,
                     pageCount = pageCount,
                 )
+            } catch (cancelled: CancellationException) {
+                unfinished.delete()
+                throw cancelled
             } catch (e: Exception) {
                 unfinished.delete()
                 throw e as? ScanSaveException
@@ -65,6 +88,20 @@ class DocumentStorageImpl(
             val file = File(context.filesDir, filePath)
             if (file.isFile) documentOperations.pageCount(file) else null
         }
+
+    override suspend fun measure(filePath: String): MeasuredFile? =
+        withContext(Dispatchers.IO) {
+            val file = File(context.filesDir, filePath)
+            if (!file.isFile) return@withContext null
+            try {
+                file.inputStream().use { read(it) }
+            } catch (_: IOException) {
+                null
+            }
+        }
+
+    override suspend fun usableBytes(): Long =
+        withContext(Dispatchers.IO) { context.filesDir.usableSpace }
 
     override suspend fun exists(filePath: String): Boolean =
         withContext(Dispatchers.IO) { File(context.filesDir, filePath).isFile }
@@ -92,37 +129,35 @@ class DocumentStorageImpl(
         }
     }
 
-    // Hashes while copying so the bytes are read once.
-    private fun copy(from: Uri, to: File): Copied {
-        val digest = MessageDigest.getInstance("SHA-256")
-        var size = 0L
-
-        val input =
-            context.contentResolver.openInputStream(from)
-                ?: throw IllegalStateException("Could not open input stream for URI: $from")
-
-        input.use { stream ->
-            to.outputStream().use { output ->
-                val buffer = ByteArray(BUFFER_SIZE)
-                while (true) {
-                    val read = stream.read(buffer)
-                    if (read == -1) break
-                    output.write(buffer, 0, read)
-                    digest.update(buffer, 0, read)
-                    size += read
-                }
-            }
+    private suspend fun copy(from: InputStream, to: File): MeasuredFile =
+        to.outputStream().use { output ->
+            read(from) { buffer, length -> output.write(buffer, 0, length) }
         }
 
-        return Copied(size, digest.digest().joinToString("") { "%02x".format(it) })
+    // Hashes while copying so the bytes are read once, and stops between two reads when cancelled,
+    // because a document can be hundreds of megabytes.
+    private suspend fun read(
+        input: InputStream,
+        onBytes: (buffer: ByteArray, length: Int) -> Unit = { _, _ -> },
+    ): MeasuredFile {
+        val digest = MessageDigest.getInstance("SHA-256")
+        var size = 0L
+        val buffer = ByteArray(BUFFER_SIZE)
+        while (true) {
+            currentCoroutineContext().ensureActive()
+            val length = input.read(buffer)
+            if (length == -1) break
+            onBytes(buffer, length)
+            digest.update(buffer, 0, length)
+            size += length
+        }
+        return MeasuredFile(size, digest.digest().joinToString("") { "%02x".format(it) })
     }
-
-    private class Copied(val sizeBytes: Long, val sha256: String)
 
     internal companion object {
         private const val TAG = "DocumentStorage"
         private const val EXTENSION = "pdf"
-        private const val BUFFER_SIZE = 8192
+        private const val BUFFER_SIZE = 64 * 1024
 
         /**
          * The folder documents are saved in. `filepathsprovider.xml` serves it under the same name,

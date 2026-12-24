@@ -179,6 +179,10 @@ private class CaptureSettings : SettingsRepository {
         copy(monospaceFont = fontConfig)
     }
 
+    override suspend fun replaceAll(preferences: UserPreferences) = update {
+        preferences.copy(completedOnboarding = completedOnboarding)
+    }
+
     override suspend fun setCompletedOnboarding(completed: Boolean) = update {
         copy(completedOnboarding = completed)
     }
