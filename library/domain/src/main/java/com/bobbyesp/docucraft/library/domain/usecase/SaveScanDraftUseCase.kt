@@ -12,7 +12,9 @@ import com.bobbyesp.docucraft.library.domain.repository.DocumentsRepository
 import com.bobbyesp.docucraft.library.domain.storage.DocumentStorage
 import com.bobbyesp.scanner.ScanDraft
 import java.util.UUID
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 
 /**
  * Turns a finished scan into a document the app owns and knows about.
@@ -51,7 +53,7 @@ class SaveScanDraftUseCase(
         val stored = storage.storeDocument(source = pdf.content, documentUuid = uuid)
 
         try {
-            repository.addScan(
+            val scan =
                 NewScan(
                     uuid = uuid,
                     originalName = defaultName(draft.capturedAtEpochMillis),
@@ -69,9 +71,10 @@ class SaveScanDraftUseCase(
                     recognizeText = settings.settings.first().recognizeTextInNewDocuments,
                     folderUuid = folderUuid,
                 )
-            )
+            // Cancelled once the document is in, it would lose the file it has just been given.
+            withContext(NonCancellable) { repository.addScan(scan) }
         } catch (e: Exception) {
-            runCatching { storage.delete(stored.filePath) }
+            withContext(NonCancellable) { runCatching { storage.delete(stored.filePath) } }
             throw e
         }
         runCatching { indexQueue.enqueue(uuid) }

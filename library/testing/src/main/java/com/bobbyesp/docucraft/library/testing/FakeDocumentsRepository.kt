@@ -34,6 +34,9 @@ class FakeDocumentsRepository(
 
     var addFailure: Exception? = null
 
+    /** Runs once a scan is written down, before its caller goes on. */
+    var onAdded: suspend () -> Unit = {}
+
     override fun observeDocuments(): Flow<List<Document.Managed>> = documents.map { all ->
         all.filter { it.trashedAtEpochMillis == null }
     }
@@ -56,6 +59,7 @@ class FakeDocumentsRepository(
     override suspend fun addScan(scan: NewScan) {
         addFailure?.let { throw it }
         added += scan
+        onAdded()
     }
 
     /** Every import the catalogue was asked to add, in order. Each is then in the library. */

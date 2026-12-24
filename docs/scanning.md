@@ -60,7 +60,9 @@ The scanner runs in Play Services' process, so the system may kill Docucraft mid
 ## Saving a scan
 
 `SaveScanDraftUseCase` fixes the order, and the order is the rule: **the file first, the catalogue
-after**, so a document is never listed before it can be opened.
+after**, so a document is never listed before it can be opened. The write to the catalogue is not
+cancelled half way, because Room lets go of a cancelled caller after writing and the file would be
+removed from under a document that is there.
 
 1. **Store the file.** `DocumentStorage` copies the scanner's short-lived file to
    `documents/<uuid>.pdf` under a temporary name renamed at the end, so a file with its final name
@@ -168,6 +170,8 @@ again in Recents and nothing else (DB3).
     opened and reading position stay, and the origin is kept in `source_uri`.
   - **The answer is a result** (`SaveToLibraryOutcome`) that says saved, not readable (the library
     only keeps what it can show), already in the library (same hash), or nothing to save.
+  - **A copy that is not kept is removed**, unless another window saved the document meanwhile, since
+    both copies have the same name.
   - **A duplicate is asked about, not refused.** The question is a destination (`SaveCopyToLibrary`).
   - **The same location opened after saving is a new linked document**, since the reference went
     with the save and the file is still the other app's.

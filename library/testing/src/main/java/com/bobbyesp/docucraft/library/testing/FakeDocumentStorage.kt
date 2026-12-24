@@ -26,6 +26,9 @@ class FakeDocumentStorage : DocumentStorage {
     var pageCount: Int? = 3
     var storeFailure: Exception? = null
 
+    /** Runs once a file is copied from its location, before its caller goes on. */
+    var onStored: () -> Unit = {}
+
     /** The locations that cannot be read, whatever the rest do. */
     val outOfReach = mutableSetOf<ContentRef>()
     var deleteFailure: Exception? = null
@@ -43,6 +46,7 @@ class FakeDocumentStorage : DocumentStorage {
 
         val filePath = "documents/$documentUuid.pdf"
         files += filePath
+        onStored()
         return StoredDocument(
             filePath = filePath,
             sizeBytes = sizeBytes,

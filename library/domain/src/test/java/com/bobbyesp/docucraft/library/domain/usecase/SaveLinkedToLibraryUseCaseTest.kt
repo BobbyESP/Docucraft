@@ -14,7 +14,10 @@ import com.bobbyesp.docucraft.library.testing.testDocument
 import com.bobbyesp.docucraft.library.testing.testLinkedDocument
 import com.bobbyesp.docucraft.library.testing.testSettings
 import com.bobbyesp.scanner.ContentRef
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -157,6 +160,41 @@ class SaveLinkedToLibraryUseCaseTest {
         assertEquals(SaveToLibraryOutcome.NothingToSave, outcome)
         assertTrue(storage.files.isEmpty())
         assertTrue(access.calls.isEmpty())
+    }
+
+    // Room lets go of a cancelled caller only after it has written, and the document is there then.
+    @Test
+    fun `cancelling as it is written down keeps its file`() = runTest {
+        launch {
+            linked.onKept = {
+                this@launch.cancel()
+                yield()
+            }
+            save(LINKED)
+        }
+            .join()
+
+        assertEquals(LINKED, linked.kept.single().first)
+        assertEquals(listOf("documents/$LINKED.pdf"), storage.files)
+    }
+
+    // Both copies have the same name, because it is the same document.
+    @Test
+    fun `one that another window saved meanwhile keeps its file`() = runTest {
+        linked.keeps = false
+        linked.onKept = { documents.documents.value += testDocument(uuid = LINKED) }
+
+        assertEquals(SaveToLibraryOutcome.NothingToSave, save(LINKED))
+        assertEquals(listOf("documents/$LINKED.pdf"), storage.files)
+    }
+
+    @Test
+    fun `one that is found to be itself keeps its file`() = runTest {
+        documents.hashes[LINKED] = "hash-of-$LINKED"
+        storage.onStored = { documents.documents.value += testDocument(uuid = LINKED) }
+
+        assertEquals(SaveToLibraryOutcome.NothingToSave, save(LINKED))
+        assertEquals(listOf("documents/$LINKED.pdf"), storage.files)
     }
 
     @Test
