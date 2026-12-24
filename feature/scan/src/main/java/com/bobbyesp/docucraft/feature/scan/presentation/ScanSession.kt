@@ -39,6 +39,8 @@ fun rememberScanLauncher(navigator: Navigator): ScanLauncher {
 
     val isScanning = remember(viewModel) { derivedStateOf { viewModelState.value.isScanning } }
     return remember(viewModel) {
-        ScanLauncher(isScanning) { viewModel.onSendIntent(ScanIntent.Start) }
+        ScanLauncher(isScanning) { folderUuid ->
+            viewModel.onSendIntent(ScanIntent.Start(folderUuid))
+        }
     }
 }

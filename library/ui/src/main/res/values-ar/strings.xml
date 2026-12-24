@@ -49,4 +49,5 @@
     <string name="selected">تم تحديد %1$d</string>
     <string name="selection_close">إنهاء التحديد</string>
     <string name="tag_on_some">على بعضها</string>
+    <string name="doc_scan_new">مسح مستند جديد</string>
 </resources>

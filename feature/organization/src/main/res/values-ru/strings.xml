@@ -21,7 +21,7 @@
     <string name="folder_cannot_contain_itself">Папку нельзя поместить в саму себя</string>
     <string name="folder_not_found">Этой папки больше нет</string>
     <string name="folder_empty_title">Здесь пока ничего нет</string>
-    <string name="folder_empty_desc">Перемещайте сюда документы через их параметры или создайте папку внутри.</string>
+    <string name="folder_empty_desc">Сканируйте или импортируйте документы в эту папку либо перемещайте их сюда через их параметры.</string>
     <string name="folders_none_title">Папок пока нет</string>
     <string name="folders_none_desc">Папки держат связанные документы вместе. Документ может находиться только в одной папке.</string>
     <string name="folder_up_to">Вверх, в «%1$s»</string>

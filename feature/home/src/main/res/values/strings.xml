@@ -1,7 +1,6 @@
 <resources>
     <string name="no_scanned_documents">No scanned documents</string>
     <string name="error_loading_docs">Error loading documents</string>
-    <string name="doc_scan_new">Scan new document</string>
     <string name="doc_scan_to_see_document_list">Scan your first document to see it here.</string>
     <string name="see_all">See all</string>
     <string name="pinned_folders_empty_title">Keep your folders at hand</string>

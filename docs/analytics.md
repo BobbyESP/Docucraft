@@ -45,7 +45,7 @@ document describes what the code does, including what it does not yet do.
 | Event | When | Parameters |
 |---|---|---|
 | `screen_view` | The viewer's ViewModel is created (a document opened), and the Settings button is pressed in Home | `screen_name`: `PdfViewer` or `Settings` |
-| `scan_started` | The scanner is launched, from Home or the scan widget | none |
+| `scan_started` | The scanner is launched, from Home, a folder or the scan widget | none |
 | `scan_completed` | A scan is saved to the catalogue | `page_count` |
 | `scan_cancelled` | The user leaves the scanner | none |
 | `scan_failed` | The scanner reports an error | `status`: `engine_unavailable`, `permission_denied`, `no_output_produced` or `engine_error`; `error_code`, only with `engine_error`, the engine's numeric status when it gives one |

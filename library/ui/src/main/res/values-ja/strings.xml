@@ -49,4 +49,5 @@
     <string name="selected">%1$d 件を選択中</string>
     <string name="selection_close">選択を終了</string>
     <string name="tag_on_some">一部のみ</string>
+    <string name="doc_scan_new">新しいドキュメントをスキャン</string>
 </resources>

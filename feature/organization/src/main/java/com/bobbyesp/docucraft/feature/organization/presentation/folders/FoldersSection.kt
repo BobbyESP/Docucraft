@@ -34,6 +34,7 @@ import com.bobbyesp.docucraft.library.domain.model.LabelColor
 import com.bobbyesp.docucraft.library.domain.selection.SelectionPlace
 import com.bobbyesp.docucraft.library.ui.organization.ShowMessages
 import com.bobbyesp.docucraft.library.ui.pane.NoDocumentOpenPane
+import com.bobbyesp.docucraft.library.ui.scan.ScanLauncher
 import com.bobbyesp.docucraft.library.ui.selection.rememberDocumentSelection
 import kotlinx.coroutines.flow.collectLatest
 import org.koin.androidx.compose.koinViewModel
@@ -44,7 +45,11 @@ import org.koin.core.parameter.parametersOf
  * everything done to a folder, which are overlays placed by [OverlaySceneStrategy].
  */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
-fun EntryProviderScope<NavKey>.foldersSection(navigator: Navigator, selectedDocumentId: String?) {
+fun EntryProviderScope<NavKey>.foldersSection(
+    navigator: Navigator,
+    scanLauncher: ScanLauncher,
+    selectedDocumentId: String?,
+) {
     entry<FolderContents>(
         metadata = ListDetailSceneStrategy.listPane(detailPlaceholder = { NoDocumentOpenPane() })
     ) { key ->
@@ -54,6 +59,7 @@ fun EntryProviderScope<NavKey>.foldersSection(navigator: Navigator, selectedDocu
 
         FolderContentsScreen(
             viewModel = viewModel,
+            scanLauncher = scanLauncher,
             selection =
                 rememberDocumentSelection(
                     viewModel =

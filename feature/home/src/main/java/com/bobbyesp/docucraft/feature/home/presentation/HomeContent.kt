@@ -52,7 +52,6 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -61,7 +60,6 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SmallExtendedFloatingActionButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -84,15 +82,12 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.blur.BlurRadiusSpec
 import androidx.compose.ui.graphics.blur.BlurStop
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -103,9 +98,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.util.lerp
 import com.bobbyesp.docucraft.core.designsystem.R as DesignsystemR
 import com.bobbyesp.docucraft.core.designsystem.components.FrostedLargeTopAppBar
 import com.bobbyesp.docucraft.core.designsystem.components.ScreenPlaceholderCard
@@ -132,11 +125,13 @@ import com.bobbyesp.docucraft.library.ui.card.Measurements
 import com.bobbyesp.docucraft.library.ui.card.ScannedDocumentListItem
 import com.bobbyesp.docucraft.library.ui.list.SortMenu
 import com.bobbyesp.docucraft.library.ui.list.rememberFabExpansionState
+import com.bobbyesp.docucraft.library.ui.list.showFloatingActions
 import com.bobbyesp.docucraft.library.ui.organization.FolderBadge
 import com.bobbyesp.docucraft.library.ui.organization.FolderCard
 import com.bobbyesp.docucraft.library.ui.organization.TagDot
 import com.bobbyesp.docucraft.library.ui.organization.TagFilterChip
 import com.bobbyesp.docucraft.library.ui.preview.DocumentPreviewData
+import com.bobbyesp.docucraft.library.ui.scan.ScanButton
 import com.bobbyesp.docucraft.library.ui.scan.ScanLauncher
 import com.bobbyesp.docucraft.library.ui.search.DocumentSearchBarButton
 import com.bobbyesp.docucraft.library.ui.selection.DocumentSelectionUi
@@ -227,7 +222,7 @@ fun HomeContent(
                         TopBarDocumentActions(
                             isScanning = scanLauncher.isScanning,
                             onOpenSearch = onOpenSearch,
-                            onScan = scanLauncher.onScan,
+                            onScan = { scanLauncher.onScan(null) },
                         )
                     }
                     // The empty state offers it by name.
@@ -257,7 +252,7 @@ fun HomeContent(
                     isScanning = scanLauncher.isScanning,
                     isScanButtonExpanded = scanButtonExpansion.isExpanded,
                     onOpenSearch = onOpenSearch,
-                    onScan = scanLauncher.onScan,
+                    onScan = { scanLauncher.onScan(null) },
                     hazeState = hazeState,
                 )
             }
@@ -292,7 +287,7 @@ fun HomeContent(
                             contentAlignment = Alignment.Center,
                         ) {
                             EmptyStateScreen(
-                                onScanDocument = scanLauncher.onScan,
+                                onScanDocument = { scanLauncher.onScan(null) },
                                 onRestoreBackup = onRestoreBackup,
                                 onImport = onImport,
                             )
@@ -357,7 +352,7 @@ private fun TopBarDocumentActions(
         } else {
             Icon(
                 imageVector = Icons.Rounded.DocumentScanner,
-                contentDescription = stringResource(id = R.string.doc_scan_new),
+                contentDescription = stringResource(id = LibraryR.string.doc_scan_new),
             )
         }
     }
@@ -392,7 +387,7 @@ private fun HomeBottomActions(
             Modifier.fillMaxWidth()
                 .padding(start = 32.dp)
                 .blurHalo(state = hazeState, shape = CircleShape, strength = haloStrength)
-                .showBottomActions(visible = visible),
+                .showFloatingActions(visible = visible),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -402,92 +397,9 @@ private fun HomeBottomActions(
             modifier = Modifier.weight(1f),
         )
 
-        SmallExtendedFloatingActionButton(
-            text = { Text(text = stringResource(id = DesignsystemR.string.scan)) },
-            icon = {
-                if (isScanning) {
-                    LoadingIndicator(
-                        modifier = Modifier.size(24.dp),
-                        color = LocalContentColor.current,
-                    )
-                } else {
-                    Icon(
-                        imageVector = Icons.Rounded.DocumentScanner,
-                        contentDescription = stringResource(id = R.string.doc_scan_new),
-                    )
-                }
-            },
-            onClick = { if (!isScanning) onScan() },
-            expanded = isScanButtonExpanded,
-            elevation =
-                if (DocucraftBlurDefaults.isHaloSupported) FlatFabElevation
-                else FloatingActionButtonDefaults.elevation(),
-        )
+        ScanButton(isScanning = isScanning, expanded = isScanButtonExpanded, onScan = onScan)
     }
 }
-
-/**
- * Shows and hides the bottom actions as Material does a FAB, scaled from their corner and faded.
- *
- * It avoids `animateFloatingActionButton`, which renews its recording of the content only when its
- * own size changes. This row keeps its size while its children change, so the scan button would
- * stay drawn at its old width.
- */
-@Composable
-private fun Modifier.showBottomActions(visible: Boolean): Modifier {
-    val motionScheme = MaterialTheme.motionScheme
-    val scale =
-        animateFloatAsState(
-            targetValue = if (visible) 1f else 0f,
-            animationSpec = motionScheme.fastSpatialSpec(),
-            label = "HomeBottomActionsScale",
-        )
-    val alpha =
-        animateFloatAsState(
-            targetValue = if (visible) 1f else 0f,
-            animationSpec = motionScheme.fastEffectsSpec(),
-            label = "HomeBottomActionsAlpha",
-        )
-    val bottomEnd =
-        TransformOrigin(
-            pivotFractionX = if (LocalLayoutDirection.current == LayoutDirection.Ltr) 1f else 0f,
-            pivotFractionY = 1f,
-        )
-
-    return this
-        // Takes no room once hidden, so the scaffold skips it and nothing is left to tap.
-        .layout { measurable, constraints ->
-            if (alpha.value == 0f) {
-                layout(0, 0) {}
-            } else {
-                val placeable = measurable.measure(constraints)
-                layout(placeable.width, placeable.height) { placeable.place(0, 0) }
-            }
-        }
-        .graphicsLayer {
-            this.alpha = alpha.value
-            val shown = lerp(HiddenBottomActionsScale, 1f, scale.value)
-            scaleX = shown
-            scaleY = shown
-            transformOrigin = bottomEnd
-            // A buffer of its own would cut the buttons' shadows to its bounds, and the two never
-            // overlap, so neither shows through the other.
-            compositingStrategy = CompositingStrategy.ModulateAlpha
-        }
-}
-
-private const val HiddenBottomActionsScale = 0.2f
-
-/** No elevation in any state, because the halo lifts the button. */
-private val FlatFabElevation
-    @Composable
-    get() =
-        FloatingActionButtonDefaults.elevation(
-            defaultElevation = 0.dp,
-            pressedElevation = 0.dp,
-            focusedElevation = 0.dp,
-            hoveredElevation = 0.dp,
-        )
 
 /**
  * Where Home sends the user to organize the library. It is navigation, so none of it is an intent.
@@ -1057,7 +969,7 @@ private fun EmptyStateScreen(
         modifier = modifier.padding(24.dp),
         title = stringResource(R.string.no_scanned_documents),
         description = stringResource(R.string.doc_scan_to_see_document_list),
-        actionText = stringResource(R.string.doc_scan_new),
+        actionText = stringResource(LibraryR.string.doc_scan_new),
         onAction = onScanDocument,
         icon = Icons.Rounded.FileCopy,
         iconAction = Icons.Rounded.CameraAlt,

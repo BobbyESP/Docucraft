@@ -2,7 +2,6 @@
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="error_loading_docs">Fehler beim Laden der Dokumente</string>
     <string name="doc_scan_to_see_document_list">Scannen Sie Ihre Dokumente, um sie hier aufgelistet zu sehen.</string>
-    <string name="doc_scan_new">Neues Dokument scannen</string>
     <string name="no_scanned_documents">Keine gescannten Dokumente</string>
     <string name="see_all">Alle anzeigen</string>
     <string name="pinned_folders_empty_title">Ordner griffbereit halten</string>

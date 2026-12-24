@@ -20,7 +20,7 @@
     <string name="folder_cannot_contain_itself">A folder can\'t go inside itself</string>
     <string name="folder_not_found">That folder is no longer there</string>
     <string name="folder_empty_title">Nothing here yet</string>
-    <string name="folder_empty_desc">Move documents here from their options, or make a folder inside.</string>
+    <string name="folder_empty_desc">Scan or import documents into this folder, or move them here from their options.</string>
     <string name="folders_none_title">No folders yet</string>
     <string name="folders_none_desc">Folders keep related documents together. A document is in one folder at most.</string>
     <string name="folder_up_to">Up to %1$s</string>

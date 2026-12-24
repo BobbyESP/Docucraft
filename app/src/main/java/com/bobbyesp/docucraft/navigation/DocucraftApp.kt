@@ -95,7 +95,7 @@ fun EntryProviderScope<NavKey>.docucraftSections(
     documentSearchSection(navigator, selectedDocumentId = openDocumentId)
     documentActionsSection(navigator)
     selectionActionsSection(navigator)
-    foldersSection(navigator, selectedDocumentId = openDocumentId)
+    foldersSection(navigator, scanLauncher, selectedDocumentId = openDocumentId)
     tagsSection(navigator)
     binSection(navigator)
     scanReviewSection(navigator)

@@ -21,7 +21,7 @@
     <string name="folder_cannot_contain_itself">Una cartella non può stare dentro sé stessa</string>
     <string name="folder_not_found">Quella cartella non esiste più</string>
     <string name="folder_empty_title">Qui non c\'è ancora niente</string>
-    <string name="folder_empty_desc">Sposta qui i documenti dalle loro opzioni oppure crea una cartella all\'interno.</string>
+    <string name="folder_empty_desc">Scansiona o importa documenti in questa cartella oppure spostali qui dalle loro opzioni.</string>
     <string name="folders_none_title">Ancora nessuna cartella</string>
     <string name="folders_none_desc">Le cartelle tengono insieme i documenti correlati. Un documento sta al massimo in una cartella.</string>
     <string name="folder_up_to">Sali a %1$s</string>

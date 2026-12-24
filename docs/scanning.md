@@ -46,7 +46,11 @@ The scanner runs in Play Services' process, so the system may kill Docucraft mid
 
 - **A screen** is handed a `ScanLauncher` (`:library:ui`), which says whether a scan is going and
   starts one. It ends in `ScanViewModel.startScan()`, which guards against re-entry and suspends in
-  `viewModelScope` until the outcome arrives.
+  `viewModelScope` until the outcome arrives. The launcher reads that state and never holds a copy,
+  because a destination keeps the one it was built with ([navigation.md](navigation.md#the-model)).
+- **A folder** starts it with its own uuid, and the scan is saved in it. The uuid is kept beside
+  `scan_in_flight` (`scan_folder`), so it holds if the process dies behind the scanner. A folder
+  deleted meanwhile leaves the document without one (`DocumentDao.insertManagedIn`).
 - **The widget** sends `ACTION_SCAN_DOCUMENT` to `MainActivity`, which puts a standing request on
   `ScanRequestBus`. Two parts act on it, so each takes its own half (`take`, `takeCatalogueWanted`).
   `ScanRequestNavigation` brings Home to the front, and `ScanViewModel` scans. With one shared flag
@@ -85,7 +89,8 @@ list with its folder, tags and whether its text is recognized.
   sheet, `SetDocumentTextRecognitionUseCase`), so nothing waits in memory. A process death during the
   review, *Skip* and turning the review off (`UserPreferences.reviewNewScans`) all leave the
   document saved as it came.
-- **It is a destination**, `ReviewScan(documentUuid)`, rising over Home with `RisingMotion`
+- **It is a destination**, `ReviewScan(documentUuid)`, rising over the screen that asked for the scan
+  with `RisingMotion`
   ([navigation.md](navigation.md#the-model)) because it interrupts rather than follows.
 - **The uuid is state, not an effect.** `ScanViewModel` keeps it in its state and `SavedStateHandle`
   (`toReview`) and the shell opens the review. The scan is saved while the scanner still covers the

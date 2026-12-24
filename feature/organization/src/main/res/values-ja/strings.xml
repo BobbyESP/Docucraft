@@ -21,7 +21,7 @@
     <string name="folder_cannot_contain_itself">フォルダをそれ自身の中に入れることはできません</string>
     <string name="folder_not_found">そのフォルダはもうありません</string>
     <string name="folder_empty_title">まだ何もありません</string>
-    <string name="folder_empty_desc">ドキュメントのオプションからここに移動するか、この中にフォルダを作成してください。</string>
+    <string name="folder_empty_desc">このフォルダにドキュメントをスキャンまたはインポートするか、ドキュメントのオプションからここに移動してください。</string>
     <string name="folders_none_title">フォルダはまだありません</string>
     <string name="folders_none_desc">フォルダは関連するドキュメントをまとめます。1 つのドキュメントが入れるフォルダは 1 つだけです。</string>
     <string name="folder_up_to">%1$s へ上がる</string>

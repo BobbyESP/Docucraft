@@ -23,7 +23,8 @@ import com.bobbyesp.scanner.ScanOutcome
 import kotlinx.coroutines.flow.first
 
 sealed interface ScanIntent {
-    data object Start : ScanIntent
+    /** @property folderUuid the folder the scan is for, or `null` for none */
+    data class Start(val folderUuid: String? = null) : ScanIntent
 
     data object ReviewOpened : ScanIntent
 }
@@ -62,7 +63,7 @@ class ScanViewModel(
 
     override fun onHandleIntent(intent: ScanIntent) {
         when (intent) {
-            ScanIntent.Start -> startScan()
+            is ScanIntent.Start -> startScan(intent.folderUuid)
 
             ScanIntent.ReviewOpened -> {
                 savedStateHandle[KEY_SCAN_TO_REVIEW] = null
@@ -74,15 +75,15 @@ class ScanViewModel(
     /** Starts the scan that an entry point outside the UI, such as the widget, asked for. */
     private fun observeExternalScanRequests() = launch {
         scanRequests.isPending.collect { pending ->
-            if (pending && scanRequests.take()) startScan()
+            if (pending && scanRequests.take()) startScan(folderUuid = null)
         }
     }
 
     /** Runs a scan in [viewModelScope], so it survives the Activity being recreated. */
-    private fun startScan() {
+    private fun startScan(folderUuid: String?) {
         if (currentState.isScanning) return
 
-        beginScan()
+        beginScan(folderUuid)
 
         launch(onError = { endScan() }) {
             analyticsHelper.logEvent(AnalyticsEvent(AnalyticsEvent.Types.SCAN_STARTED))
@@ -120,8 +121,10 @@ class ScanViewModel(
         }
     }
 
-    private fun beginScan() {
+    // The folder is remembered with the flag, because the scanner may outlive the process.
+    private fun beginScan(folderUuid: String?) {
         savedStateHandle[KEY_SCAN_IN_FLIGHT] = true
+        savedStateHandle[KEY_SCAN_FOLDER] = folderUuid
         setState { copy(isScanning = true) }
     }
 
@@ -134,7 +137,7 @@ class ScanViewModel(
     private suspend fun onScanCompleted(draft: ScanDraft) {
         if (draft.pdf == null) return onScanFailed(ScanError.NoOutputProduced)
 
-        saveScanDraftUseCase(draft)
+        saveScanDraftUseCase(draft, folderUuid = savedStateHandle[KEY_SCAN_FOLDER])
             .onSuccess { uuid ->
                 analyticsHelper.logEvent(
                     AnalyticsEvent(
@@ -210,6 +213,7 @@ class ScanViewModel(
 
     private companion object {
         const val KEY_SCAN_IN_FLIGHT = "scan_in_flight"
+        const val KEY_SCAN_FOLDER = "scan_folder"
         const val KEY_SCAN_TO_REVIEW = "scan_to_review"
     }
 }

@@ -97,6 +97,13 @@ screens are in `:feature:bin`, entered from the root of the folders because the 
 - **One ViewModel serves one navigation entry.** `FolderViewModel` serves the editor, actions and
   confirmation of one folder, and `TagsViewModel` the tags screen and what acts on one tag.
 
+## Adding to a folder
+
+A folder offers what Home does, and what is added from it goes in it. Its floating button scans
+([scanning.md](scanning.md#entry-points)) and its app bar imports ([importing.md](importing.md)) and
+makes a folder inside. At the root, the *Folders* screen, the floating button makes a folder, because
+making folders is what that screen is for.
+
 ## Several documents at once
 
 A long press on a document in Home or in a folder selects it. From then on a tap selects too, the app

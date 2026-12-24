@@ -49,4 +49,5 @@
     <string name="selected">%1$d seleccionados</string>
     <string name="selection_close">Terminar la selección</string>
     <string name="tag_on_some">En algunos</string>
+    <string name="doc_scan_new">Escanear nuevo documento</string>
 </resources>

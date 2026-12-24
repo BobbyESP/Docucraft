@@ -13,11 +13,13 @@ import androidx.compose.runtime.mutableStateOf
  *
  * It reads whether a scan is going instead of holding the answer, because a destination keeps the
  * launcher it was built with for as long as it is in the back stack.
+ *
+ * @property onScan starts a scan for the folder with this uuid, or for none
  */
 @Stable
 class ScanLauncher(
     isScanning: State<Boolean> = mutableStateOf(false),
-    val onScan: () -> Unit = {},
+    val onScan: (folderUuid: String?) -> Unit = {},
 ) {
     val isScanning: Boolean by isScanning
 }

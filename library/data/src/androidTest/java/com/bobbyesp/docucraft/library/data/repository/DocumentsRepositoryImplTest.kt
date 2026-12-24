@@ -92,6 +92,34 @@ class DocumentsRepositoryImplTest {
         assertEquals(4L, db.long("SELECT COUNT(*) FROM pages WHERE text_status = 'PENDING'"))
     }
 
+    @Test
+    fun aScanIsInTheFolderItWasMadeFromOrInNoneIfThatIsGone() = runBlocking {
+        FoldersRepositoryImpl(database, DocumentLocations(context)).create("home", "Home", null)
+
+        for ((uuid, folder) in listOf("lease" to "home", "bill" to "gone")) {
+            repository.addScan(
+                NewScan(
+                    uuid = uuid,
+                    originalName = uuid,
+                    filePath = "documents/$uuid.pdf",
+                    sizeBytes = 10,
+                    contentHash = "hash-$uuid",
+                    pageCount = 1,
+                    capturedAtEpochMillis = 1,
+                    folderUuid = folder,
+                )
+            )
+        }
+
+        assertEquals(
+            listOf("lease|SCAN|Home", "bill|SCAN|null"),
+            database.openHelper.writableDatabase.rows(
+                "SELECT d.uuid, d.origin, f.name FROM documents d " +
+                    "LEFT JOIN folders f ON f.id = d.folder_id ORDER BY d.id"
+            ),
+        )
+    }
+
     private suspend fun import(uuid: String, folderUuid: String?) =
         repository.addImport(
             NewImport(

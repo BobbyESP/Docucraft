@@ -57,6 +57,13 @@ class SaveScanDraftUseCaseTest {
         assertEquals(1_700_000_000_000L, scan.capturedAtEpochMillis)
     }
 
+    @Test
+    fun `a scan goes in the folder it was made from`() = runTest {
+        useCase(draft(), folderUuid = "bills")
+
+        assertEquals("bills", repository.added.single().folderUuid)
+    }
+
     /** A scan is images, so whether it is found by what it says is the user's to choose. */
     @Test
     fun `a scan has its text recognized if that is what the user chose for new documents`() =

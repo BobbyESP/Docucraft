@@ -48,7 +48,7 @@ class DocumentsRepositoryImpl(
         documentDao.findInLibraryByHash(contentHash)?.toManaged(locations)
 
     override suspend fun addScan(scan: NewScan) {
-        documentDao.insertManaged(scan.toEntity(createdAt = now()))
+        documentDao.insertManagedIn(scan.folderUuid, scan.toEntity(createdAt = now()))
     }
 
     override suspend fun addImport(document: NewImport) {

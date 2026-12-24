@@ -49,4 +49,5 @@
     <string name="selected">%1$d개 선택됨</string>
     <string name="selection_close">선택 종료</string>
     <string name="tag_on_some">일부에만</string>
+    <string name="doc_scan_new">새 문서 스캔</string>
 </resources>

@@ -37,8 +37,14 @@ class SaveScanDraftUseCase(
     private val settings: SettingsRepository,
     private val newUuid: () -> String = { UUID.randomUUID().toString() },
 ) {
-    /** @return The uuid of the saved document. */
-    suspend operator fun invoke(draft: ScanDraft): Result<String> = runCatching {
+    /**
+     * @param folderUuid The folder it goes in. If it is gone by now, the scan is saved without one.
+     * @return The uuid of the saved document.
+     */
+    suspend operator fun invoke(
+        draft: ScanDraft,
+        folderUuid: String? = null,
+    ): Result<String> = runCatching {
         val pdf = draft.pdf ?: throw ScanSaveException.NothingToSave()
         val uuid = newUuid()
 
@@ -61,6 +67,7 @@ class SaveScanDraftUseCase(
                     capturedAtEpochMillis = draft.capturedAtEpochMillis,
                     // What the user last chose for the documents they save.
                     recognizeText = settings.settings.first().recognizeTextInNewDocuments,
+                    folderUuid = folderUuid,
                 )
             )
         } catch (e: Exception) {

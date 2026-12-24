@@ -21,7 +21,7 @@
     <string name="folder_cannot_contain_itself">Una carpeta no puede ir dentro de sí misma</string>
     <string name="folder_not_found">Esa carpeta ya no existe</string>
     <string name="folder_empty_title">Aún no hay nada aquí</string>
-    <string name="folder_empty_desc">Mueve documentos aquí desde sus opciones o crea una carpeta dentro.</string>
+    <string name="folder_empty_desc">Escanea o importa documentos en esta carpeta, o muévelos aquí desde sus opciones.</string>
     <string name="folders_none_title">Aún no hay carpetas</string>
     <string name="folders_none_desc">Las carpetas agrupan documentos relacionados. Un documento está en una sola carpeta.</string>
     <string name="folder_up_to">Subir a %1$s</string>

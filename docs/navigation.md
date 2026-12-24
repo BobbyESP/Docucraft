@@ -51,6 +51,9 @@ sheet or a dialog, or a way into the app from outside. Code: `:core:navigation`,
   never renamed or moved, because the saved stack stores its class name and reads it back by
   reflection, so a renamed key crashes only after process death and only in release builds
   (`proguard-rules.pro` keeps every `NavKey`).
+- **A destination keeps what it was built with** until the back stack changes, so a value of the
+  shell's handed to a section goes stale on screen. A section is handed something that reads the
+  state, as `ScanLauncher.isScanning` does.
 - **`DocucraftNavDisplay` is the one way a back stack is rendered**, by `MainActivity`'s shell and by
   `PdfViewerActivity`'s own stack, so every entry keeps its state and moves the same way.
   - Its decorators are in the order the library requires, saveable state before the `ViewModelStore`,

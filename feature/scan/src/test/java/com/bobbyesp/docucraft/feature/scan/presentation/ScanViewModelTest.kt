@@ -87,7 +87,7 @@ class ScanViewModelTest {
     ): ScanViewModel {
         documentScanner.pending = pendingScan
         val stringProvider: StringProvider = mockk(relaxed = true)
-        coEvery { saveScanDraftUseCase(any()) } returns saveResult
+        coEvery { saveScanDraftUseCase(any(), any()) } returns saveResult
         every { stringProvider.getError(any<Throwable>()) } returns "Something went wrong"
         every { stringProvider.get(any(), *anyVararg()) } returns "Something went wrong"
 
@@ -117,7 +117,7 @@ class ScanViewModelTest {
             val viewModel = createViewModel()
             advanceUntilIdle()
 
-            viewModel.onSendIntent(ScanIntent.Start)
+            viewModel.onSendIntent(ScanIntent.Start())
 
             // The intent handler sets it synchronously, before the scanner is reached.
             assertTrue(viewModel.state.value.isScanning)
@@ -136,8 +136,8 @@ class ScanViewModelTest {
             val viewModel = createViewModel()
             advanceUntilIdle()
 
-            viewModel.onSendIntent(ScanIntent.Start)
-            viewModel.onSendIntent(ScanIntent.Start)
+            viewModel.onSendIntent(ScanIntent.Start())
+            viewModel.onSendIntent(ScanIntent.Start())
             advanceUntilIdle()
 
             assertEquals(1, documentScanner.started)
@@ -152,14 +152,14 @@ class ScanViewModelTest {
             val events = mutableListOf<UiEvent>()
             collectEvents(viewModel, events)
 
-            viewModel.onSendIntent(ScanIntent.Start)
+            viewModel.onSendIntent(ScanIntent.Start())
             advanceUntilIdle()
 
             documentScanner.finishWith(completedScan())
             advanceUntilIdle()
 
             assertFalse(viewModel.state.value.isScanning)
-            coVerify { saveScanDraftUseCase(scannedDraft) }
+            coVerify { saveScanDraftUseCase(scannedDraft, folderUuid = null) }
             assertTrue(
                 events.any { it is UiEvent.ShowMessage && it.type == NotificationType.Success }
             )
@@ -176,7 +176,7 @@ class ScanViewModelTest {
             val events = mutableListOf<UiEvent>()
             collectEvents(viewModel, events)
 
-            viewModel.onSendIntent(ScanIntent.Start)
+            viewModel.onSendIntent(ScanIntent.Start())
             advanceUntilIdle()
             documentScanner.finishWith(completedScan())
             advanceUntilIdle()
@@ -207,7 +207,7 @@ class ScanViewModelTest {
             val viewModel = createViewModel(saveResult = Result.failure(IllegalStateException()))
             advanceUntilIdle()
 
-            viewModel.onSendIntent(ScanIntent.Start)
+            viewModel.onSendIntent(ScanIntent.Start())
             advanceUntilIdle()
             documentScanner.finishWith(completedScan())
             advanceUntilIdle()
@@ -225,7 +225,7 @@ class ScanViewModelTest {
             val events = mutableListOf<UiEvent>()
             collectEvents(viewModel, events)
 
-            viewModel.onSendIntent(ScanIntent.Start)
+            viewModel.onSendIntent(ScanIntent.Start())
             advanceUntilIdle()
             documentScanner.finishWith(completedScan())
             advanceUntilIdle()
@@ -245,14 +245,14 @@ class ScanViewModelTest {
             val events = mutableListOf<UiEvent>()
             collectEvents(viewModel, events)
 
-            viewModel.onSendIntent(ScanIntent.Start)
+            viewModel.onSendIntent(ScanIntent.Start())
             advanceUntilIdle()
 
             documentScanner.finishWith(ScanOutcome.Cancelled)
             advanceUntilIdle()
 
             assertFalse(viewModel.state.value.isScanning)
-            coVerify(exactly = 0) { saveScanDraftUseCase(any()) }
+            coVerify(exactly = 0) { saveScanDraftUseCase(any(), any()) }
             assertTrue("backing out of the scanner should not nag the user", events.isEmpty())
             verify(exactly = 1) {
                 analyticsHelper.logEvent(match { it.type == AnalyticsEvent.Types.SCAN_CANCELLED })
@@ -268,14 +268,14 @@ class ScanViewModelTest {
             val events = mutableListOf<UiEvent>()
             collectEvents(viewModel, events)
 
-            viewModel.onSendIntent(ScanIntent.Start)
+            viewModel.onSendIntent(ScanIntent.Start())
             advanceUntilIdle()
 
             documentScanner.finishWith(ScanOutcome.Failed(ScanError.EngineUnavailable))
             advanceUntilIdle()
 
             assertFalse(viewModel.state.value.isScanning)
-            coVerify(exactly = 0) { saveScanDraftUseCase(any()) }
+            coVerify(exactly = 0) { saveScanDraftUseCase(any(), any()) }
             assertTrue(
                 events.any { it is UiEvent.ShowMessage && it.type == NotificationType.Error }
             )
@@ -293,7 +293,7 @@ class ScanViewModelTest {
             val viewModel = createViewModel()
             advanceUntilIdle()
 
-            viewModel.onSendIntent(ScanIntent.Start)
+            viewModel.onSendIntent(ScanIntent.Start())
             advanceUntilIdle()
 
             val engineError = ScanError.Engine(IllegalStateException("/data/user/0/secret.pdf"))
@@ -322,7 +322,7 @@ class ScanViewModelTest {
             val viewModel = createViewModel()
             advanceUntilIdle()
 
-            viewModel.onSendIntent(ScanIntent.Start)
+            viewModel.onSendIntent(ScanIntent.Start())
             advanceUntilIdle()
 
             val cause = IllegalStateException("scanner crashed")
@@ -353,7 +353,7 @@ class ScanViewModelTest {
             val viewModel = createViewModel()
             advanceUntilIdle()
 
-            viewModel.onSendIntent(ScanIntent.Start)
+            viewModel.onSendIntent(ScanIntent.Start())
             advanceUntilIdle()
 
             documentScanner.finishWith(ScanOutcome.Failed(ScanError.PermissionDenied))
@@ -368,7 +368,7 @@ class ScanViewModelTest {
             val viewModel = createViewModel()
             advanceUntilIdle()
 
-            viewModel.onSendIntent(ScanIntent.Start)
+            viewModel.onSendIntent(ScanIntent.Start())
             advanceUntilIdle()
 
             documentScanner.finishWith(ScanOutcome.Failed(ScanError.Engine(RuntimeException())))
@@ -421,7 +421,7 @@ class ScanViewModelTest {
             val viewModel = createViewModel(savedState = savedState)
             advanceUntilIdle()
 
-            viewModel.onSendIntent(ScanIntent.Start)
+            viewModel.onSendIntent(ScanIntent.Start())
             advanceUntilIdle()
             assertEquals(true, savedState.get<Boolean>("scan_in_flight"))
 
@@ -446,8 +446,55 @@ class ScanViewModelTest {
 
             assertEquals(1, documentScanner.resumed)
             assertEquals(0, documentScanner.started)
-            coVerify { saveScanDraftUseCase(scannedDraft) }
+            coVerify { saveScanDraftUseCase(scannedDraft, folderUuid = null) }
             assertFalse(viewModel.state.value.isScanning)
+        }
+
+    @Test
+    fun `a scan made from a folder is saved in it`() =
+        runTest(testDispatcher) {
+            val viewModel = createViewModel()
+            advanceUntilIdle()
+
+            viewModel.onSendIntent(ScanIntent.Start(folderUuid = "bills"))
+            advanceUntilIdle()
+            documentScanner.finishWith(completedScan())
+            advanceUntilIdle()
+
+            coVerify(exactly = 1) { saveScanDraftUseCase(scannedDraft, folderUuid = "bills") }
+        }
+
+    @Test
+    fun `a scan that outlived the process still goes in its folder`() =
+        runTest(testDispatcher) {
+            val savedState = SavedStateHandle()
+            createViewModel(savedState = savedState)
+                .onSendIntent(ScanIntent.Start(folderUuid = "bills"))
+            advanceUntilIdle()
+
+            createViewModel(
+                savedState =
+                    SavedStateHandle(savedState.keys().associateWith { savedState.get<Any?>(it) }),
+                pendingScan = ScanOutcome.Completed(scannedDraft),
+            )
+            advanceUntilIdle()
+
+            coVerify(exactly = 1) { saveScanDraftUseCase(scannedDraft, folderUuid = "bills") }
+        }
+
+    // A widget's scan is for no folder, whatever the scan before it was for.
+    @Test
+    fun `a scan from outside the UI does not follow the last one into its folder`() =
+        runTest(testDispatcher) {
+            val savedState = SavedStateHandle(mapOf("scan_folder" to "bills"))
+            createViewModel(savedState = savedState)
+
+            scanRequests.request()
+            advanceUntilIdle()
+            documentScanner.finishWith(completedScan())
+            advanceUntilIdle()
+
+            coVerify(exactly = 1) { saveScanDraftUseCase(scannedDraft, folderUuid = null) }
         }
 
     // The flag can be stale because the process may have died before anything launched.
@@ -463,7 +510,7 @@ class ScanViewModelTest {
 
             assertEquals(1, documentScanner.resumed)
             assertFalse(viewModel.state.value.isScanning)
-            coVerify(exactly = 0) { saveScanDraftUseCase(any()) }
+            coVerify(exactly = 0) { saveScanDraftUseCase(any(), any()) }
         }
 
     @Test

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="error_loading_docs">خطأ في تحميل المستندات</string>
-    <string name="doc_scan_new">مسح مستند جديد</string>
     <string name="doc_scan_to_see_document_list">امسح مستنداتك ضوئياً لرؤيتها مدرجة هنا.</string>
     <string name="no_scanned_documents">لا توجد مستندات ممسوحة ضوئياً</string>
     <string name="see_all">عرض الكل</string>

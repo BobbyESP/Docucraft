@@ -3,7 +3,6 @@
     <string name="doc_scan_to_see_document_list">Scan uw documenten om ze hier in een lijst te zien.</string>
     <string name="no_scanned_documents">Geen gescande documenten</string>
     <string name="error_loading_docs">Fout bij het laden van documenten</string>
-    <string name="doc_scan_new">Nieuw document scannen</string>
     <string name="see_all">Alles bekijken</string>
     <string name="pinned_folders_empty_title">Houd uw mappen bij de hand</string>
     <string name="pinned_folders_empty_desc">Vastgemaakte mappen verschijnen hier.</string>

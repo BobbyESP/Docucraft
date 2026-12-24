@@ -17,15 +17,19 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.rounded.CreateNewFolder
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.DocumentScanner
 import androidx.compose.material.icons.rounded.FileOpen
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PushPin
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconToggleButton
 import androidx.compose.material3.FloatingActionButtonDefaults
@@ -38,8 +42,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SmallExtendedFloatingActionButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.animateFloatingActionButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -56,7 +60,6 @@ import com.bobbyesp.docucraft.core.designsystem.R as DesignsystemR
 import com.bobbyesp.docucraft.core.designsystem.components.FrostedLargeTopAppBar
 import com.bobbyesp.docucraft.core.designsystem.components.ScreenPlaceholderCard
 import com.bobbyesp.docucraft.core.designsystem.components.SectionHeader
-import com.bobbyesp.docucraft.core.designsystem.theme.DocucraftBlurDefaults
 import com.bobbyesp.docucraft.core.designsystem.theme.DocucraftShapeDefaults
 import com.bobbyesp.docucraft.core.designsystem.theme.DocucraftTheme
 import com.bobbyesp.docucraft.core.designsystem.theme.blurHalo
@@ -67,11 +70,15 @@ import com.bobbyesp.docucraft.library.domain.model.Folder
 import com.bobbyesp.docucraft.library.domain.model.LabelColor
 import com.bobbyesp.docucraft.library.ui.R as LibraryR
 import com.bobbyesp.docucraft.library.ui.card.ScannedDocumentListItem
+import com.bobbyesp.docucraft.library.ui.list.HaloFabElevation
 import com.bobbyesp.docucraft.library.ui.list.SortMenu
 import com.bobbyesp.docucraft.library.ui.list.rememberFabExpansionState
+import com.bobbyesp.docucraft.library.ui.list.showFloatingActions
 import com.bobbyesp.docucraft.library.ui.organization.FolderListItem
 import com.bobbyesp.docucraft.library.ui.organization.LabelColorTheme
 import com.bobbyesp.docucraft.library.ui.preview.DocumentPreviewData
+import com.bobbyesp.docucraft.library.ui.scan.ScanButton
+import com.bobbyesp.docucraft.library.ui.scan.ScanLauncher
 import com.bobbyesp.docucraft.library.ui.selection.DocumentSelectionUi
 import com.bobbyesp.docucraft.library.ui.selection.SelectAllButton
 import com.bobbyesp.docucraft.library.ui.selection.SelectionCloseButton
@@ -101,6 +108,7 @@ fun FolderContentsScreen(
     navigation: FolderContentsNavigation,
     modifier: Modifier = Modifier,
     selection: DocumentSelectionUi = DocumentSelectionUi(),
+    scanLauncher: ScanLauncher = ScanLauncher(),
     selectedDocumentId: String? = null,
 ) {
     val uiState by viewModel.state.collectAsStateWithLifecycle()
@@ -122,6 +130,7 @@ fun FolderContentsScreen(
             navigation = navigation,
             modifier = modifier,
             selection = selection,
+            scanLauncher = scanLauncher,
             selectedDocumentId = selectedDocumentId,
         )
     }
@@ -144,6 +153,7 @@ fun FolderContentsContent(
     navigation: FolderContentsNavigation,
     modifier: Modifier = Modifier,
     selection: DocumentSelectionUi = DocumentSelectionUi(),
+    scanLauncher: ScanLauncher = ScanLauncher(),
     selectedDocumentId: String? = null,
 ) {
     val listState = rememberLazyListState()
@@ -161,6 +171,7 @@ fun FolderContentsContent(
         }
 
     val fabExpansion = rememberFabExpansionState(listState)
+    val onScan = { scanLauncher.onScan(folder?.uuid) }
 
     Scaffold(
         modifier =
@@ -203,14 +214,31 @@ fun FolderContentsContent(
                         )
                         return@FrostedLargeTopAppBar
                     }
-                    IconButton(
-                        onClick = navigation.onImport,
-                        shapes = IconButtonDefaults.shapes(),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.FileOpen,
-                            contentDescription = stringResource(DesignsystemR.string.import_pdfs),
-                        )
+                    // A folder's empty state offers both by name.
+                    if (uiState.isRoot || page == FolderPage.Contents) {
+                        IconButton(
+                            onClick = navigation.onImport,
+                            shapes = IconButtonDefaults.shapes(),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.FileOpen,
+                                contentDescription =
+                                    stringResource(DesignsystemR.string.import_pdfs),
+                            )
+                        }
+                        // The root is where folders are made, so there it floats over the list.
+                        if (!uiState.isRoot && uiState.canCreateFolder) {
+                            IconButton(
+                                onClick = navigation.onCreateFolder,
+                                shapes = IconButtonDefaults.shapes(),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.CreateNewFolder,
+                                    contentDescription =
+                                        stringResource(DesignsystemR.string.folder_new),
+                                )
+                            }
+                        }
                     }
                     // The bin belongs to the library, so it is reached from the root only.
                     if (uiState.isRoot) {
@@ -256,14 +284,23 @@ fun FolderContentsContent(
             )
         },
         floatingActionButton = {
-            NewFolderButton(
-                // The empty state carries its own button.
-                visible =
-                    uiState.canCreateFolder && page == FolderPage.Contents && !selection.isActive,
-                expanded = fabExpansion.isExpanded,
-                onClick = navigation.onCreateFolder,
-                hazeState = hazeState,
-            )
+            // The empty state carries its own button.
+            val visible = page == FolderPage.Contents && !selection.isActive
+            val floating = Modifier.floatOverList(visible = visible, hazeState = hazeState)
+            if (uiState.isRoot) {
+                NewFolderButton(
+                    expanded = fabExpansion.isExpanded,
+                    onClick = navigation.onCreateFolder,
+                    modifier = floating,
+                )
+            } else {
+                ScanButton(
+                    isScanning = scanLauncher.isScanning,
+                    expanded = fabExpansion.isExpanded,
+                    onScan = onScan,
+                    modifier = floating,
+                )
+            }
         },
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize()) {
@@ -281,27 +318,26 @@ fun FolderContentsContent(
                         }
 
                     FolderPage.Empty ->
-                        Box(modifier = centered, contentAlignment = Alignment.Center) {
-                            ScreenPlaceholderCard(
-                                modifier = Modifier.padding(24.dp),
-                                title =
-                                    stringResource(
-                                        if (uiState.isRoot) R.string.folders_none_title
-                                        else R.string.folder_empty_title
-                                    ),
-                                description =
-                                    stringResource(
-                                        if (uiState.isRoot) R.string.folders_none_desc
-                                        else R.string.folder_empty_desc
-                                    ),
-                                icon = Icons.Rounded.FolderOpen,
-                                actionText =
-                                    stringResource(DesignsystemR.string.folder_new).takeIf {
-                                        uiState.canCreateFolder
-                                    },
-                                iconAction = Icons.Rounded.CreateNewFolder,
-                                onAction = navigation.onCreateFolder,
-                            )
+                        Box(
+                            // Taller than a phone held sideways.
+                            modifier =
+                                Modifier.fillMaxSize()
+                                    .verticalScroll(rememberScrollState())
+                                    .padding(padding),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            if (uiState.isRoot) {
+                                NoFolders(onCreateFolder = navigation.onCreateFolder)
+                            } else {
+                                EmptyFolder(
+                                    onScan = onScan,
+                                    onImport = navigation.onImport,
+                                    onCreateFolder =
+                                        navigation.onCreateFolder.takeIf {
+                                            uiState.canCreateFolder
+                                        },
+                                )
+                            }
                         }
 
                     FolderPage.Contents ->
@@ -435,45 +471,76 @@ private fun FolderContentsList(
     }
 }
 
-/** The floating create-folder button, lifted by a blur halo and shrunk while scrolling down. */
+/** The library's root with nothing in it, not even a document without a folder. */
 @Composable
-private fun NewFolderButton(
-    visible: Boolean,
-    expanded: Boolean,
-    onClick: () -> Unit,
-    hazeState: HazeState,
-) {
-    val haloStrength by
-        animateFloatAsState(
-            targetValue = if (visible) 1f else 0f,
-            animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-            label = "NewFolderHalo",
-        )
+private fun NoFolders(onCreateFolder: () -> Unit) {
+    ScreenPlaceholderCard(
+        modifier = Modifier.padding(24.dp),
+        title = stringResource(R.string.folders_none_title),
+        description = stringResource(R.string.folders_none_desc),
+        icon = Icons.Rounded.FolderOpen,
+        actionText = stringResource(DesignsystemR.string.folder_new),
+        iconAction = Icons.Rounded.CreateNewFolder,
+        onAction = onCreateFolder,
+    )
+}
 
+/** @param onCreateFolder makes a folder inside, or `null` where folders go no deeper */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun EmptyFolder(
+    onScan: () -> Unit,
+    onImport: () -> Unit,
+    onCreateFolder: (() -> Unit)?,
+) {
+    ScreenPlaceholderCard(
+        modifier = Modifier.padding(24.dp),
+        title = stringResource(R.string.folder_empty_title),
+        description = stringResource(R.string.folder_empty_desc),
+        icon = Icons.Rounded.FolderOpen,
+        actionText = stringResource(LibraryR.string.doc_scan_new),
+        iconAction = Icons.Rounded.DocumentScanner,
+        onAction = onScan,
+        secondaryActions = {
+            TextButton(onClick = onImport, shapes = ButtonDefaults.shapes()) {
+                Text(text = stringResource(DesignsystemR.string.import_pdfs))
+            }
+            if (onCreateFolder != null) {
+                TextButton(onClick = onCreateFolder, shapes = ButtonDefaults.shapes()) {
+                    Text(text = stringResource(DesignsystemR.string.folder_new))
+                }
+            }
+        },
+    )
+}
+
+@Composable
+private fun NewFolderButton(expanded: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     SmallExtendedFloatingActionButton(
         text = { Text(text = stringResource(DesignsystemR.string.folder_new)) },
         icon = { Icon(imageVector = Icons.Rounded.CreateNewFolder, contentDescription = null) },
         onClick = onClick,
         expanded = expanded,
-        modifier =
-            Modifier.blurHalo(
-                    state = hazeState,
-                    shape = FloatingActionButtonDefaults.smallExtendedFabShape,
-                    strength = haloStrength,
-                )
-                .animateFloatingActionButton(visible = visible, alignment = Alignment.BottomEnd),
-        elevation =
-            if (DocucraftBlurDefaults.isHaloSupported) {
-                FloatingActionButtonDefaults.elevation(
-                    defaultElevation = 0.dp,
-                    pressedElevation = 0.dp,
-                    focusedElevation = 0.dp,
-                    hoveredElevation = 0.dp,
-                )
-            } else {
-                FloatingActionButtonDefaults.elevation()
-            },
+        modifier = modifier,
+        elevation = HaloFabElevation,
     )
+}
+
+/** Lifts a floating button with a blur halo, which focuses in and out as the button shows. */
+@Composable
+private fun Modifier.floatOverList(visible: Boolean, hazeState: HazeState): Modifier {
+    val haloStrength by
+        animateFloatAsState(
+            targetValue = if (visible) 1f else 0f,
+            animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+            label = "FolderButtonHalo",
+        )
+    return blurHalo(
+            state = hazeState,
+            shape = FloatingActionButtonDefaults.smallExtendedFabShape,
+            strength = haloStrength,
+        )
+        .showFloatingActions(visible = visible)
 }
 
 @PreviewLightDark

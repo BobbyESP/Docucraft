@@ -21,7 +21,7 @@
     <string name="folder_cannot_contain_itself">Een map kan niet in zichzelf staan</string>
     <string name="folder_not_found">Die map bestaat niet meer</string>
     <string name="folder_empty_title">Hier staat nog niets</string>
-    <string name="folder_empty_desc">Verplaats documenten hierheen via hun opties, of maak hier een map.</string>
+    <string name="folder_empty_desc">Scan of importeer documenten in deze map, of verplaats ze hierheen via hun opties.</string>
     <string name="folders_none_title">Nog geen mappen</string>
     <string name="folders_none_desc">Mappen houden bij elkaar horende documenten samen. Een document staat in hoogstens één map.</string>
     <string name="folder_up_to">Omhoog naar %1$s</string>
