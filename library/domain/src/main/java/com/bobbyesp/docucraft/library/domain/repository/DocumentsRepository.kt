@@ -4,6 +4,7 @@
 package com.bobbyesp.docucraft.library.domain.repository
 
 import com.bobbyesp.docucraft.library.domain.model.Document
+import com.bobbyesp.docucraft.library.domain.model.NewImport
 import com.bobbyesp.docucraft.library.domain.model.NewScan
 import kotlinx.coroutines.flow.Flow
 
@@ -53,6 +54,12 @@ interface DocumentsRepository {
      *   one it has is left as it is.
      */
     suspend fun addScan(scan: NewScan)
+
+    /**
+     * Adds a PDF brought into the library, under the same terms as [addScan]. If the folder it is
+     * for is gone, it is in none.
+     */
+    suspend fun addImport(document: NewImport)
 
     /**
      * Replaces the two fields the user can write.

@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="done">완료</string>
     <string name="yes">예</string>
     <string name="no">아니요</string>
     <string name="none">없음</string>
-    <string name="no_file_picker">이 기기에 파일을 선택할 수 있는 앱이 없습니다</string>
     <string name="backup_by_hand">수동</string>
     <string name="backup_now">지금 백업</string>
     <string name="backup_now_desc">원하는 위치에 사본을 저장합니다</string>
@@ -30,7 +28,6 @@
     <string name="backup_writing">문서를 저장하는 중</string>
     <string name="backup_verifying">백업을 확인하는 중</string>
     <string name="backup_restoring">문서를 복원하는 중</string>
-    <string name="progress_of">%1$d/%2$d</string>
     <string name="backup_created">백업을 만들고 확인했습니다</string>
     <string name="backup_created_without_files">백업을 만들었습니다. 파일이 이미 없던 문서: %1$d</string>
     <string name="backup_failed">백업을 만들지 못했습니다</string>

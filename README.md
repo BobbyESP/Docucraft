@@ -46,6 +46,8 @@ No account, no cloud, no watermarks.
 - **Review as you save**: name the scan, describe it, file it in a folder and tag it. Or skip, and
   it is saved as it came.
 - **Backups that are yours**: a ZIP with your PDFs in their folders and everything about them, made by hand or by itself. Restoring one onto a library you already have shows what differs and lets you choose.
+- **Import the PDFs you already have**: pick several at once, or search a folder and choose from what
+  it finds.
 - **Home-screen widgets**: one goes straight to the scanner, one lists your recent documents.
 
 </td>
@@ -162,7 +164,7 @@ changing one line of dependency injection, and no ML Kit type ever reaches a fea
 ```mermaid
 graph TD
     app[":app<br/><i>shell: activities, back stack, engine bindings</i>"]
-    features[":feature:*<br/><i>home, search, organization, bin, scan,<br/>document-actions, pdfviewer, settings, backup,<br/>widgets</i>"]
+    features[":feature:*<br/><i>home, search, organization, bin, scan,<br/>document-actions, pdfviewer, settings, backup,<br/>importing, widgets</i>"]
     library[":library:domain · :library:ui<br/><i>the catalogue's rules and shared UI</i>"]
     libraryData[":library:data<br/><i>Room, files, search, indexing</i>"]
     core[":core:domain · :designsystem · :navigation · :ui"]

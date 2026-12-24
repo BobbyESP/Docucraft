@@ -32,6 +32,7 @@ import com.bobbyesp.docucraft.feature.backup.R
 import com.bobbyesp.docucraft.library.domain.backup.ConflictChoice
 import com.bobbyesp.docucraft.library.domain.backup.DocumentDifference
 import com.bobbyesp.docucraft.library.domain.backup.RestoreDecisions
+import com.bobbyesp.docucraft.library.ui.work.WorkScaffold
 
 /** Every document that differs, what it differs in and which version of it stays. */
 @Composable
@@ -42,7 +43,7 @@ fun ConflictsScreen(
     onOpenConflict: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    BackupScaffold(
+    WorkScaffold(
         title = stringResource(R.string.conflicts_title),
         subtitle = stringResource(R.string.conflicts_desc),
         onBack = onBack,
@@ -109,7 +110,7 @@ fun ConflictForm(
         title = conflict.name,
         icon = Icons.Rounded.Compare,
         onDismiss = onDismiss,
-        dismissText = stringResource(R.string.done),
+        dismissText = stringResource(DesignsystemR.string.done),
         modifier = modifier,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {

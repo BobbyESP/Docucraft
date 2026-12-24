@@ -78,6 +78,14 @@ abstract class DocumentDao {
         return id
     }
 
+    /** Adds a document as [insertManaged] does, in a folder, or in none if that folder is gone. */
+    @Transaction
+    open suspend fun insertManagedIn(folderUuid: String?, document: DocumentEntity): Long =
+        insertManaged(document.copy(folderId = folderUuid?.let { idOfFolder(it) }))
+
+    @Query("SELECT id FROM folders WHERE uuid = :uuid")
+    protected abstract suspend fun idOfFolder(uuid: String): Long?
+
     /** The oldest document of the library with this content, the bin left out. */
     @Query(
         "SELECT * FROM library_documents WHERE content_hash = :contentHash " +

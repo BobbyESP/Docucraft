@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="done">Fertig</string>
     <string name="yes">Ja</string>
     <string name="no">Nein</string>
     <string name="none">Nichts</string>
-    <string name="no_file_picker">Auf diesem Gerät gibt es keine App zur Dateiauswahl</string>
     <string name="backup_by_hand">Manuell</string>
     <string name="backup_now">Jetzt sichern</string>
     <string name="backup_now_desc">Eine Kopie am Ort Ihrer Wahl speichern</string>
@@ -30,7 +28,6 @@
     <string name="backup_writing">Dokumente werden gesichert</string>
     <string name="backup_verifying">Sicherung wird geprüft</string>
     <string name="backup_restoring">Dokumente werden wiederhergestellt</string>
-    <string name="progress_of">%1$d von %2$d</string>
     <string name="backup_created">Sicherung erstellt und geprüft</string>
     <string name="backup_created_without_files">Sicherung erstellt. Dokumente, deren Datei bereits fehlte: %1$d</string>
     <string name="backup_failed">Die Sicherung konnte nicht erstellt werden</string>

@@ -8,6 +8,7 @@ import com.bobbyesp.docucraft.library.data.db.entity.DocumentEntity
 import com.bobbyesp.docucraft.library.data.storage.DocumentLocations
 import com.bobbyesp.docucraft.library.domain.model.Document
 import com.bobbyesp.docucraft.library.domain.model.DocumentOrigin
+import com.bobbyesp.docucraft.library.domain.model.NewImport
 import com.bobbyesp.docucraft.library.domain.model.NewScan
 import com.bobbyesp.docucraft.library.domain.repository.NewLinkedDocument
 import com.bobbyesp.scanner.ContentRef
@@ -133,6 +134,41 @@ internal fun NewScan.toEntity(createdAt: Long): DocumentEntity =
         sourceUri = null,
         sourceModifiedAt = null,
         capturedAt = capturedAtEpochMillis,
+        createdAt = createdAt,
+        updatedAt = createdAt,
+        contentUpdatedAt = createdAt,
+        trashedAt = null,
+    )
+
+/** The row of an imported PDF, without its folder, which only the database knows the id of. */
+internal fun NewImport.toEntity(createdAt: Long): DocumentEntity =
+    DocumentEntity(
+        uuid = uuid,
+        custody = DocumentCustody.MANAGED,
+        origin = DocumentOrigin.IMPORT,
+        originalName = originalName,
+        title = null,
+        suggestedTitle = null,
+        description = null,
+        mimeType = DocumentEntity.MIME_TYPE_PDF,
+        sizeBytes = sizeBytes,
+        pageCount = pageCount,
+        contentHash = contentHash,
+        isEncrypted = false,
+        pdfAuthor = null,
+        pdfSubject = null,
+        pdfKeywords = null,
+        pdfCreatedAt = null,
+        documentDate = null,
+        folderId = null,
+        isFavorite = false,
+        ocrEnabled = recognizeText,
+        filePath = filePath,
+        uri = null,
+        hasPersistedPermission = null,
+        sourceUri = null,
+        sourceModifiedAt = null,
+        capturedAt = null,
         createdAt = createdAt,
         updatedAt = createdAt,
         contentUpdatedAt = createdAt,

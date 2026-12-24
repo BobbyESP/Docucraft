@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="import_files">选择文件</string>
+    <string name="import_files_desc">从设备上的任意位置选择一个或多个</string>
+    <string name="import_folder">搜索文件夹</string>
+    <string name="import_folder_desc">查找其中及其子文件夹中的 PDF</string>
+    <string name="import_note">PDF 会复制到 Docucraft，原文件保持不变。</string>
+    <string name="import_note_limits">Android 不允许应用搜索整个存储空间或 Download 文件夹本身。对于其中的文件，请使用“选择文件”。</string>
+    <string name="import_folder_unreadable">无法读取该文件夹。请重新选择或换一个。</string>
+    <string name="import_found">找到的 PDF：%1$d</string>
+    <string name="import_stop_searching">停止</string>
+    <string name="import_action">导入 (%1$d)</string>
+    <string name="import_none_title">这里没有 PDF</string>
+    <string name="import_none_desc">该文件夹及其子文件夹中都没有。</string>
+    <string name="import_other_folder">选择其他文件夹</string>
+    <string name="import_copying">正在复制 PDF</string>
+    <string name="import_done">PDF 已导入</string>
+    <string name="import_nothing_new">这些您都已经有了</string>
+    <string name="import_incomplete">部分 PDF 未导入</string>
+    <string name="import_report_imported">已导入</string>
+    <string name="import_report_already_there">已在库中</string>
+    <string name="import_report_unreadable">已损坏、受保护或无法访问</string>
+    <string name="import_report_without_space">空间不足</string>
+</resources>

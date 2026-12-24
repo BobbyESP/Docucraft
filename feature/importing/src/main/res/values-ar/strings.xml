@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="import_files">اختيار ملفات</string>
+    <string name="import_files_desc">ملف واحد أو أكثر من أي مكان على الجهاز</string>
+    <string name="import_folder">البحث في مجلد</string>
+    <string name="import_folder_desc">يعثر على ملفات PDF فيه وفي المجلدات التي بداخله</string>
+    <string name="import_note">تُنسخ ملفات PDF إلى Docucraft وتبقى الملفات الأصلية في مكانها.</string>
+    <string name="import_note_limits">لا يسمح Android لأي تطبيق بالبحث في مساحة التخزين كلها ولا في مجلد Download نفسه. لما هو موجود هناك، استخدم «اختيار ملفات».</string>
+    <string name="import_folder_unreadable">تعذّرت قراءة هذا المجلد. اختره مجددًا أو اختر غيره.</string>
+    <string name="import_found">ملفات PDF التي عُثر عليها: %1$d</string>
+    <string name="import_stop_searching">إيقاف</string>
+    <string name="import_action">استيراد (%1$d)</string>
+    <string name="import_none_title">لا توجد ملفات PDF هنا</string>
+    <string name="import_none_desc">لا يوجد أي منها في هذا المجلد ولا في المجلدات التي بداخله.</string>
+    <string name="import_other_folder">اختيار مجلد آخر</string>
+    <string name="import_copying">جارٍ نسخ ملفات PDF</string>
+    <string name="import_done">تم استيراد ملفات PDF</string>
+    <string name="import_nothing_new">كانت كلها لديك بالفعل</string>
+    <string name="import_incomplete">لم يتم استيراد بعض ملفات PDF</string>
+    <string name="import_report_imported">تم استيرادها</string>
+    <string name="import_report_already_there">موجودة في المكتبة</string>
+    <string name="import_report_unreadable">تالفة أو محمية أو يتعذّر الوصول إليها</string>
+    <string name="import_report_without_space">لا توجد مساحة كافية</string>
+</resources>

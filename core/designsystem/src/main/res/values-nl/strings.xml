@@ -40,4 +40,8 @@
     <string name="backup">Back-up</string>
     <string name="backup_desc">Bewaar uw bibliotheek en haal die terug</string>
     <string name="restore_backup">Een back-up terugzetten</string>
+    <string name="import_pdfs">Pdf\'s importeren</string>
+    <string name="select_all">Alles selecteren</string>
+    <string name="select_none">Niets selecteren</string>
+    <string name="done">Klaar</string>
 </resources>

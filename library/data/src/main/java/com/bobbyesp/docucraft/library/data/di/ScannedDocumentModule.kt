@@ -12,6 +12,7 @@ import com.bobbyesp.docucraft.library.data.backup.SafBackupFolders
 import com.bobbyesp.docucraft.library.data.backup.WorkManagerAutomaticBackupSchedule
 import com.bobbyesp.docucraft.library.data.backup.ZipBackupArchive
 import com.bobbyesp.docucraft.library.data.db.DocumentsDatabase
+import com.bobbyesp.docucraft.library.data.importing.SafDeviceDocuments
 import com.bobbyesp.docucraft.library.data.indexing.WorkManagerDocumentIndexQueue
 import com.bobbyesp.docucraft.library.data.maintenance.WorkManagerLibraryMaintenance
 import com.bobbyesp.docucraft.library.data.repository.DocumentActivityRepositoryImpl
@@ -44,6 +45,8 @@ import com.bobbyesp.docucraft.library.domain.backup.ReadLibraryUseCase
 import com.bobbyesp.docucraft.library.domain.backup.RestoreBackupUseCase
 import com.bobbyesp.docucraft.library.domain.backup.RunAutomaticBackupUseCase
 import com.bobbyesp.docucraft.library.domain.backup.SetAutomaticBackupUseCase
+import com.bobbyesp.docucraft.library.domain.importing.DeviceDocuments
+import com.bobbyesp.docucraft.library.domain.importing.ImportDocumentsUseCase
 import com.bobbyesp.docucraft.library.domain.indexing.DocumentIndexQueue
 import com.bobbyesp.docucraft.library.domain.maintenance.LibraryMaintenance
 import com.bobbyesp.docucraft.library.domain.repository.DocumentActivityRepository
@@ -166,6 +169,15 @@ val documentScannerDataModule = module {
             linked = get(),
             storage = get(),
             access = get(),
+            indexQueue = get(),
+            settings = get(),
+        )
+    }
+    single<DeviceDocuments> { SafDeviceDocuments(context = androidContext()) }
+    factory {
+        ImportDocumentsUseCase(
+            storage = get(),
+            documents = get(),
             indexQueue = get(),
             settings = get(),
         )

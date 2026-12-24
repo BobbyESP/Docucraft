@@ -19,6 +19,7 @@ import com.bobbyesp.docucraft.feature.backup.di.backupModule
 import com.bobbyesp.docucraft.feature.bin.di.binViewModels
 import com.bobbyesp.docucraft.feature.documentactions.di.documentActionsViewModels
 import com.bobbyesp.docucraft.feature.home.di.homeViewModels
+import com.bobbyesp.docucraft.feature.importing.di.importModule
 import com.bobbyesp.docucraft.feature.organization.di.organizationViewModels
 import com.bobbyesp.docucraft.feature.pdfviewer.di.pdfViewerModule
 import com.bobbyesp.docucraft.feature.scan.di.scanReviewViewModels
@@ -57,6 +58,7 @@ internal val appModules =
         organizationViewModels,
         binViewModels,
         backupModule,
+        importModule,
         scanReviewViewModels,
         widgetsModule,
         pdfViewerModule,

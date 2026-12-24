@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="done">हो गया</string>
     <string name="yes">हाँ</string>
     <string name="no">नहीं</string>
     <string name="none">कुछ नहीं</string>
-    <string name="no_file_picker">इस डिवाइस पर फ़ाइल चुनने के लिए कोई ऐप नहीं है</string>
     <string name="backup_by_hand">खुद से</string>
     <string name="backup_now">अभी बैकअप लें</string>
     <string name="backup_now_desc">अपनी पसंद की जगह पर कॉपी सहेजें</string>
@@ -30,7 +28,6 @@
     <string name="backup_writing">दस्तावेज़ सहेजे जा रहे हैं</string>
     <string name="backup_verifying">बैकअप जाँचा जा रहा है</string>
     <string name="backup_restoring">दस्तावेज़ वापस लाए जा रहे हैं</string>
-    <string name="progress_of">%2$d में से %1$d</string>
     <string name="backup_created">बैकअप लिया और जाँचा गया</string>
     <string name="backup_created_without_files">बैकअप लिया गया। जिन दस्तावेज़ों की फ़ाइल पहले से नहीं थी: %1$d</string>
     <string name="backup_failed">बैकअप नहीं लिया जा सका</string>

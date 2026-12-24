@@ -23,6 +23,7 @@ data class AnalyticsEvent(val type: String, val extras: List<Param> = emptyList(
         const val BACKUP_FINISHED = "backup_finished"
         const val RESTORE_FINISHED = "restore_finished"
         const val AUTOMATIC_BACKUP_CHANGED = "automatic_backup_changed"
+        const val DOCUMENTS_IMPORTED = "documents_imported"
     }
 
     /**

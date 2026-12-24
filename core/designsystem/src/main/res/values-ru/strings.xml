@@ -40,4 +40,8 @@
     <string name="backup">Резервная копия</string>
     <string name="backup_desc">Сохраните библиотеку, чтобы её можно было вернуть</string>
     <string name="restore_backup">Восстановить копию</string>
+    <string name="import_pdfs">Импорт PDF</string>
+    <string name="select_all">Выбрать все</string>
+    <string name="select_none">Снять выбор</string>
+    <string name="done">Готово</string>
 </resources>

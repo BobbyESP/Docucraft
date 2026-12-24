@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="import_files">Выбрать файлы</string>
+    <string name="import_files_desc">Один или несколько, из любого места на устройстве</string>
+    <string name="import_folder">Искать в папке</string>
+    <string name="import_folder_desc">Находит PDF в ней и во вложенных папках</string>
+    <string name="import_note">PDF копируются в Docucraft. Оригиналы остаются на месте.</string>
+    <string name="import_note_limits">Android не позволяет приложению искать во всём хранилище или в самой папке Download. Для файлов оттуда используйте «Выбрать файлы».</string>
+    <string name="import_folder_unreadable">Не удалось прочитать эту папку. Выберите её снова или возьмите другую.</string>
+    <string name="import_found">Найдено PDF: %1$d</string>
+    <string name="import_stop_searching">Остановить</string>
+    <string name="import_action">Импортировать (%1$d)</string>
+    <string name="import_none_title">Здесь нет PDF</string>
+    <string name="import_none_desc">Их нет ни в этой папке, ни во вложенных.</string>
+    <string name="import_other_folder">Выбрать другую папку</string>
+    <string name="import_copying">Копирование PDF</string>
+    <string name="import_done">PDF импортированы</string>
+    <string name="import_nothing_new">Все они у вас уже были</string>
+    <string name="import_incomplete">Некоторые PDF не импортированы</string>
+    <string name="import_report_imported">Импортировано</string>
+    <string name="import_report_already_there">Уже в библиотеке</string>
+    <string name="import_report_unreadable">Повреждены, защищены или недоступны</string>
+    <string name="import_report_without_space">Недостаточно места</string>
+</resources>

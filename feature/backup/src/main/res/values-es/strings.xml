@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="done">Hecho</string>
     <string name="yes">Sí</string>
     <string name="no">No</string>
     <string name="none">Nada</string>
-    <string name="no_file_picker">Este dispositivo no tiene ninguna aplicación para elegir archivos</string>
     <string name="backup_by_hand">Manual</string>
     <string name="backup_now">Hacer una copia ahora</string>
     <string name="backup_now_desc">Guarda una copia donde elijas</string>
@@ -30,7 +28,6 @@
     <string name="backup_writing">Guardando documentos</string>
     <string name="backup_verifying">Comprobando la copia</string>
     <string name="backup_restoring">Restaurando documentos</string>
-    <string name="progress_of">%1$d de %2$d</string>
     <string name="backup_created">Copia hecha y comprobada</string>
     <string name="backup_created_without_files">Copia hecha. Documentos a los que ya les faltaba el archivo: %1$d</string>
     <string name="backup_failed">No se pudo hacer la copia</string>

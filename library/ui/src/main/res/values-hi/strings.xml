@@ -43,4 +43,6 @@
     <string name="icon_heart">दिल</string>
     <string name="icon_star">तारा</string>
     <string name="doc_file_not_found">फ़ाइल नहीं मिली</string>
+    <string name="no_file_picker">इस डिवाइस पर फ़ाइल चुनने के लिए कोई ऐप नहीं है</string>
+    <string name="progress_of">%2$d में से %1$d</string>
 </resources>

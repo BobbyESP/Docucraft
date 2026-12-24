@@ -43,4 +43,6 @@
     <string name="icon_heart">Cœur</string>
     <string name="icon_star">Étoile</string>
     <string name="doc_file_not_found">Fichier introuvable</string>
+    <string name="no_file_picker">Cet appareil n\'a aucune application pour choisir des fichiers</string>
+    <string name="progress_of">%1$d sur %2$d</string>
 </resources>

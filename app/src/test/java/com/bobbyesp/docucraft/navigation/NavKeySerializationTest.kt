@@ -11,6 +11,7 @@ import com.bobbyesp.docucraft.core.navigation.keys.DeleteDocument
 import com.bobbyesp.docucraft.core.navigation.keys.DocumentActions
 import com.bobbyesp.docucraft.core.navigation.keys.DocumentViewerSettings
 import com.bobbyesp.docucraft.core.navigation.keys.EditDocument
+import com.bobbyesp.docucraft.core.navigation.keys.ImportDocuments
 import com.bobbyesp.docucraft.core.navigation.keys.PdfViewer
 import com.bobbyesp.docucraft.core.navigation.keys.RestoreBackup
 import com.bobbyesp.docucraft.core.navigation.keys.RestoreConflict
@@ -110,6 +111,8 @@ class NavKeySerializationTest {
                 RestoreBackup,
                 RestoreConflicts,
                 RestoreConflict(documentUuid = "uuid"),
+                ImportDocuments(),
+                ImportDocuments(folderUuid = "uuid"),
                 AboutSettings,
             )
     }

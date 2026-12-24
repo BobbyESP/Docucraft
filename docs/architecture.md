@@ -11,7 +11,7 @@ each subsystem has its own document, listed in the [index](README.md).
 
 ```
 :app  the shell ─────────────┬──> :feature:home, :search, :organization, :bin, :scan,
-  │                          │      :document-actions, :pdfviewer, :settings, :backup, :widgets
+  │                          │      :document-actions, :pdfviewer, :settings, :backup, :importing, :widgets
   │                          │        (never another feature)
   │                          ├──> :library:ui ──> :library:domain   (plain Kotlin)
   │                          ├──> :library:data ──> :library:domain, :core:data

@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="done">完了</string>
     <string name="yes">はい</string>
     <string name="no">いいえ</string>
     <string name="none">なし</string>
-    <string name="no_file_picker">このデバイスにはファイルを選択できるアプリがありません</string>
     <string name="backup_by_hand">手動</string>
     <string name="backup_now">今すぐバックアップ</string>
     <string name="backup_now_desc">選んだ場所にコピーを保存します</string>
@@ -30,7 +28,6 @@
     <string name="backup_writing">ドキュメントを保存しています</string>
     <string name="backup_verifying">バックアップを確認しています</string>
     <string name="backup_restoring">ドキュメントを復元しています</string>
-    <string name="progress_of">%1$d / %2$d</string>
     <string name="backup_created">バックアップを作成し、確認しました</string>
     <string name="backup_created_without_files">バックアップを作成しました。ファイルがすでになかったドキュメント: %1$d</string>
     <string name="backup_failed">バックアップを作成できませんでした</string>

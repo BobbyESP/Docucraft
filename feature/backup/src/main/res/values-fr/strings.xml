@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="done">OK</string>
     <string name="yes">Oui</string>
     <string name="no">Non</string>
     <string name="none">Rien</string>
-    <string name="no_file_picker">Cet appareil n\'a aucune application pour choisir des fichiers</string>
     <string name="backup_by_hand">Manuelle</string>
     <string name="backup_now">Sauvegarder maintenant</string>
     <string name="backup_now_desc">Enregistrez une copie à l\'endroit de votre choix</string>
@@ -30,7 +28,6 @@
     <string name="backup_writing">Enregistrement des documents</string>
     <string name="backup_verifying">Vérification de la sauvegarde</string>
     <string name="backup_restoring">Restauration des documents</string>
-    <string name="progress_of">%1$d sur %2$d</string>
     <string name="backup_created">Sauvegarde effectuée et vérifiée</string>
     <string name="backup_created_without_files">Sauvegarde effectuée. Documents dont le fichier manquait déjà : %1$d</string>
     <string name="backup_failed">La sauvegarde a échoué</string>

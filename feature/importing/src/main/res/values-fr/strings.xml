@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="import_files">Choisir des fichiers</string>
+    <string name="import_files_desc">Un ou plusieurs, de n\'importe où sur l\'appareil</string>
+    <string name="import_folder">Chercher dans un dossier</string>
+    <string name="import_folder_desc">Trouve les PDF de ce dossier et des dossiers qu\'il contient</string>
+    <string name="import_note">Les PDF sont copiés dans Docucraft. Les originaux restent à leur place.</string>
+    <string name="import_note_limits">Android n\'autorise pas une application à parcourir tout le stockage ni le dossier Download lui-même. Pour ce qui s\'y trouve, utilisez Choisir des fichiers.</string>
+    <string name="import_folder_unreadable">Impossible de lire ce dossier. Choisissez-le à nouveau ou prenez-en un autre.</string>
+    <string name="import_found">PDF trouvés : %1$d</string>
+    <string name="import_stop_searching">Arrêter</string>
+    <string name="import_action">Importer (%1$d)</string>
+    <string name="import_none_title">Aucun PDF ici</string>
+    <string name="import_none_desc">Il n\'y en a aucun dans ce dossier ni dans ceux qu\'il contient.</string>
+    <string name="import_other_folder">Choisir un autre dossier</string>
+    <string name="import_copying">Copie des PDF</string>
+    <string name="import_done">PDF importés</string>
+    <string name="import_nothing_new">Vous les aviez déjà tous</string>
+    <string name="import_incomplete">Certains PDF n\'ont pas été importés</string>
+    <string name="import_report_imported">Importés</string>
+    <string name="import_report_already_there">Déjà dans la bibliothèque</string>
+    <string name="import_report_unreadable">Endommagés, protégés ou inaccessibles</string>
+    <string name="import_report_without_space">Espace insuffisant</string>
+</resources>

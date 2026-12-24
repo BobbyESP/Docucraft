@@ -22,6 +22,7 @@ import com.bobbyesp.docucraft.core.navigation.keys.DocumentActions
 import com.bobbyesp.docucraft.core.navigation.keys.FolderActions
 import com.bobbyesp.docucraft.core.navigation.keys.FolderContents
 import com.bobbyesp.docucraft.core.navigation.keys.FolderEditor
+import com.bobbyesp.docucraft.core.navigation.keys.ImportDocuments
 import com.bobbyesp.docucraft.core.navigation.keys.MoveToFolder
 import com.bobbyesp.docucraft.core.navigation.keys.PdfViewer
 import com.bobbyesp.docucraft.core.navigation.overlay.LocalOverlayContext
@@ -63,6 +64,7 @@ fun EntryProviderScope<NavKey>.foldersSection(navigator: Navigator, selectedDocu
                     onOpenFolder = { uuid -> navigator.goTo(FolderContents(uuid)) },
                     onOpenFolderActions = { uuid -> navigator.goTo(FolderActions(uuid)) },
                     onCreateFolder = { navigator.goTo(FolderEditor(parentUuid = key.folderUuid)) },
+                    onImport = { navigator.goTo(ImportDocuments(key.folderUuid)) },
                     onOpenBin = { navigator.goTo(Bin) },
                     onFolderGone = { navigator.removeDestination(key) },
                 ),

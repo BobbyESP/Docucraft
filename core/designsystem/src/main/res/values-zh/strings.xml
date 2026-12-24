@@ -40,4 +40,8 @@
     <string name="backup">备份</string>
     <string name="backup_desc">保存您的文档库，以便日后恢复</string>
     <string name="restore_backup">恢复备份</string>
+    <string name="import_pdfs">导入 PDF</string>
+    <string name="select_all">全选</string>
+    <string name="select_none">取消全选</string>
+    <string name="done">完成</string>
 </resources>

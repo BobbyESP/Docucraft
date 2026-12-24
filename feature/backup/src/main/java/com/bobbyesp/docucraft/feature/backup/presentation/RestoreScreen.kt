@@ -42,6 +42,11 @@ import com.bobbyesp.docucraft.core.designsystem.theme.DocucraftTheme
 import com.bobbyesp.docucraft.feature.backup.R
 import com.bobbyesp.docucraft.library.domain.backup.ConflictChoice
 import com.bobbyesp.docucraft.library.domain.backup.RestoreReport
+import com.bobbyesp.docucraft.library.ui.work.FactsSection
+import com.bobbyesp.docucraft.library.ui.work.FloatingAction
+import com.bobbyesp.docucraft.library.ui.work.NoticeCard
+import com.bobbyesp.docucraft.library.ui.work.ProgressCard
+import com.bobbyesp.docucraft.library.ui.work.WorkScaffold
 
 /** Choosing a backup, what it would change, and how restoring it goes. */
 @Composable
@@ -58,7 +63,7 @@ fun RestoreScreen(
 
     // Each step starts at its top, with the app bar as it is there.
     key(stage::class) {
-        BackupScaffold(
+        WorkScaffold(
             title = stringResource(DesignsystemR.string.restore_backup),
             subtitle =
                 state.deciding?.let {
@@ -81,7 +86,7 @@ fun RestoreScreen(
                         )
                     is RestoreStage.Finished ->
                         FloatingAction(
-                            text = stringResource(R.string.done),
+                            text = stringResource(DesignsystemR.string.done),
                             icon = Icons.Rounded.Check,
                             onClick = onDone,
                             hazeState = hazeState,
@@ -97,7 +102,9 @@ fun RestoreScreen(
                 is RestoreStage.Restoring ->
                     item(key = "progress", contentType = "progress") {
                         ProgressCard(
-                            progress = stage.progress,
+                            title = stringResource(stage.progress.step.label),
+                            done = stage.progress.done,
+                            total = stage.progress.total,
                             onCancel = { onIntent(RestoreIntent.Cancel) },
                             modifier = groupModifier,
                         )
@@ -338,20 +345,6 @@ private fun LazyListScope.finished(report: RestoreReport) {
 }
 
 private const val MaxNames = 20
-
-/** Rows that only say something, each a name and what it amounts to. */
-@Composable
-internal fun FactsSection(
-    title: String,
-    facts: List<Pair<String, String>>,
-    modifier: Modifier = Modifier,
-) {
-    if (facts.isEmpty()) return
-
-    SettingsCategory(title = title, modifier = modifier.settingsContentWidth()) {
-        facts.forEachIndexed { index, (name, value) -> Fact(name, value, index, facts.size) }
-    }
-}
 
 @Composable
 private fun RestoreProblem.message(): String =

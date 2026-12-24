@@ -40,4 +40,8 @@
     <string name="backup">बैकअप</string>
     <string name="backup_desc">अपनी लाइब्रेरी सहेजें और वापस पाएं</string>
     <string name="restore_backup">बैकअप वापस लाएं</string>
+    <string name="import_pdfs">PDF इंपोर्ट करें</string>
+    <string name="select_all">सभी चुनें</string>
+    <string name="select_none">कोई न चुनें</string>
+    <string name="done">हो गया</string>
 </resources>

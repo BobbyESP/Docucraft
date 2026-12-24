@@ -16,6 +16,7 @@ rules for working on the code are in [`AGENTS.md`](../AGENTS.md), and history is
 | [navigation.md](navigation.md) | One back stack, scenes (overlays, list-detail), modal destinations, requests from outside the UI | Adding a destination, a sheet or a dialog, or a way into the app |
 | [scanning.md](scanning.md) | The scanning contract, ML Kit, process death, saving and reviewing a scan, Recents, search, reading the text of pages | Touching the scanner, the save path, Recents, search or the background text reading |
 | [database.md](database.md) | The catalogue's tables and rules, migrations, the bin, upkeep and reconciliation, decisions DB1 to DB11 | Changing a table, a query, a migration, the bin or the upkeep |
+| [importing.md](importing.md) | Bringing PDFs of the device into the library, by picking files or searching a folder | Changing where documents come from or what an import does |
 | [backup.md](backup.md) | The backup file and its format, restoring and settling differences, the automatic backup | Changing the format, what a restoration does or the automatic backup |
 | [organization.md](organization.md) | Folders, tags and favorites, the palette, Home's sections, the destinations that organize the library | Adding a way to organize documents, a palette color or an icon |
 | [pdf-engine.md](pdf-engine.md) | `:composepdf`: rendering, layout, gestures, extension points, reading position | Changing the engine or plugging something into it |

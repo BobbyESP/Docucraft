@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="done">تم</string>
     <string name="yes">نعم</string>
     <string name="no">لا</string>
     <string name="none">لا شيء</string>
-    <string name="no_file_picker">لا يوجد على هذا الجهاز تطبيق لاختيار الملفات</string>
     <string name="backup_by_hand">يدويًا</string>
     <string name="backup_now">إنشاء نسخة الآن</string>
     <string name="backup_now_desc">احفظ نسخة في المكان الذي تختاره</string>
@@ -30,7 +28,6 @@
     <string name="backup_writing">جارٍ حفظ المستندات</string>
     <string name="backup_verifying">جارٍ التحقق من النسخة</string>
     <string name="backup_restoring">جارٍ استعادة المستندات</string>
-    <string name="progress_of">%1$d من %2$d</string>
     <string name="backup_created">أُنشئت النسخة وتم التحقق منها</string>
     <string name="backup_created_without_files">أُنشئت النسخة. عدد المستندات التي كان ملفها مفقودًا: %1$d</string>
     <string name="backup_failed">تعذّر إنشاء النسخة الاحتياطية</string>

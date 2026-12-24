@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="import_files">파일 선택</string>
+    <string name="import_files_desc">기기 어디서든 하나 또는 여러 개</string>
+    <string name="import_folder">폴더에서 찾기</string>
+    <string name="import_folder_desc">폴더와 그 안의 폴더에 있는 PDF를 찾습니다</string>
+    <string name="import_note">PDF는 Docucraft에 복사되며 원본은 그대로 유지됩니다.</string>
+    <string name="import_note_limits">Android에서는 앱이 전체 저장공간이나 Download 폴더 자체를 검색할 수 없습니다. 그곳의 파일은 파일 선택을 사용하세요.</string>
+    <string name="import_folder_unreadable">이 폴더를 읽을 수 없습니다. 다시 선택하거나 다른 폴더를 선택하세요.</string>
+    <string name="import_found">찾은 PDF: %1$d</string>
+    <string name="import_stop_searching">중지</string>
+    <string name="import_action">가져오기 (%1$d)</string>
+    <string name="import_none_title">PDF가 없습니다</string>
+    <string name="import_none_desc">이 폴더와 그 안의 폴더에 PDF가 없습니다.</string>
+    <string name="import_other_folder">다른 폴더 선택</string>
+    <string name="import_copying">PDF 복사 중</string>
+    <string name="import_done">PDF를 가져왔습니다</string>
+    <string name="import_nothing_new">모두 이미 있습니다</string>
+    <string name="import_incomplete">일부 PDF를 가져오지 못했습니다</string>
+    <string name="import_report_imported">가져옴</string>
+    <string name="import_report_already_there">이미 라이브러리에 있음</string>
+    <string name="import_report_unreadable">손상, 보호 또는 접근 불가</string>
+    <string name="import_report_without_space">공간 부족</string>
+</resources>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="import_files">Bestanden kiezen</string>
+    <string name="import_files_desc">Een of meer, van overal op het apparaat</string>
+    <string name="import_folder">Een map doorzoeken</string>
+    <string name="import_folder_desc">Vindt de pdf\'s in de map en in de mappen daarin</string>
+    <string name="import_note">De pdf\'s worden naar Docucraft gekopieerd. De originelen blijven waar ze zijn.</string>
+    <string name="import_note_limits">Android laat een app niet de hele opslag of de map Download zelf doorzoeken. Gebruik daarvoor Bestanden kiezen.</string>
+    <string name="import_folder_unreadable">Die map kan niet worden gelezen. Kies hem opnieuw of neem een andere.</string>
+    <string name="import_found">Pdf\'s gevonden: %1$d</string>
+    <string name="import_stop_searching">Stoppen</string>
+    <string name="import_action">Importeren (%1$d)</string>
+    <string name="import_none_title">Geen pdf\'s hier</string>
+    <string name="import_none_desc">Er zijn er geen in die map of in de mappen daarin.</string>
+    <string name="import_other_folder">Andere map kiezen</string>
+    <string name="import_copying">Pdf\'s kopiëren</string>
+    <string name="import_done">Pdf\'s geïmporteerd</string>
+    <string name="import_nothing_new">Je had ze allemaal al</string>
+    <string name="import_incomplete">Sommige pdf\'s zijn niet geïmporteerd</string>
+    <string name="import_report_imported">Geïmporteerd</string>
+    <string name="import_report_already_there">Al in de bibliotheek</string>
+    <string name="import_report_unreadable">Beschadigd, beveiligd of onbereikbaar</string>
+    <string name="import_report_without_space">Niet genoeg ruimte</string>
+</resources>

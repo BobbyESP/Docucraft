@@ -40,4 +40,8 @@
     <string name="backup">Sicherung</string>
     <string name="backup_desc">Bibliothek sichern und wiederherstellen</string>
     <string name="restore_backup">Sicherung wiederherstellen</string>
+    <string name="import_pdfs">PDFs importieren</string>
+    <string name="select_all">Alle auswählen</string>
+    <string name="select_none">Nichts auswählen</string>
+    <string name="done">Fertig</string>
 </resources>
