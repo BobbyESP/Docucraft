@@ -27,6 +27,7 @@ import com.bobbyesp.docucraft.feature.widgets.di.widgetsModule
 import com.bobbyesp.docucraft.feature.widgets.domain.KeepWidgetsCurrentUseCase
 import com.bobbyesp.docucraft.library.data.di.documentScannerDataModule
 import com.bobbyesp.docucraft.library.data.di.scannedDocumentsDatabaseModule
+import com.bobbyesp.docucraft.library.domain.backup.SetAutomaticBackupUseCase
 import com.bobbyesp.docucraft.library.domain.maintenance.LibraryMaintenance
 import com.bobbyesp.docucraft.library.domain.usecase.ResumeTextIndexingUseCase
 import kotlinx.coroutines.CoroutineScope
@@ -87,6 +88,11 @@ class App : Application(), ImageLoaderFactory, Configuration.Provider {
 
         // Runs the daily upkeep in the background, so it never delays startup.
         runCatching { get<LibraryMaintenance>().schedule() }
+
+        // Keeps the automatic backup's turns, where the user has it on.
+        get<CoroutineScope>(named("AppMainSupervisedScope")).launch {
+            runCatching { get<SetAutomaticBackupUseCase>().resume() }
+        }
 
         // Redraws the home-screen widgets whenever the library they show changes, for as long as
         // the process lives.

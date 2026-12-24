@@ -3,9 +3,13 @@
  */
 package com.bobbyesp.docucraft.library.testing
 
+import com.bobbyesp.docucraft.library.domain.backup.AutomaticBackup
+import com.bobbyesp.docucraft.library.domain.backup.AutomaticBackupSchedule
+import com.bobbyesp.docucraft.library.domain.backup.AutomaticBackupStore
 import com.bobbyesp.docucraft.library.domain.backup.BackupArchive
 import com.bobbyesp.docucraft.library.domain.backup.BackupCatalogue
 import com.bobbyesp.docucraft.library.domain.backup.BackupEntry
+import com.bobbyesp.docucraft.library.domain.backup.BackupFolders
 import com.bobbyesp.docucraft.library.domain.backup.BackupWriter
 import com.bobbyesp.docucraft.library.domain.backup.DocumentSnapshot
 import com.bobbyesp.docucraft.library.domain.backup.FolderSnapshot
@@ -18,6 +22,7 @@ import com.bobbyesp.scanner.ContentRef
 import java.io.ByteArrayInputStream
 import java.io.IOException
 import java.io.InputStream
+import kotlinx.coroutines.flow.MutableStateFlow
 
 /** A document as a backup describes it, for a test that only cares about some of what it has. */
 fun testSnapshot(
@@ -187,5 +192,71 @@ class FakeBackupArchive(private val storage: FakeDocumentStorage) : BackupArchiv
     override suspend fun delete(archive: ContentRef) {
         archives -= archive
         deleted += archive
+    }
+}
+
+class FakeAutomaticBackupStore(automaticBackup: AutomaticBackup = AutomaticBackup()) :
+    AutomaticBackupStore {
+
+    override val automaticBackup = MutableStateFlow(automaticBackup)
+
+    override suspend fun update(change: (AutomaticBackup) -> AutomaticBackup): AutomaticBackup {
+        automaticBackup.value = change(automaticBackup.value)
+        return automaticBackup.value
+    }
+}
+
+/** Folders whose files are the archives of [archive]. */
+class FakeBackupFolders(private val archive: FakeBackupArchive) : BackupFolders {
+
+    /** The folders the app has access to. */
+    val accessible = mutableSetOf<String>()
+
+    /** The names of the files in every folder. */
+    val names: List<String>
+        get() = archive.archives.keys.map { it.value.substringAfterLast('/') }
+
+    override fun keepAccess(folder: String) {
+        accessible += folder
+    }
+
+    override fun releaseAccess(folder: String) {
+        accessible -= folder
+    }
+
+    override suspend fun isUsable(folder: String): Boolean = folder in accessible
+
+    override suspend fun nameOf(folder: String): String? = folder.substringAfterLast('/')
+
+    override suspend fun createFile(folder: String, name: String): String {
+        val file = "$folder/$name"
+        archive.archives[ContentRef(file)] = mutableListOf()
+        return file
+    }
+
+    override suspend fun rename(file: String, name: String): String {
+        val renamed = file.substringBeforeLast('/') + "/$name"
+        archive.archives.remove(ContentRef(file))?.let {
+            archive.archives[ContentRef(renamed)] = it
+        }
+        return renamed
+    }
+
+    override suspend fun exists(file: String): Boolean = ContentRef(file) in archive.archives
+}
+
+class FakeAutomaticBackupSchedule : AutomaticBackupSchedule {
+    var isScheduled = false
+
+    /** How many times it was given a turn right away. */
+    var turns = 0
+
+    override fun schedule(now: Boolean) {
+        isScheduled = true
+        if (now) turns++
+    }
+
+    override fun cancel() {
+        isScheduled = false
     }
 }

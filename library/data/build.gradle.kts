@@ -4,6 +4,7 @@
 plugins {
     id("docucraft.android.library")
     id("docucraft.android.room")
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -23,6 +24,8 @@ dependencies {
     implementation(libs.bundles.coroutines)
     implementation(libs.bundles.filekit)
     implementation(libs.bundles.koin)
+    implementation(libs.datastore.preferences)
+    implementation(libs.kotlinx.serialization.json)
     implementation(libs.landscapist.coil)
     implementation(libs.work.runtime)
     implementation(project(":composepdf"))

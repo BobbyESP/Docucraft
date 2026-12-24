@@ -3,7 +3,14 @@
  */
 package com.bobbyesp.docucraft.library.data.di
 
+import android.content.Context
 import com.bobbyesp.docucraft.core.data.image.ImageLoaderComponent
+import com.bobbyesp.docucraft.library.data.backup.AndroidArchiveFiles
+import com.bobbyesp.docucraft.library.data.backup.DataStoreAutomaticBackupStore
+import com.bobbyesp.docucraft.library.data.backup.RoomBackupCatalogue
+import com.bobbyesp.docucraft.library.data.backup.SafBackupFolders
+import com.bobbyesp.docucraft.library.data.backup.WorkManagerAutomaticBackupSchedule
+import com.bobbyesp.docucraft.library.data.backup.ZipBackupArchive
 import com.bobbyesp.docucraft.library.data.db.DocumentsDatabase
 import com.bobbyesp.docucraft.library.data.indexing.WorkManagerDocumentIndexQueue
 import com.bobbyesp.docucraft.library.data.maintenance.WorkManagerLibraryMaintenance
@@ -24,6 +31,19 @@ import com.bobbyesp.docucraft.library.data.storage.DocumentStorageImpl
 import com.bobbyesp.docucraft.library.data.thumbnail.CachedDocumentThumbnails
 import com.bobbyesp.docucraft.library.data.thumbnail.DocumentThumbnailComponent
 import com.bobbyesp.docucraft.library.data.work.WorkManagerGateway
+import com.bobbyesp.docucraft.library.domain.backup.AutomaticBackupSchedule
+import com.bobbyesp.docucraft.library.domain.backup.AutomaticBackupStore
+import com.bobbyesp.docucraft.library.domain.backup.BackupArchive
+import com.bobbyesp.docucraft.library.domain.backup.BackupCatalogue
+import com.bobbyesp.docucraft.library.domain.backup.BackupFolders
+import com.bobbyesp.docucraft.library.domain.backup.BackupLock
+import com.bobbyesp.docucraft.library.domain.backup.CompareBackupUseCase
+import com.bobbyesp.docucraft.library.domain.backup.CreateBackupUseCase
+import com.bobbyesp.docucraft.library.domain.backup.OpenBackupUseCase
+import com.bobbyesp.docucraft.library.domain.backup.ReadLibraryUseCase
+import com.bobbyesp.docucraft.library.domain.backup.RestoreBackupUseCase
+import com.bobbyesp.docucraft.library.domain.backup.RunAutomaticBackupUseCase
+import com.bobbyesp.docucraft.library.domain.backup.SetAutomaticBackupUseCase
 import com.bobbyesp.docucraft.library.domain.indexing.DocumentIndexQueue
 import com.bobbyesp.docucraft.library.domain.maintenance.LibraryMaintenance
 import com.bobbyesp.docucraft.library.domain.repository.DocumentActivityRepository
@@ -204,4 +224,57 @@ val documentScannerDataModule = module {
     factory { TagDocumentByNameUseCase(tags = get()) }
     factory { ArrangeHomeSectionsUseCase(tags = get()) }
     factory { ResumeTextIndexingUseCase(pages = get(), queue = get()) }
+
+    single<BackupArchive> { ZipBackupArchive(files = AndroidArchiveFiles(androidContext())) }
+    single<BackupCatalogue> { RoomBackupCatalogue(database = get()) }
+    single<BackupFolders> { SafBackupFolders(context = androidContext()) }
+    single<AutomaticBackupStore> { DataStoreAutomaticBackupStore(dataStore = get()) }
+    single<AutomaticBackupSchedule> {
+        WorkManagerAutomaticBackupSchedule(
+            workManager = get(),
+            runAutomaticBackup = { get() },
+            fallbackScope = get(qualifier = named("AppMainSupervisedScope")),
+        )
+    }
+    single { BackupLock() }
+
+    factory { ReadLibraryUseCase(catalogue = get(), storage = get()) }
+    factory {
+        CreateBackupUseCase(
+            readLibrary = get(),
+            catalogue = get(),
+            archive = get(),
+            settings = get(),
+            lock = get(),
+            appVersion = androidContext().versionName(),
+        )
+    }
+    factory { OpenBackupUseCase(archive = get()) }
+    factory { CompareBackupUseCase(readLibrary = get()) }
+    factory {
+        RestoreBackupUseCase(
+            compare = get(),
+            catalogue = get(),
+            archive = get(),
+            storage = get(),
+            restoreFromBin = get(),
+            indexQueue = get(),
+            settings = get(),
+            lock = get(),
+        )
+    }
+    factory {
+        RunAutomaticBackupUseCase(
+            store = get(),
+            folders = get(),
+            archive = get(),
+            createBackup = get(),
+            readLibrary = get(),
+            settings = get(),
+        )
+    }
+    factory { SetAutomaticBackupUseCase(store = get(), folders = get(), schedule = get()) }
 }
+
+private fun Context.versionName(): String =
+    packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
