@@ -1,3 +1,6 @@
+/*
+ * Copyright (C) 2027  Gabriel Fontán (BobbyESP)
+ */
 dependencyResolutionManagement {
     repositories {
         google()

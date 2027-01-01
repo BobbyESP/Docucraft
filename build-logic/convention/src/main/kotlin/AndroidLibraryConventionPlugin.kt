@@ -1,3 +1,6 @@
+/*
+ * Copyright (C) 2027  Gabriel Fontán (BobbyESP)
+ */
 import com.android.build.api.dsl.LibraryExtension
 import com.android.build.api.variant.DeviceTestBuilder
 import com.android.build.api.variant.HasDeviceTestsBuilder

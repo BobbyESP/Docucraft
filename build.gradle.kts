@@ -21,18 +21,24 @@ plugins {
 allprojects {
     val excludedProjects: List<String> = listOf()
 
+    // build-logic is an included build, whose projects this block does not reach, so the root
+    // project formats its sources too.
+    val isRoot = this == rootProject
+    val ktfmtVersion = rootProject.libs.versions.ktfmt.get()
+
     apply(plugin = rootProject.libs.plugins.spotless.get().pluginId)
     configure<SpotlessExtension> {
         if (project.path !in excludedProjects) {
             kotlin {
-                ktfmt().kotlinlangStyle()
-                target("src/**/*.kt")
+                ktfmt(ktfmtVersion).kotlinlangStyle()
+                target(if (isRoot) "build-logic/*/src/**/*.kt" else "src/**/*.kt")
                 targetExclude("${layout.buildDirectory}/**/*.kt")
                 licenseHeaderFile(rootProject.file("spotless/copyright.txt"))
             }
             kotlinGradle {
-                ktfmt().kotlinlangStyle()
-                target("*.kts")
+                ktfmt(ktfmtVersion).kotlinlangStyle()
+                if (isRoot) target("*.kts", "build-logic/*.kts", "build-logic/*/*.kts")
+                else target("*.kts")
                 targetExclude("${layout.buildDirectory}/**/*.kts")
                 licenseHeaderFile(rootProject.file("spotless/copyright.txt"), "(^(?![\\/ ]\\*).*$)")
                 toggleOffOn()
