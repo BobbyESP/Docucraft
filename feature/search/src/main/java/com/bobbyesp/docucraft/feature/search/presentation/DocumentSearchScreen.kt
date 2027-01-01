@@ -30,8 +30,11 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Clear
@@ -51,8 +54,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -186,7 +191,7 @@ fun DocumentSearchContent(
             }
 
             SearchField(
-                query = uiState.query,
+                initialQuery = uiState.query,
                 onQueryChange = onQueryChange,
                 onClearQuery = onClearQuery,
                 onBack = onBack,
@@ -207,9 +212,15 @@ private enum class SearchPage {
     Results,
 }
 
+/**
+ * The field owns the text while it is typed and reports each change, because the query is searched
+ * and saved by the ViewModel.
+ *
+ * @param initialQuery the query the field starts with, which the ViewModel restores
+ */
 @Composable
 private fun SearchField(
-    query: String,
+    initialQuery: String,
     onQueryChange: (String) -> Unit,
     onClearQuery: () -> Unit,
     onBack: () -> Unit,
@@ -219,6 +230,11 @@ private fun SearchField(
     val focusManager = LocalFocusManager.current
     val focusRequester = remember { FocusRequester() }
     val motionScheme = MaterialTheme.motionScheme
+    val field = rememberTextFieldState(initialQuery)
+    val currentOnQueryChange by rememberUpdatedState(onQueryChange)
+    LaunchedEffect(field) {
+        snapshotFlow { field.text.toString() }.collect { currentOnQueryChange(it) }
+    }
     // The frost is the container, so the field's own stays clear to avoid covering it.
     val containerColor = Color.Transparent
 
@@ -234,8 +250,7 @@ private fun SearchField(
     }
 
     TextField(
-        value = query,
-        onValueChange = onQueryChange,
+        state = field,
         modifier =
             modifier
                 .fillMaxWidth()
@@ -266,7 +281,7 @@ private fun SearchField(
         },
         trailingIcon = {
             AnimatedVisibility(
-                visible = query.isNotEmpty(),
+                visible = field.text.isNotEmpty(),
                 enter =
                     fadeIn(motionScheme.fastEffectsSpec()) +
                         scaleIn(motionScheme.fastSpatialSpec()),
@@ -274,7 +289,14 @@ private fun SearchField(
                     fadeOut(motionScheme.fastEffectsSpec()) +
                         scaleOut(motionScheme.fastSpatialSpec()),
             ) {
-                IconButton(onClick = onClearQuery, shapes = IconButtonDefaults.shapes()) {
+                IconButton(
+                    onClick = {
+                        field.clearText()
+                        // Without waiting for the field's report, so the results go with the text.
+                        onClearQuery()
+                    },
+                    shapes = IconButtonDefaults.shapes(),
+                ) {
                     Icon(
                         imageVector = Icons.Rounded.Clear,
                         contentDescription = stringResource(R.string.clear_search),
@@ -282,10 +304,10 @@ private fun SearchField(
                 }
             }
         },
-        singleLine = true,
+        lineLimits = TextFieldLineLimits.SingleLine,
         textStyle = MaterialTheme.typography.bodyLarge,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
+        onKeyboardAction = KeyboardActionHandler { focusManager.clearFocus() },
         shape = SearchBarElement.Shape,
         colors =
             TextFieldDefaults.colors(

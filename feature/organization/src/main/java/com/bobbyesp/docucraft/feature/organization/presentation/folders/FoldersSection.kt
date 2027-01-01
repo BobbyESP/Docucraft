@@ -3,6 +3,7 @@
  */
 package com.bobbyesp.docucraft.feature.organization.presentation.folders
 
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.runtime.Composable
@@ -29,6 +30,7 @@ import com.bobbyesp.docucraft.core.navigation.overlay.LocalOverlayContext
 import com.bobbyesp.docucraft.core.navigation.overlay.OverlayPreference
 import com.bobbyesp.docucraft.core.navigation.overlay.OverlaySceneStrategy
 import com.bobbyesp.docucraft.feature.organization.di.FolderRef
+import com.bobbyesp.docucraft.feature.organization.presentation.OnTextEdited
 import com.bobbyesp.docucraft.library.domain.model.FolderIcon
 import com.bobbyesp.docucraft.library.domain.model.LabelColor
 import com.bobbyesp.docucraft.library.domain.selection.SelectionPlace
@@ -94,7 +96,8 @@ fun EntryProviderScope<NavKey>.foldersSection(
 
         // Held here because it is what has been typed, not what the folder is.
         // rememberSaveable keeps it across process death and a sheet becoming a dialog.
-        var name by rememberSaveable { mutableStateOf(folder?.name.orEmpty()) }
+        val name = rememberTextFieldState(folder?.name.orEmpty())
+        OnTextEdited(name) { viewModel.onSendIntent(FolderIntent.NameEdited) }
         var colorKey by rememberSaveable { mutableStateOf(folder?.color) }
         var iconKey by rememberSaveable { mutableStateOf(folder?.icon) }
 
@@ -104,16 +107,16 @@ fun EntryProviderScope<NavKey>.foldersSection(
             color = LabelColor.of(colorKey),
             icon = FolderIcon.of(iconKey),
             nameError = state.nameError,
-            onNameChange = {
-                name = it
-                viewModel.onSendIntent(FolderIntent.NameEdited)
-            },
             onColorChange = { colorKey = it?.key },
             onIconChange = { iconKey = it.key },
             onDismiss = navigator::goBack,
             onConfirm = {
                 viewModel.onSendIntent(
-                    FolderIntent.Save(name, LabelColor.of(colorKey), FolderIcon.of(iconKey))
+                    FolderIntent.Save(
+                        name.text.toString(),
+                        LabelColor.of(colorKey),
+                        FolderIcon.of(iconKey),
+                    )
                 )
             },
         )

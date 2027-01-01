@@ -20,6 +20,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.maxLengthReject
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material3.Icon
@@ -42,28 +47,26 @@ import com.bobbyesp.docucraft.core.designsystem.R as DesignsystemR
 import com.bobbyesp.docucraft.core.designsystem.theme.DocucraftTheme
 import com.bobbyesp.docucraft.library.ui.R
 
-private const val TITLE_MAX_LENGTH = 60
-
-private const val DESCRIPTION_MAX_LENGTH = 200
-
 /**
  * The two fields the user writes of a document, each with the room it has left. Shared by the
  * overlay that edits a document and the review of a new scan, so that a title is typed the same way
  * in both.
+ *
+ * The caller holds the two texts, and reads them when the user confirms.
  */
 @Composable
 fun EditDocumentDetailsContent(
-    state: EditDocumentUiState,
-    onTitleChange: (String) -> Unit,
-    onDescriptionChange: (String) -> Unit,
+    title: TextFieldState,
+    description: TextFieldState,
     modifier: Modifier = Modifier,
 ) {
+    val state = EditDocumentUiState.of(title.text.toString(), description.text.toString())
+
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         LimitedTextField(
-            value = state.title,
-            onValueChange = onTitleChange,
+            state = title,
             label = stringResource(DesignsystemR.string.title),
-            maxLength = TITLE_MAX_LENGTH,
+            maxLength = EditDocumentUiState.TITLE_MAX_LENGTH,
             isError = state.isTitleError,
             supportingText =
                 if (state.isTitleError) stringResource(R.string.field_too_long) else null,
@@ -71,10 +74,9 @@ fun EditDocumentDetailsContent(
         )
 
         LimitedTextField(
-            value = state.description,
-            onValueChange = onDescriptionChange,
+            state = description,
             label = stringResource(DesignsystemR.string.description),
-            maxLength = DESCRIPTION_MAX_LENGTH,
+            maxLength = EditDocumentUiState.DESCRIPTION_MAX_LENGTH,
             isError = state.isDescriptionError,
             supportingText =
                 if (state.isDescriptionError) stringResource(R.string.field_too_long) else null,
@@ -87,8 +89,7 @@ fun EditDocumentDetailsContent(
 
 @Composable
 private fun LimitedTextField(
-    value: String,
-    onValueChange: (String) -> Unit,
+    state: TextFieldState,
     label: String,
     maxLength: Int,
     modifier: Modifier = Modifier,
@@ -111,8 +112,8 @@ private fun LimitedTextField(
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             TextField(
-                value = value,
-                onValueChange = { if (it.length <= maxLength) onValueChange(it) },
+                state = state,
+                inputTransformation = InputTransformation.maxLengthReject(maxLength),
                 label = {
                     Text(
                         text = label,
@@ -121,8 +122,9 @@ private fun LimitedTextField(
                     )
                 },
                 isError = isError,
-                singleLine = singleLine,
-                minLines = minLines,
+                lineLimits =
+                    if (singleLine) TextFieldLineLimits.SingleLine
+                    else TextFieldLineLimits.MultiLine(minHeightInLines = minLines),
                 colors =
                     TextFieldDefaults.colors(
                         focusedContainerColor = Color.Transparent,
@@ -142,11 +144,11 @@ private fun LimitedTextField(
                 modifier = Modifier.fillMaxWidth(),
                 trailingIcon = {
                     AnimatedVisibility(
-                        visible = value.isNotEmpty(),
+                        visible = state.text.isNotEmpty(),
                         enter = fadeIn() + scaleIn(),
                         exit = fadeOut() + scaleOut(),
                     ) {
-                        IconButton(onClick = { onValueChange("") }) {
+                        IconButton(onClick = { state.clearText() }) {
                             Icon(
                                 imageVector = Icons.Rounded.Clear,
                                 contentDescription = null,
@@ -175,7 +177,7 @@ private fun LimitedTextField(
                     )
                 }
 
-                CharacterCounter(current = value.length, max = maxLength, isError = isError)
+                CharacterCounter(current = state.text.length, max = maxLength, isError = isError)
             }
         }
     }

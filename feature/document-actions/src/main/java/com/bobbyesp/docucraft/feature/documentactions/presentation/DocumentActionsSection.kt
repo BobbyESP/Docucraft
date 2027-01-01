@@ -5,15 +5,14 @@ package com.bobbyesp.docucraft.feature.documentactions.presentation
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -44,7 +43,6 @@ import com.bobbyesp.docucraft.feature.documentactions.presentation.dialogs.Delet
 import com.bobbyesp.docucraft.feature.documentactions.presentation.dialogs.EditDocumentDetailsDialog
 import com.bobbyesp.docucraft.feature.documentactions.presentation.dialogs.EditDocumentDetailsSheet
 import com.bobbyesp.docucraft.library.domain.usecase.BinRetention
-import com.bobbyesp.docucraft.library.ui.details.EditDocumentUiState
 import com.bobbyesp.docucraft.library.ui.organization.ShowMessages
 import com.bobbyesp.docucraft.library.ui.sheet.DocumentActionsContent
 import com.bobbyesp.docucraft.library.ui.sheet.LinkedDocumentActionsContent
@@ -98,32 +96,33 @@ fun EntryProviderScope<NavKey>.documentActionsSection(navigator: Navigator) {
         val state by viewModel.state.collectAsStateWithLifecycle()
         val document = state.document ?: return@entry
 
-        // Held here because it is what has been typed, not what the document is.
-        // rememberSaveable keeps it across process death and a sheet becoming a dialog mid-edit.
-        var title by rememberSaveable(key.documentUuid) { mutableStateOf(document.title.orEmpty()) }
-        var description by
-            rememberSaveable(key.documentUuid) { mutableStateOf(document.description.orEmpty()) }
+        // Held here because it is what has been typed, not what the document is. The state is
+        // saved, so it survives process death and a sheet becoming a dialog mid-edit.
+        val title = rememberTextFieldState(document.title.orEmpty())
+        val description = rememberTextFieldState(document.description.orEmpty())
 
-        val form = EditDocumentUiState.of(title, description)
         val confirm = {
-            viewModel.onSendIntent(DocumentActionsIntent.ConfirmEdit(title, description))
+            viewModel.onSendIntent(
+                DocumentActionsIntent.ConfirmEdit(
+                    title.text.toString(),
+                    description.text.toString(),
+                )
+            )
         }
 
         when (LocalOverlayContext.current.presentation) {
             OverlayPresentation.Sheet ->
                 EditDocumentDetailsSheet(
-                    state = form,
-                    onTitleChange = { title = it },
-                    onDescriptionChange = { description = it },
+                    title = title,
+                    description = description,
                     onPopDialog = navigator::goBack,
                     onConfirmEdit = confirm,
                 )
 
             OverlayPresentation.Dialog ->
                 EditDocumentDetailsDialog(
-                    state = form,
-                    onTitleChange = { title = it },
-                    onDescriptionChange = { description = it },
+                    title = title,
+                    description = description,
                     onDismiss = navigator::goBack,
                     onConfirmEdit = confirm,
                     modifier = Modifier.widthIn(max = DialogMaxWidth),

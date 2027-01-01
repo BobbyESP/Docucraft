@@ -4,8 +4,12 @@
 package com.bobbyesp.docucraft.library.ui.organization
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.maxLengthReject
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -24,8 +28,7 @@ import com.bobbyesp.docucraft.library.ui.R
  */
 @Composable
 fun NameField(
-    value: String,
-    onValueChange: (String) -> Unit,
+    state: TextFieldState,
     label: String,
     error: NameError?,
     takenMessage: String,
@@ -33,11 +36,11 @@ fun NameField(
     modifier: Modifier = Modifier,
 ) {
     OutlinedTextField(
-        value = value,
-        onValueChange = { if (it.length <= NameMaxLength) onValueChange(it) },
+        state = state,
+        inputTransformation = InputTransformation.maxLengthReject(NameMaxLength),
         modifier = modifier.fillMaxWidth(),
         label = { Text(text = label) },
-        singleLine = true,
+        lineLimits = TextFieldLineLimits.SingleLine,
         isError = error != null,
         supportingText =
             error?.let {
@@ -57,7 +60,7 @@ fun NameField(
                 capitalization = KeyboardCapitalization.Sentences,
                 imeAction = ImeAction.Done,
             ),
-        keyboardActions = KeyboardActions(onDone = { onDone() }),
+        onKeyboardAction = KeyboardActionHandler { onDone() },
     )
 }
 

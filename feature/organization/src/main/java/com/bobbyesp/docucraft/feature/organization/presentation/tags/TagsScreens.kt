@@ -20,8 +20,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.maxLengthReject
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Label
@@ -104,8 +108,7 @@ import dev.chrisbanes.haze.rememberHazeState
 @Composable
 fun DocumentTagsForm(
     state: DocumentTagsUiState,
-    query: String,
-    onQueryChange: (String) -> Unit,
+    query: TextFieldState,
     onToggle: (String) -> Unit,
     onAddByName: () -> Unit,
     onDismiss: () -> Unit,
@@ -113,7 +116,8 @@ fun DocumentTagsForm(
     description: String = stringResource(R.string.document_tags_desc),
 ) {
     val hapticFeedback = LocalHapticFeedback.current
-    val wanted = normalizedNameOf(query)
+    val typed = query.text.toString()
+    val wanted = normalizedNameOf(typed)
     val shown =
         remember(state.tags, wanted) {
             if (wanted.isEmpty()) state.tags
@@ -130,18 +134,18 @@ fun DocumentTagsForm(
         dismissText = stringResource(R.string.done),
     ) {
         OutlinedTextField(
-            value = query,
-            onValueChange = { if (it.length <= TagNameMaxLength) onQueryChange(it) },
+            state = query,
+            inputTransformation = InputTransformation.maxLengthReject(TagNameMaxLength),
             modifier = Modifier.fillMaxWidth(),
             label = { Text(text = stringResource(R.string.tag_find_or_create)) },
-            singleLine = true,
+            lineLimits = TextFieldLineLimits.SingleLine,
             shape = MaterialTheme.shapes.large,
             keyboardOptions =
                 KeyboardOptions(
                     capitalization = KeyboardCapitalization.Sentences,
                     imeAction = ImeAction.Done,
                 ),
-            keyboardActions = KeyboardActions(onDone = { if (wanted.isNotEmpty()) onAddByName() }),
+            onKeyboardAction = KeyboardActionHandler { if (wanted.isNotEmpty()) onAddByName() },
         )
 
         FlowRow(
@@ -152,7 +156,7 @@ fun DocumentTagsForm(
                 AssistChip(
                     onClick = onAddByName,
                     label = {
-                        Text(text = stringResource(R.string.tag_create_named, query.trim()))
+                        Text(text = stringResource(R.string.tag_create_named, typed.trim()))
                     },
                     leadingIcon = {
                         Icon(
@@ -487,10 +491,9 @@ private fun TagListItem(
 @Composable
 fun TagEditorForm(
     isNew: Boolean,
-    name: String,
+    name: TextFieldState,
     color: LabelColor?,
     nameError: NameError?,
-    onNameChange: (String) -> Unit,
     onColorChange: (LabelColor?) -> Unit,
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
@@ -504,7 +507,7 @@ fun TagEditorForm(
         modifier = modifier,
         confirmText = stringResource(if (isNew) R.string.create else DesignsystemR.string.save),
         onConfirm = onConfirm,
-        confirmEnabled = name.isNotBlank(),
+        confirmEnabled = name.text.isNotBlank(),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -512,12 +515,11 @@ fun TagEditorForm(
         ) {
             TagDot(color = color, size = 28.dp)
             NameField(
-                value = name,
-                onValueChange = onNameChange,
+                state = name,
                 label = stringResource(DesignsystemR.string.name),
                 error = nameError,
                 takenMessage = stringResource(R.string.tag_name_taken),
-                onDone = { if (name.isNotBlank()) onConfirm() },
+                onDone = { if (name.text.isNotBlank()) onConfirm() },
                 modifier = Modifier.weight(1f),
             )
         }

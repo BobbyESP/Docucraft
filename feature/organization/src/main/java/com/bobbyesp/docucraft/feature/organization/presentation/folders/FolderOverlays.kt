@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.DriveFileMove
@@ -69,11 +70,10 @@ import com.bobbyesp.docucraft.library.ui.organization.folderSummary
 @Composable
 fun FolderEditorForm(
     isNew: Boolean,
-    name: String,
+    name: TextFieldState,
     color: LabelColor?,
     icon: FolderIcon,
     nameError: NameError?,
-    onNameChange: (String) -> Unit,
     onColorChange: (LabelColor?) -> Unit,
     onIconChange: (FolderIcon) -> Unit,
     onDismiss: () -> Unit,
@@ -88,7 +88,7 @@ fun FolderEditorForm(
         modifier = modifier,
         confirmText = stringResource(if (isNew) R.string.create else DesignsystemR.string.save),
         onConfirm = onConfirm,
-        confirmEnabled = name.isNotBlank(),
+        confirmEnabled = name.text.isNotBlank(),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -96,12 +96,11 @@ fun FolderEditorForm(
         ) {
             FolderBadge(icon = icon, color = color, size = 56.dp)
             NameField(
-                value = name,
-                onValueChange = onNameChange,
+                state = name,
                 label = stringResource(DesignsystemR.string.name),
                 error = nameError,
                 takenMessage = stringResource(R.string.folder_name_taken),
-                onDone = { if (name.isNotBlank()) onConfirm() },
+                onDone = { if (name.text.isNotBlank()) onConfirm() },
                 modifier = Modifier.weight(1f),
             )
         }

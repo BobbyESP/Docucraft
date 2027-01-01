@@ -98,6 +98,10 @@ details of a document use `TextField` on a tonal surface with transparent contai
 and the search field is a `TextField` whose container is transparent because the frost is behind it.
 The viewer's find bar draws a `BasicTextField`.
 
+All of them take a `TextFieldState`, and a limit or a filter is an `InputTransformation`. Whoever
+holds the state reads it when the user confirms, or reports it with `snapshotFlow` where a ViewModel
+follows the text as it is typed, as search does.
+
 Some destinations render their sheet and dialog branches by hand, with `OverlaySheetSkeleton` and
 `AlertDialog` chosen by `LocalOverlayContext.current.presentation` (document actions, saving a
 copy, going to a page). `OverlayForm` does the same once, and is the one to use for a new overlay.

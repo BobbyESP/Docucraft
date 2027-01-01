@@ -11,8 +11,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.delete
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -23,11 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -35,7 +36,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
@@ -61,11 +61,8 @@ fun EntryProviderScope<NavKey>.goToPageSection(navigator: Navigator) {
         val requests: ViewerPageRequests = koinInject()
         val initial = (key.currentPage + 1).toString()
         // Holds what has been typed, not what the document is, and is saved so a rotation keeps it.
-        var input by
-            rememberSaveable(stateSaver = TextFieldValue.Saver) {
-                mutableStateOf(TextFieldValue(initial, selection = TextRange(0, initial.length)))
-            }
-        val page = input.text.toIntOrNull()?.takeIf { it in 1..key.pageCount }
+        val input = rememberTextFieldState(initial, initialSelection = TextRange(0, initial.length))
+        val page = input.text.toString().toIntOrNull()?.takeIf { it in 1..key.pageCount }
         val confirm = {
             if (page != null) {
                 requests.request(key.document, page - 1)
@@ -75,10 +72,7 @@ fun EntryProviderScope<NavKey>.goToPageSection(navigator: Navigator) {
 
         val field: @Composable (Modifier) -> Unit = { modifier ->
             PageNumberField(
-                value = input,
-                onValueChange = { value ->
-                    input = value.copy(text = value.text.filter(Char::isDigit).take(MaxDigits))
-                },
+                state = input,
                 pageCount = key.pageCount,
                 isValid = page != null || input.text.isEmpty(),
                 onGo = confirm,
@@ -159,8 +153,7 @@ private fun GoToPageSheet(
 
 @Composable
 private fun PageNumberField(
-    value: TextFieldValue,
-    onValueChange: (TextFieldValue) -> Unit,
+    state: TextFieldState,
     pageCount: Int,
     isValid: Boolean,
     onGo: () -> Unit,
@@ -171,20 +164,28 @@ private fun PageNumberField(
     LaunchedEffect(Unit) { focus.requestFocus() }
 
     OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
+        state = state,
+        inputTransformation = PageNumberInput,
         modifier = modifier.focusRequester(focus),
         label = { Text(stringResource(R.string.page_number)) },
         supportingText = { Text(stringResource(R.string.page_range, pageCount)) },
         isError = !isValid,
-        singleLine = true,
+        lineLimits = TextFieldLineLimits.SingleLine,
         keyboardOptions =
             KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Go),
-        keyboardActions = KeyboardActions(onGo = { onGo() }),
+        onKeyboardAction = KeyboardActionHandler { onGo() },
     )
 }
 
 /** Enough for any page number a PDF will realistically have. */
 private const val MaxDigits = 6
+
+/** Drops whatever is not a digit of a page number, and whatever goes past [MaxDigits]. */
+internal val PageNumberInput = InputTransformation {
+    for (index in length - 1 downTo 0) {
+        if (!charAt(index).isDigit()) delete(index, index + 1)
+    }
+    if (length > MaxDigits) delete(MaxDigits, length)
+}
 
 private val DialogMaxWidth = 560.dp
