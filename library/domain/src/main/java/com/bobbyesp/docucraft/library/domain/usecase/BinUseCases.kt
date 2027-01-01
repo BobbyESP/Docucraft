@@ -77,14 +77,14 @@ class DeleteFromBinUseCase(
     suspend operator fun invoke(document: Document.Managed): Boolean {
         if (!documents.deleteFromBin(document.uuid)) return false
 
-        runCatching {
+        val _ = runCatching {
             // Two documents from an older catalogue can share a file, which is only removed with
             // the last of them.
             if (document.filePath !in documents.keptFiles().values) {
                 storage.delete(document.filePath)
             }
         }
-        runCatching { thumbnails.discard(document.uuid) }
+        val _ = runCatching { thumbnails.discard(document.uuid) }
         return true
     }
 }
@@ -175,7 +175,7 @@ class ReconcileStorageUseCase(
         }
 
         // Previews are a cache, so those of documents that are gone are of no use.
-        runCatching { thumbnails.retainOnly(kept.keys) }
+        val _ = runCatching { thumbnails.retainOnly(kept.keys) }
 
         return Reconciliation(deleted, notFound, foundAgain)
     }

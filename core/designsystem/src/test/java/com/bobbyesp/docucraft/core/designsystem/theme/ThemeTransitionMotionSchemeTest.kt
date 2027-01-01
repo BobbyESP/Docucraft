@@ -60,7 +60,7 @@ class ThemeTransitionMotionSchemeTest {
         val state = ThemeTransitionState(light)
         // Cut short after a few frames, as a second change of theme cuts the first.
         val interrupted = FramesOf(state, frameNanos = 16_000_000L, stopAfter = 3)
-        runCatching { withContext(interrupted) { state.transitionTo(dark) } }
+        val _ = runCatching { withContext(interrupted) { state.transitionTo(dark) } }
         val midway = state.colorScheme
 
         assertNotEquals(light.surface, midway.surface)

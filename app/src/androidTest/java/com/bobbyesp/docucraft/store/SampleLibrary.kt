@@ -58,8 +58,8 @@ internal class SampleLibrary(
         val storage: DocumentStorage = koin.get()
         val thumbnails: DocumentThumbnails = koin.get()
         for (uuid in documentUuids) {
-            runCatching { storage.delete("documents/$uuid.pdf") }
-            runCatching { thumbnails.discard(uuid) }
+            val _ = runCatching { storage.delete("documents/$uuid.pdf") }
+            val _ = runCatching { thumbnails.discard(uuid) }
         }
     }
 

@@ -70,7 +70,9 @@ class AndroidDocumentFactsReader(private val context: Context) : DocumentFactsRe
                 ?: return null
         // The renderer owns the descriptor from here on and closes it with itself.
         return runCatching { PdfRenderers.use(context, descriptor) { it.pageCount } }
-            .onFailure { runCatching { descriptor.close() } }
+            .onFailure {
+                val _ = runCatching { descriptor.close() }
+            }
             .getOrNull()
     }
 

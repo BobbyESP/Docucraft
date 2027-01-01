@@ -90,7 +90,7 @@ object PdfRenderers {
          */
         fun keepForever() {
             kept += renderer
-            runCatching { descriptor.close() }
+            val _ = runCatching { descriptor.close() }
         }
 
         companion object {

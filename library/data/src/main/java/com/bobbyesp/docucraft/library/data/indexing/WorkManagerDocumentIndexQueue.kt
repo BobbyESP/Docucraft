@@ -57,7 +57,7 @@ class WorkManagerDocumentIndexQueue(
         if (!reading.add(documentUuid)) return
         fallbackScope.launch(Dispatchers.Default) {
             try {
-                runCatching { indexDocumentText()(documentUuid) }
+                val _ = runCatching { indexDocumentText()(documentUuid) }
             } finally {
                 reading.remove(documentUuid)
             }

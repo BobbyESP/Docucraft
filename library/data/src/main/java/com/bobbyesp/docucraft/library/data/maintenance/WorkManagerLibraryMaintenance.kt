@@ -52,8 +52,8 @@ class WorkManagerLibraryMaintenance(
     // It only does what is due, so running it more often costs only time.
     private fun runInApp() {
         fallbackScope.launch(Dispatchers.Default) {
-            runCatching { purgeExpiredBin()() }
-            runCatching { reconcileStorage()() }
+            val _ = runCatching { purgeExpiredBin()() }
+            val _ = runCatching { reconcileStorage()() }
         }
     }
 

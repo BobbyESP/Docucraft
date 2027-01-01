@@ -116,7 +116,7 @@ class ImportDocumentsUseCase(
             }
         if (result == Result.IMPORTED) {
             // If it cannot be queued here, it is when the app starts.
-            runCatching { indexQueue.enqueue(uuid) }
+            val _ = runCatching { indexQueue.enqueue(uuid) }
         } else {
             storage.delete(stored.filePath)
         }

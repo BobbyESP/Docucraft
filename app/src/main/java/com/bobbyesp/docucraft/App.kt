@@ -87,21 +87,21 @@ class App : Application(), ImageLoaderFactory, Configuration.Provider {
         // Resumes reading the text of the documents still queued when the app last closed. A
         // failure leaves the queue empty, and never delays startup.
         get<CoroutineScope>(named("AppMainSupervisedScope")).launch {
-            runCatching { get<ResumeTextIndexingUseCase>()() }
+            val _ = runCatching { get<ResumeTextIndexingUseCase>()() }
         }
 
         // Runs the daily upkeep in the background, so it never delays startup.
-        runCatching { get<LibraryMaintenance>().schedule() }
+        val _ = runCatching { get<LibraryMaintenance>().schedule() }
 
         // Keeps the automatic backup's turns, where the user has it on.
         get<CoroutineScope>(named("AppMainSupervisedScope")).launch {
-            runCatching { get<SetAutomaticBackupUseCase>().resume() }
+            val _ = runCatching { get<SetAutomaticBackupUseCase>().resume() }
         }
 
         // Redraws the home-screen widgets whenever the library they show changes, for as long as
         // the process lives.
         get<CoroutineScope>(named("AppMainSupervisedScope")).launch {
-            runCatching { get<KeepWidgetsCurrentUseCase>()() }
+            val _ = runCatching { get<KeepWidgetsCurrentUseCase>()() }
         }
 
         packageInfo = packageManager.run {

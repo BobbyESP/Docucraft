@@ -25,7 +25,7 @@ class AndroidExternalDocumentAccess(context: Context) : ExternalDocumentAccess {
         if (uri.scheme != ContentResolver.SCHEME_CONTENT) return false
 
         // A provider that does not offer it says so by throwing.
-        runCatching {
+        val _ = runCatching {
             resolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         // Asks for the grant rather than assuming it from the call above, since what counts is
@@ -34,7 +34,7 @@ class AndroidExternalDocumentAccess(context: Context) : ExternalDocumentAccess {
     }
 
     override fun release(document: ContentRef) {
-        runCatching {
+        val _ = runCatching {
             resolver.releasePersistableUriPermission(
                 document.value.toUri(),
                 Intent.FLAG_GRANT_READ_URI_PERMISSION,

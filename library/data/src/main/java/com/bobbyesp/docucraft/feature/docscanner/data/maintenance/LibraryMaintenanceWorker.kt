@@ -27,8 +27,8 @@ class LibraryMaintenanceWorker(context: Context, parameters: WorkerParameters) :
     private val reconcileStorage: ReconcileStorageUseCase by inject()
 
     override suspend fun doWork(): Result {
-        runCatching { purgeExpiredBin() }
-        runCatching { reconcileStorage() }
+        val _ = runCatching { purgeExpiredBin() }
+        val _ = runCatching { reconcileStorage() }
         return Result.success()
     }
 }

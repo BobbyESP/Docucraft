@@ -77,7 +77,7 @@ class SaveScanDraftUseCase(
             withContext(NonCancellable) { runCatching { storage.delete(stored.filePath) } }
             throw e
         }
-        runCatching { indexQueue.enqueue(uuid) }
+        val _ = runCatching { indexQueue.enqueue(uuid) }
 
         uuid
     }

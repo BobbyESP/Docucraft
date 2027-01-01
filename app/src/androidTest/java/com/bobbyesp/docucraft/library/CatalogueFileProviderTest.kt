@@ -58,7 +58,7 @@ class CatalogueFileProviderTest {
 
     @After
     fun removeTheDocument(): Unit = runBlocking {
-        runCatching { repository.deleteDocument(Uuid) }
+        val _ = runCatching { repository.deleteDocument(Uuid) }
         file.delete()
     }
 
