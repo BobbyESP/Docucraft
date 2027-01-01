@@ -87,7 +87,7 @@ class SearchMatches private constructor(private val byPage: TreeMap<Int, List<Te
     /** The match before [ref], wrapping to the last before the first. */
     fun previous(ref: MatchRef?): MatchRef? {
         if (isEmpty) return null
-        val last = byPage.lastEntry()
+        val last = checkNotNull(byPage.lastEntry())
         if (ref == null || spanOf(ref) == null) return MatchRef(last.key, last.value.lastIndex)
         if (ref.index > 0) return MatchRef(ref.page, ref.index - 1)
         val preceding =

@@ -98,7 +98,9 @@ internal class TileStore(
             lastPlan = plan
             // Touch desired tiles so LRU eviction prefers everything else.
             for (desired in plan.desiredTilesByPage.values) {
-                for (packed in desired) entries[packed]
+                for (packed in desired) {
+                    val _ = entries[packed]
+                }
             }
             publishLocked()
             evictOverBudgetLocked()

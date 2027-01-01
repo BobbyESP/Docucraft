@@ -131,7 +131,7 @@ class StoreCaptureTest(private val language: String) {
 
     private fun Context.inLanguage(): Context =
         createConfigurationContext(
-            Configuration(resources.configuration).apply { setLocale(locale) }
+            Configuration(resources.configuration).apply { setLocale(this@StoreCaptureTest.locale) }
         )
 
     private class Screen(val frame: String, val dark: Boolean, val content: @Composable () -> Unit)

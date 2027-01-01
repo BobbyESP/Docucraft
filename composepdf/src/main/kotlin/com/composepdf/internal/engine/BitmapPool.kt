@@ -84,8 +84,7 @@ class BitmapPool(private val maxSizeBytes: Int = DEFAULT_POOL_SIZE_BYTES) {
         val bytesPerPixel =
             when (config) {
                 Bitmap.Config.ALPHA_8 -> 1
-                Bitmap.Config.RGB_565,
-                Bitmap.Config.ARGB_4444 -> 2
+                Bitmap.Config.RGB_565 -> 2
 
                 else -> 4
             }
