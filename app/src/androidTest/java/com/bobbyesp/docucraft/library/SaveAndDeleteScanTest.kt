@@ -60,7 +60,7 @@ class SaveAndDeleteScanTest {
     fun cleanUp(): Unit = runBlocking {
         scanned.delete()
         for (uuid in saved) {
-            runCatching { repository.deleteDocument(uuid) }
+            val _ = runCatching { repository.deleteDocument(uuid) }
             File(context.filesDir, "documents/$uuid.pdf").delete()
         }
     }

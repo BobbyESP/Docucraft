@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.AlertDialog
@@ -41,14 +43,15 @@ import com.bobbyesp.docucraft.library.ui.preview.DocumentPreviewData
 
 @Composable
 fun EditDocumentDetailsSheet(
-    state: EditDocumentUiState,
-    onTitleChange: (String) -> Unit,
-    onDescriptionChange: (String) -> Unit,
+    title: TextFieldState,
+    description: TextFieldState,
     onPopDialog: () -> Unit,
     onConfirmEdit: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val focusManager = LocalFocusManager.current
+    val canConfirm =
+        EditDocumentUiState.of(title.text.toString(), description.text.toString()).canConfirm
 
     OverlaySheetSkeleton(
         modifier =
@@ -61,9 +64,8 @@ fun EditDocumentDetailsSheet(
         content = {
             EditDocumentDetailsContent(
                 modifier = Modifier.padding(12.dp),
-                state = state,
-                onTitleChange = onTitleChange,
-                onDescriptionChange = onDescriptionChange,
+                title = title,
+                description = description,
             )
         },
         footer = {
@@ -84,7 +86,7 @@ fun EditDocumentDetailsSheet(
                     modifier = Modifier.weight(1f),
                     onClick = onConfirmEdit,
                     shapes = ButtonDefaults.shapes(),
-                    enabled = state.canConfirm,
+                    enabled = canConfirm,
                 ) {
                     Text(stringResource(DesignsystemR.string.confirm))
                 }
@@ -95,14 +97,15 @@ fun EditDocumentDetailsSheet(
 
 @Composable
 fun EditDocumentDetailsDialog(
-    state: EditDocumentUiState,
-    onTitleChange: (String) -> Unit,
-    onDescriptionChange: (String) -> Unit,
+    title: TextFieldState,
+    description: TextFieldState,
     onDismiss: () -> Unit,
     onConfirmEdit: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val focusManager = LocalFocusManager.current
+    val canConfirm =
+        EditDocumentUiState.of(title.text.toString(), description.text.toString()).canConfirm
 
     AlertDialog(
         modifier =
@@ -138,15 +141,14 @@ fun EditDocumentDetailsDialog(
             LazyColumn {
                 item {
                     EditDocumentDetailsContent(
-                        state = state,
-                        onTitleChange = onTitleChange,
-                        onDescriptionChange = onDescriptionChange,
+                        title = title,
+                        description = description,
                     )
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = onConfirmEdit, enabled = state.canConfirm) {
+            TextButton(onClick = onConfirmEdit, enabled = canConfirm) {
                 Text(stringResource(DesignsystemR.string.confirm))
             }
         },
@@ -162,13 +164,8 @@ private fun EditDocumentDetailsDialogPreview() {
     val doc = DocumentPreviewData.documents.first()
     DocucraftTheme {
         EditDocumentDetailsDialog(
-            state =
-                EditDocumentUiState(
-                    title = doc.title.orEmpty(),
-                    description = doc.description.orEmpty(),
-                ),
-            onTitleChange = {},
-            onDescriptionChange = {},
+            title = rememberTextFieldState(doc.title.orEmpty()),
+            description = rememberTextFieldState(doc.description.orEmpty()),
             onDismiss = {},
             onConfirmEdit = {},
         )
@@ -182,13 +179,8 @@ private fun EditDocumentDetailsSheetPreview() {
     DocucraftTheme {
         EditDocumentDetailsSheet(
             modifier = Modifier.background(MaterialTheme.colorScheme.surfaceContainerLow),
-            state =
-                EditDocumentUiState(
-                    title = doc.title.orEmpty(),
-                    description = doc.description.orEmpty(),
-                ),
-            onTitleChange = {},
-            onDescriptionChange = {},
+            title = rememberTextFieldState(doc.title.orEmpty()),
+            description = rememberTextFieldState(doc.description.orEmpty()),
             onPopDialog = {},
             onConfirmEdit = {},
         )

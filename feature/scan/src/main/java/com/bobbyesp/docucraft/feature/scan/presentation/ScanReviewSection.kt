@@ -3,11 +3,10 @@
  */
 package com.bobbyesp.docucraft.feature.scan.presentation
 
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
@@ -18,7 +17,6 @@ import com.bobbyesp.docucraft.core.navigation.keys.MoveToFolder
 import com.bobbyesp.docucraft.core.navigation.keys.ReviewScan
 import com.bobbyesp.docucraft.core.navigation.keys.Settings
 import com.bobbyesp.docucraft.core.navigation.motion.RisingMotion
-import com.bobbyesp.docucraft.library.ui.details.EditDocumentUiState
 import kotlinx.coroutines.flow.collectLatest
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -44,17 +42,16 @@ fun EntryProviderScope<NavKey>.scanReviewSection(navigator: Navigator) {
 
         val document = state.document ?: return@entry
 
-        // Held here because it is what has been typed, not what the document is.
-        // rememberSaveable keeps it across rotation and process death.
-        var title by rememberSaveable { mutableStateOf(document.title.orEmpty()) }
-        var description by rememberSaveable { mutableStateOf(document.description.orEmpty()) }
+        // Held here because it is what has been typed, not what the document is. The state is
+        // saved, so it survives rotation and process death.
+        val title = rememberTextFieldState(document.title.orEmpty())
+        val description = rememberTextFieldState(document.description.orEmpty())
 
         ScanReviewScreen(
             state = state,
             document = document,
-            fields = EditDocumentUiState.of(title, description),
-            onTitleChange = { title = it },
-            onDescriptionChange = { description = it },
+            title = title,
+            description = description,
             onChooseFolder = { navigator.goTo(MoveToFolder(documentUuid = key.documentUuid)) },
             onChooseTags = { navigator.goTo(DocumentTags(key.documentUuid)) },
             onTextRecognitionChange = {
@@ -66,7 +63,11 @@ fun EntryProviderScope<NavKey>.scanReviewSection(navigator: Navigator) {
             },
             onOpenSettings = { navigator.goTo(Settings) },
             onSkip = navigator::goBack,
-            onSave = { viewModel.onSendIntent(ScanReviewIntent.Save(title, description)) },
+            onSave = {
+                viewModel.onSendIntent(
+                    ScanReviewIntent.Save(title.text.toString(), description.text.toString())
+                )
+            },
         )
     }
 }

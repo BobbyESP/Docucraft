@@ -443,8 +443,11 @@ private class GestureSession(
             }
 
             try {
-                overscrollEffect?.applyToFling(initialVelocity, performFling)
-                    ?: performFling(initialVelocity)
+                if (overscrollEffect != null) {
+                    overscrollEffect.applyToFling(initialVelocity, performFling)
+                } else {
+                    val _ = performFling(initialVelocity)
+                }
             } finally {
                 controller.setVelocity(Offset.Zero)
                 controller.requestPlan()

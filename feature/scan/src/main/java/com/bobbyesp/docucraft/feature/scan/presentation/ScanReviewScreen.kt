@@ -25,6 +25,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
@@ -102,15 +105,14 @@ import dev.chrisbanes.haze.rememberHazeState
  *
  * Skipping is always available and costs nothing because the scan is already saved.
  *
- * @param fields what has been typed, with what is wrong with it
+ * @param title what has been typed as the title, as [description] is for the description
  */
 @Composable
 fun ScanReviewScreen(
     state: ScanReviewUiState,
     document: Document.Managed,
-    fields: EditDocumentUiState,
-    onTitleChange: (String) -> Unit,
-    onDescriptionChange: (String) -> Unit,
+    title: TextFieldState,
+    description: TextFieldState,
     onChooseFolder: () -> Unit,
     onChooseTags: () -> Unit,
     onTextRecognitionChange: (Boolean) -> Unit,
@@ -123,6 +125,7 @@ fun ScanReviewScreen(
 ) {
     val scrollState = rememberScrollState()
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val fields = EditDocumentUiState.of(title.text.toString(), description.text.toString())
 
     // Recorded for the app bar to frost and for the bottom actions' halo.
     val hazeState = rememberHazeState()
@@ -200,16 +203,21 @@ fun ScanReviewScreen(
                 )
                 EditDocumentDetailsContent(
                     modifier = Modifier.padding(horizontal = 16.dp),
-                    state = fields,
-                    onTitleChange = onTitleChange,
-                    onDescriptionChange = onDescriptionChange,
+                    title = title,
+                    description = description,
                 )
 
                 Suggestions(
                     state = state.suggestions,
-                    onUseTitle = { onTitleChange(it.take(EditDocumentUiState.TITLE_MAX_LENGTH)) },
+                    onUseTitle = {
+                        title.setTextAndPlaceCursorAtEnd(
+                            it.take(EditDocumentUiState.TITLE_MAX_LENGTH)
+                        )
+                    },
                     onUseDescription = {
-                        onDescriptionChange(it.take(EditDocumentUiState.DESCRIPTION_MAX_LENGTH))
+                        description.setTextAndPlaceCursorAtEnd(
+                            it.take(EditDocumentUiState.DESCRIPTION_MAX_LENGTH)
+                        )
                     },
                     onAddTag = onAddSuggestedTag,
                     onMoveToFolder = onMoveToSuggestedFolder,
@@ -620,9 +628,8 @@ private fun ScanReviewScreenPreview() {
                         ),
                 ),
             document = DocumentPreviewData.documents.first(),
-            fields = EditDocumentUiState.of(title = "Rent", description = ""),
-            onTitleChange = {},
-            onDescriptionChange = {},
+            title = rememberTextFieldState("Rent"),
+            description = rememberTextFieldState(),
             onChooseFolder = {},
             onChooseTags = {},
             onTextRecognitionChange = {},
@@ -642,9 +649,8 @@ private fun ScanReviewScreenTextRecognitionOffPreview() {
         ScanReviewScreen(
             state = ScanReviewUiState(suggestions = SuggestionsUiState.TextRecognitionOff),
             document = DocumentPreviewData.documents.first(),
-            fields = EditDocumentUiState.of(title = "", description = ""),
-            onTitleChange = {},
-            onDescriptionChange = {},
+            title = rememberTextFieldState(),
+            description = rememberTextFieldState(),
             onChooseFolder = {},
             onChooseTags = {},
             onTextRecognitionChange = {},

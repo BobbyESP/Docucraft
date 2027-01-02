@@ -10,6 +10,7 @@ import com.bobbyesp.docucraft.library.testing.testDocument
 import com.bobbyesp.docucraft.library.testing.testSettings
 import com.bobbyesp.scanner.ContentRef
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
@@ -20,6 +21,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class ImportDocumentsUseCaseTest {
 
     private val storage = FakeDocumentStorage()

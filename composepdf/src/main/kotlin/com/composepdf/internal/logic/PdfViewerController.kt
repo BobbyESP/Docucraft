@@ -99,6 +99,10 @@ internal class PdfViewerController(
             engine.invalidate()
             try {
                 val document = documentSession.open(source, state::updateRemoteDocumentState)
+                // A document starts where the padding does, which a pan of zero is not. Set here
+                // and not on reset because the viewport may be measured before or after it.
+                state.panX = config.contentPadding.left
+                state.panY = config.contentPadding.top
                 viewportCoordinator.updatePageSizes(document.pageSizes)
                 state.completeDocumentLoad(document.pageCount)
                 applyPendingPosition()

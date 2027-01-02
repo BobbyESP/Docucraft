@@ -26,7 +26,7 @@ class SafBackupFolders(context: Context) : BackupFolders {
 
     override fun releaseAccess(folder: String) {
         // It is already gone when the user took it back in the system's settings.
-        runCatching { resolver.releasePersistableUriPermission(folder.toUri(), ACCESS) }
+        val _ = runCatching { resolver.releasePersistableUriPermission(folder.toUri(), ACCESS) }
     }
 
     override suspend fun isUsable(folder: String): Boolean {

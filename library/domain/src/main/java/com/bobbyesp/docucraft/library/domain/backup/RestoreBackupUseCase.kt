@@ -228,7 +228,7 @@ class RestoreBackupUseCase(
 
     // If it cannot be queued here, it is when the app starts.
     private fun queue(documentUuid: String) {
-        runCatching { indexQueue.enqueue(documentUuid) }
+        val _ = runCatching { indexQueue.enqueue(documentUuid) }
     }
 
     private suspend fun <T : Any> attempt(action: suspend () -> T): T? =

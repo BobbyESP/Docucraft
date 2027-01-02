@@ -113,7 +113,7 @@ class SaveLinkedToLibraryUseCase(
         access.release(document.location)
         // It can be searched, so its text is read. If it cannot be queued here, it is when
         // the app starts.
-        runCatching { indexQueue.enqueue(documentUuid) }
+        val _ = runCatching { indexQueue.enqueue(documentUuid) }
 
         return SaveToLibraryOutcome.Saved
     }

@@ -222,7 +222,9 @@ class SetDocumentTextRecognitionUseCase(
     suspend operator fun invoke(documentUuid: String, enabled: Boolean): Boolean {
         if (!pages.setTextRecognition(documentUuid, enabled)) return false
         // If it cannot be queued here, it is when the app starts.
-        if (enabled) runCatching { queue.enqueue(documentUuid) }
+        if (enabled) {
+            val _ = runCatching { queue.enqueue(documentUuid) }
+        }
         return true
     }
 }

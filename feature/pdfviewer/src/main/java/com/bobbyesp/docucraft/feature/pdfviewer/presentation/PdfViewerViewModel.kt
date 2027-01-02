@@ -256,7 +256,7 @@ class PdfViewerViewModel(
     // canceled.
     private fun keepPosition(position: ReadingPosition) {
         longLived.launch {
-            runCatching {
+            val _ = runCatching {
                 val uuid = catalogueUuid.await() ?: return@runCatching
                 rememberReadingPosition(uuid, position)
             }

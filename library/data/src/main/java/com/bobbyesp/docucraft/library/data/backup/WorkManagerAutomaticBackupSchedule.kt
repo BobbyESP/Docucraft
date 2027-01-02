@@ -50,13 +50,16 @@ class WorkManagerAutomaticBackupSchedule(
     }
 
     override fun cancel() {
-        runCatching { workManager.get()?.cancelUniqueWork(WORK_NAME) }
+        val _ = runCatching { workManager.get()?.cancelUniqueWork(WORK_NAME) }
         inApp?.cancel()
     }
 
     private fun runInApp() {
         inApp?.cancel()
-        inApp = fallbackScope.launch(Dispatchers.Default) { runCatching { runAutomaticBackup()() } }
+        inApp =
+            fallbackScope.launch(Dispatchers.Default) {
+                val _ = runCatching { runAutomaticBackup()() }
+            }
     }
 
     internal companion object {

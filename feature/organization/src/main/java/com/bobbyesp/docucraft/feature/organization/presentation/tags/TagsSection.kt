@@ -3,6 +3,8 @@
  */
 package com.bobbyesp.docucraft.feature.organization.presentation.tags
 
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -23,6 +25,7 @@ import com.bobbyesp.docucraft.core.navigation.keys.TagEditor
 import com.bobbyesp.docucraft.core.navigation.overlay.OverlaySceneStrategy
 import com.bobbyesp.docucraft.feature.organization.R
 import com.bobbyesp.docucraft.feature.organization.di.TagRef
+import com.bobbyesp.docucraft.feature.organization.presentation.OnTextEdited
 import com.bobbyesp.docucraft.library.domain.model.LabelColor
 import com.bobbyesp.docucraft.library.ui.organization.ShowMessages
 import kotlinx.coroutines.flow.collectLatest
@@ -36,16 +39,15 @@ fun EntryProviderScope<NavKey>.tagsSection(navigator: Navigator) {
         val state by viewModel.state.collectAsStateWithLifecycle()
 
         // What is being typed, not what the document carries.
-        var query by rememberSaveable { mutableStateOf("") }
+        val query = rememberTextFieldState()
 
         DocumentTagsForm(
             state = state,
             query = query,
-            onQueryChange = { query = it },
             onToggle = { viewModel.onSendIntent(DocumentTagsIntent.Toggle(it)) },
             onAddByName = {
-                viewModel.onSendIntent(DocumentTagsIntent.AddByName(query))
-                query = ""
+                viewModel.onSendIntent(DocumentTagsIntent.AddByName(query.text.toString()))
+                query.clearText()
             },
             onDismiss = navigator::goBack,
         )
@@ -60,16 +62,15 @@ fun EntryProviderScope<NavKey>.tagsSection(navigator: Navigator) {
             LaunchedEffect(Unit) { navigator.removeDestination(key) }
             return@entry
         }
-        var query by rememberSaveable { mutableStateOf("") }
+        val query = rememberTextFieldState()
 
         DocumentTagsForm(
             state = state.tags,
             query = query,
-            onQueryChange = { query = it },
             onToggle = { viewModel.onSendIntent(DocumentTagsIntent.Toggle(it)) },
             onAddByName = {
-                viewModel.onSendIntent(DocumentTagsIntent.AddByName(query))
-                query = ""
+                viewModel.onSendIntent(DocumentTagsIntent.AddByName(query.text.toString()))
+                query.clearText()
             },
             onDismiss = navigator::goBack,
             description = stringResource(R.string.selection_tags_desc, state.documentCount),
@@ -97,7 +98,8 @@ fun EntryProviderScope<NavKey>.tagsSection(navigator: Navigator) {
         // The tag this key names is gone, so the overlay is about to close.
         if (key.tagUuid != null && tag == null) return@entry
 
-        var name by rememberSaveable { mutableStateOf(tag?.name.orEmpty()) }
+        val name = rememberTextFieldState(tag?.name.orEmpty())
+        OnTextEdited(name) { viewModel.onSendIntent(TagsIntent.NameEdited) }
         var colorKey by rememberSaveable { mutableStateOf(tag?.color) }
 
         TagEditorForm(
@@ -105,14 +107,14 @@ fun EntryProviderScope<NavKey>.tagsSection(navigator: Navigator) {
             name = name,
             color = LabelColor.of(colorKey),
             nameError = state.nameError,
-            onNameChange = {
-                name = it
-                viewModel.onSendIntent(TagsIntent.NameEdited)
-            },
             onColorChange = { colorKey = it?.key },
             onDelete = { tag?.let { navigator.goTo(DeleteTag(it.uuid)) } },
             onDismiss = navigator::goBack,
-            onConfirm = { viewModel.onSendIntent(TagsIntent.Save(name, LabelColor.of(colorKey))) },
+            onConfirm = {
+                viewModel.onSendIntent(
+                    TagsIntent.Save(name.text.toString(), LabelColor.of(colorKey))
+                )
+            },
         )
     }
 

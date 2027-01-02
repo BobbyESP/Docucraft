@@ -84,7 +84,7 @@ class BackupUseCasesTest {
         old.catalogue.library =
             old.catalogue.library.copy(folders = listOf(testFolderSnapshot("bills", "Facturas")))
 
-        old.create(BACKUP)()
+        val _ = old.create(BACKUP)()
 
         assertEquals(
             listOf(
@@ -120,7 +120,7 @@ class BackupUseCasesTest {
                 library.copy(documents = library.documents.map { it.copy(contentHash = null) })
             }
 
-        old.create(BACKUP)()
+        val _ = old.create(BACKUP)()
 
         assertEquals(hash, old.catalogue.document("one").contentHash)
     }
@@ -153,7 +153,7 @@ class BackupUseCasesTest {
         }
 
         try {
-            old.create(BACKUP)()
+            val _ = old.create(BACKUP)()
             fail("It is still cancelled")
         } catch (_: CancellationException) {}
         assertEquals(listOf(BACKUP), archive.deleted)
@@ -163,7 +163,7 @@ class BackupUseCasesTest {
     fun `a damaged document is reported and the others are restored`() = runTest {
         old.keep(testSnapshot("one", title = "One"))
         old.keep(testSnapshot("two", title = "Two"))
-        old.create(BACKUP)()
+        val _ = old.create(BACKUP)()
         archive.replace(BACKUP, "documents/One.pdf", "other".toByteArray())
 
         val new = Phone(FakeDocumentStorage(), archive)
@@ -178,7 +178,7 @@ class BackupUseCasesTest {
     fun `a cut backup restores what it has and goes on when it is whole`() = runTest {
         old.keep(testSnapshot("one", title = "One"))
         old.keep(testSnapshot("two", title = "Two"))
-        old.create(BACKUP)()
+        val _ = old.create(BACKUP)()
         val new = Phone(FakeDocumentStorage(), archive)
 
         archive.readableEntries = 4
@@ -195,7 +195,7 @@ class BackupUseCasesTest {
     @Test
     fun `a document that appears while restoring keeps its file`() = runTest {
         old.keep(testSnapshot("one", title = "One"))
-        old.create(BACKUP)()
+        val _ = old.create(BACKUP)()
         val new = Phone(FakeDocumentStorage(), archive)
         val mine = "Written here".toByteArray()
 
@@ -218,7 +218,7 @@ class BackupUseCasesTest {
     @Test
     fun `cancelling as a document is written down keeps its file`() = runTest {
         old.keep(testSnapshot("one"))
-        old.create(BACKUP)()
+        val _ = old.create(BACKUP)()
         val new = Phone(FakeDocumentStorage(), archive)
 
         launch {
@@ -237,7 +237,7 @@ class BackupUseCasesTest {
     @Test
     fun `nothing is touched when the documents do not fit`() = runTest {
         old.keep(testSnapshot("one"))
-        old.create(BACKUP)()
+        val _ = old.create(BACKUP)()
         val new = Phone(FakeDocumentStorage().apply { usableBytes = 10 }, archive)
 
         val outcome = new.restoring(BACKUP)
@@ -249,7 +249,7 @@ class BackupUseCasesTest {
     @Test
     fun `a document gets back the file it lost`() = runTest {
         old.keep(testSnapshot("one"))
-        old.create(BACKUP)()
+        val _ = old.create(BACKUP)()
         storage.delete("documents/one.pdf")
 
         assertEquals(RestoreReport(repaired = 1), old.restore(BACKUP))
@@ -258,7 +258,7 @@ class BackupUseCasesTest {
 
     @Test
     fun `a file that is not a backup is told apart from a damaged one`() = runTest {
-        old.create(BACKUP)()
+        val _ = old.create(BACKUP)()
 
         assertEquals(OpenBackupOutcome.NotABackup, old.open(ContentRef("content://nothing")))
 
@@ -271,7 +271,7 @@ class BackupUseCasesTest {
 
     @Test
     fun `a backup of a later format asks for a newer app`() = runTest {
-        old.create(BACKUP)()
+        val _ = old.create(BACKUP)()
         val manifest = (old.open(BACKUP) as OpenBackupOutcome.Opened).backup.manifest
         val later = manifest.copy(version = 9, minimumReaderVersion = 9)
         archive.replace(BACKUP, "manifest.json", BackupFormat.encode(later).toByteArray())
@@ -282,7 +282,7 @@ class BackupUseCasesTest {
 
     @Test
     fun `an identity that is a path is left out`() = runTest {
-        old.create(BACKUP)()
+        val _ = old.create(BACKUP)()
         val library =
             LibrarySnapshot(
                 documents = listOf(testSnapshot("../../databases/x"), testSnapshot("a"))
@@ -297,7 +297,7 @@ class BackupUseCasesTest {
     @Test
     fun `settings stay unless they are asked for`() = runTest {
         old.preferences.value = UserPreferences(themeConfig = ThemeConfig.DARK)
-        old.create(BACKUP)()
+        val _ = old.create(BACKUP)()
         val new = Phone(FakeDocumentStorage(), archive)
 
         new.restore(BACKUP)
@@ -308,7 +308,7 @@ class BackupUseCasesTest {
     @Test
     fun `a library that cannot be organized gets no documents`() = runTest {
         old.keep(testSnapshot("one"))
-        old.create(BACKUP)()
+        val _ = old.create(BACKUP)()
         val new = Phone(FakeDocumentStorage(), archive)
         new.catalogue.organizeFailure = IllegalStateException()
 

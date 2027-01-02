@@ -61,7 +61,7 @@ internal class PdfObjects(private val bytes: PdfBytes) {
         var current = value
         repeat(MAX_REFERENCE_CHAIN) {
             if (current !is PdfRef) return current
-            current = objectNumbered((current as PdfRef).number)
+            current = objectNumbered(current.number)
         }
         return null
     }
