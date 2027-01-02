@@ -1,3 +1,6 @@
+/*
+ * Copyright (C) 2027  Gabriel Fontán (BobbyESP)
+ */
 import com.android.build.api.dsl.ApplicationExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project

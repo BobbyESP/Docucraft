@@ -94,7 +94,7 @@ only asks `isHaloSupported` when it has a shadow to keep.
    button, and one follows the pair as the button changes width (Home's search bar and scan button).
 5. **A halo goes outside the shared bounds, a frost inside.** The search field's halo stays with its
    screen while the field flies back to Home, instead of being cut to the field's shape in flight.
-6. **Read animated values in the draw phase.** `Modifier.blur { radius = … }` takes a lambda, so the
+6. **Read animated values in the draw phase.** `Modifier.blur { blurRadiusSpec = … }` takes a lambda, so the
    radius animates without recomposing, and `outOfFocusBehindOverlay` only adds the blur while its
    radius is above zero because a blur puts everything under it in a layer of its own.
 7. **A frosted surface has a transparent container and no shadow of its own.** Where Material's

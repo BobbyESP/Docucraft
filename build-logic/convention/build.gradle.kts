@@ -1,6 +1,8 @@
+/*
+ * Copyright (C) 2027  Gabriel Fontán (BobbyESP)
+ */
 plugins {
     `kotlin-dsl`
-    alias(libs.plugins.ktfmt)
 }
 
 // compileOnly: the root build puts these plugins on the classpath (`apply false`), so the
@@ -11,8 +13,6 @@ dependencies {
     compileOnly(libs.ksp.gradle.plugin)
     compileOnly(libs.compose.compiler.gradle.plugin)
 }
-
-ktfmt { kotlinLangStyle() }
 
 gradlePlugin {
     plugins {

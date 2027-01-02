@@ -1,3 +1,6 @@
+/*
+ * Copyright (C) 2027  Gabriel Fontán (BobbyESP)
+ */
 import org.gradle.api.GradleException
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -5,8 +8,8 @@ import org.gradle.api.artifacts.ProjectDependency
 import org.gradle.kotlin.dsl.dependencies
 
 /**
- * Configures a feature: its screens, ViewModels, its own domain and data if any, and its DI.
- * It brings what every feature builds on, so a feature's build file names only what is its own.
+ * Configures a feature: its screens, ViewModels, its own domain and data if any, and its DI. It
+ * brings what every feature builds on, so a feature's build file names only what is its own.
  *
  * It also fails the build when a feature depends on a module it must not see, since a single
  * `implementation(project(...))` would otherwise break that unnoticed. A feature that sees another
@@ -60,8 +63,8 @@ class AndroidFeatureConventionPlugin : Plugin<Project> {
         if (forbidden.isNotEmpty()) {
             throw GradleException(
                 "$path depends on $forbidden. A feature sees :core:* and :library:* (never their " +
-                        ":data), the engines' contracts (*:api) and :composepdf. It opens another " +
-                        "feature by a key of :core:navigation, and implementations are bound in :app."
+                    ":data), the engines' contracts (*:api) and :composepdf. It opens another " +
+                    "feature by a key of :core:navigation, and implementations are bound in :app."
             )
         }
     }

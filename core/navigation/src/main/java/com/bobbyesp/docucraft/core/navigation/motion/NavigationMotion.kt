@@ -213,5 +213,6 @@ fun Modifier.outOfFocusBehindOverlay(overlayShowing: Boolean): Modifier {
     // Blurs only while there is a radius, because the blur puts everything under it in a layer of
     // its own. The radius is read in the blur's own block, so it animates without recomposing.
     val blurring by remember { derivedStateOf { blurRadius.value > 0.dp } }
-    return if (blurring) blur { radius = BlurRadiusSpec.uniform(blurRadius.value) } else this
+    return if (blurring) blur { blurRadiusSpec = BlurRadiusSpec.uniform(blurRadius.value) }
+    else this
 }

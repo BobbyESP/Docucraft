@@ -878,7 +878,7 @@ private fun RecentDocumentsCarousel(
                 AsyncImage(
                     modifier =
                         Modifier.fillMaxSize().alpha(contentAlpha).blur {
-                            radius = titleBackdropBlur(titleVisibility = titleVisibility)
+                            blurRadiusSpec = titleBackdropBlur(titleVisibility = titleVisibility)
                         },
                     imageModel = thumbnail,
                     shape = RectangleShape,
